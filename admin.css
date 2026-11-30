@@ -2038,3 +2038,133 @@ td {
     }
 
 }
+
+
+/* =========================================================
+   PRODUCT OPTIONS & VARIATIONS
+========================================================= */
+
+#productVariationSettings {
+    margin: 22px 0;
+    padding: 22px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+#productVariationSettings h3 {
+    margin: 0 0 8px;
+    color: #102b50;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#productVariationSettings p {
+    margin: 0 0 16px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#productHasVariations {
+    accent-color: #3478d4;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+#productVariationSettings label {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#productVariationSettings .variation-instruction {
+    display: block;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    color: #1d4ed8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Product option groups */
+
+#variationOptionsContainer {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+#variationOptionsContainer input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+}
+
+#variationOptionsContainer input:focus {
+    outline: none;
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.12);
+}
+
+/* Variation inventory */
+
+#variationInventorySection {
+    margin-top: 22px;
+}
+
+#variationInventorySection table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#variationInventorySection th,
+#variationInventorySection td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+}
+
+#variationInventorySection th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+}
+
+#variationInventorySection input {
+    max-width: 120px;
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    #productVariationSettings {
+        padding: 16px;
+        border-radius: 11px;
+    }
+
+    #productVariationSettings h3 {
+        font-size: 16px;
+    }
+
+    #variationInventorySection {
+        overflow-x: auto;
+    }
+
+    #variationInventorySection table {
+        min-width: 550px;
+    }
+}
