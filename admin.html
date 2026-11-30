@@ -1572,188 +1572,377 @@
 
 
 
-    <!-- ==========================================
-         PRODUCT MODAL
-    =========================================== -->
+    
+<!-- ==========================================
+     PRODUCT MODAL
+=========================================== -->
 
-    <div
-        class="modal-backdrop"
-        id="productModal"
-        hidden
-    >
+<div
+    class="modal-backdrop"
+    id="productModal"
+    hidden
+>
 
-        <div class="modal-card">
+    <div class="modal-card">
 
-            <div class="modal-heading">
+        <div class="modal-heading">
 
-                <div>
+            <div>
 
-                    <h2 id="productModalTitle">
-                        Add New Product
-                    </h2>
+                <h2 id="productModalTitle">
+                    Add New Product
+                </h2>
 
-                    <p>
-                        Enter the product information below.
-                    </p>
+                <p>
+                    Enter product information and manage its variations.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="close-modal"
+                data-close-modal="productModal"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="productForm">
+
+            <input type="hidden" id="productId">
+
+
+            <!-- BASIC PRODUCT INFORMATION -->
+
+            <h3>Basic Product Information</h3>
+
+            <label for="productName">
+                Product Name
+            </label>
+
+            <input
+                type="text"
+                id="productName"
+                required
+                maxlength="150"
+            >
+
+
+            <label for="productDescription">
+                Product Description
+            </label>
+
+            <textarea
+                id="productDescription"
+                rows="3"
+                placeholder="Describe your product"
+            ></textarea>
+
+
+            <label for="productCategory">
+                Category
+            </label>
+
+            <select id="productCategory" required>
+
+                <option value="">
+                    Loading categories...
+                </option>
+
+            </select>
+
+
+            <label for="productPrice">
+                Base Price (GH₵)
+            </label>
+
+            <input
+                type="number"
+                id="productPrice"
+                min="0"
+                step="0.01"
+                required
+            >
+
+            <small>
+                For products with variations, this will be updated
+                using the lowest variation price.
+            </small>
+
+
+            <label for="productStock">
+                Total Available Stock
+            </label>
+
+            <input
+                type="number"
+                id="productStock"
+                min="0"
+                step="1"
+                value="0"
+                required
+            >
+
+            <small>
+                For products with variations, this will reflect
+                the combined stock of active variations.
+            </small>
+
+
+            <!-- PRODUCT VARIATIONS -->
+
+            <div class="product-variation-manager">
+
+                <div class="product-variation-heading">
+
+                    <div>
+
+                        <h3>Product Options & Variations</h3>
+
+                        <p>
+                            Allow customers to choose sizes, colours,
+                            weights, capacities and other options.
+                        </p>
+
+                    </div>
 
                 </div>
 
 
-                <button
-                    type="button"
-                    class="close-modal"
-                    data-close-modal="productModal"
-                    aria-label="Close"
+                <label class="checkbox-row">
+
+                    <input
+                        type="checkbox"
+                        id="productHasVariations"
+                    >
+
+                    This product has selectable variations
+
+                </label>
+
+
+                <div
+                    id="productVariationSettings"
+                    hidden
                 >
-                    ×
-                </button>
+
+                    <div class="variation-information">
+
+                        <span class="material-symbols-outlined">
+                            info
+                        </span>
+
+                        <p>
+                            Create option groups and their values.
+                            The system will generate combinations
+                            that you can price and manage individually.
+                        </p>
+
+                    </div>
+
+
+                    <!-- OPTION GROUPS -->
+
+                    <div class="variation-section-heading">
+
+                        <h4>Product Option Groups</h4>
+
+                        <button
+                            type="button"
+                            class="secondary-button"
+                            id="addVariationOptionButton"
+                        >
+                            + Add Option
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="variationOptionsContainer"
+                    >
+
+                        <p class="empty-cell">
+                            No options added yet.
+                            Click Add Option to begin.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="primary-button"
+                        id="generateVariationsButton"
+                    >
+                        Generate Variation Combinations
+                    </button>
+
+
+                    <p
+                        id="variationGenerationMessage"
+                        class="message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+
+                    <!-- VARIATION INVENTORY -->
+
+                    <div
+                        id="variationInventorySection"
+                        hidden
+                    >
+
+                        <div class="variation-section-heading">
+
+                            <div>
+
+                                <h4>Variation Inventory</h4>
+
+                                <p>
+                                    Set a separate price and stock
+                                    quantity for every combination.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="table-wrap">
+
+                            <table class="variation-inventory-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Variation</th>
+                                        <th>Price (GH₵)</th>
+                                        <th>Stock</th>
+                                        <th>Available</th>
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody id="productVariationsTableBody">
+
+                                    <tr>
+
+                                        <td
+                                            colspan="4"
+                                            class="empty-cell"
+                                        >
+                                            Generate variations to manage
+                                            their prices and stock.
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
 
+            <!-- PRODUCT IMAGE -->
 
-            <form id="productForm">
+            <h3>Product Image</h3>
 
-                <input type="hidden" id="productId">
+            <label for="productImageFile">
+                Upload Product Image
+            </label>
 
-
-                <label for="productName">
-                    Product Name
-                </label>
-
-                <input
-                    type="text"
-                    id="productName"
-                    required
-                    maxlength="150"
-                >
+            <input
+                type="file"
+                id="productImageFile"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+            >
 
 
-                <label for="productDescription">
-                    Product Description
-                </label>
-
-                <textarea
-                    id="productDescription"
-                    rows="3"
-                    placeholder="Describe your product"
-                ></textarea>
+            <img
+                id="productImagePreview"
+                alt="Product image preview"
+                hidden
+            >
 
 
-                <label for="productCategory">
-                    Category
-                </label>
+            <label for="productImage">
+                Or Enter Product Image URL
+            </label>
 
-                <select id="productCategory" required>
-
-                    <option value="">
-                        Loading categories...
-                    </option>
-
-                </select>
+            <input
+                type="text"
+                id="productImage"
+                placeholder="Enter image URL (optional)"
+            >
 
 
-                <label for="productPrice">
-                    Price (GH₵)
-                </label>
+            <!-- PRODUCT VISIBILITY -->
+
+            <h3>Product Visibility</h3>
+
+            <label class="checkbox-row">
 
                 <input
-                    type="number"
-                    id="productPrice"
-                    min="0"
-                    step="0.01"
-                    required
+                    type="checkbox"
+                    id="productActive"
+                    checked
                 >
 
+                Display this product in the store
 
-                <label for="productStock">
-                    Available Stock
-                </label>
+            </label>
+
+
+            <label class="checkbox-row">
 
                 <input
-                    type="number"
-                    id="productStock"
-                    min="0"
-                    step="1"
-                    value="0"
-                    required
+                    type="checkbox"
+                    id="productNewArrival"
                 >
 
+                Mark as NEW ARRIVAL
 
-                <label for="productImageFile">
-                    Upload Product Image
-                </label>
-
-                <input
-                    type="file"
-                    id="productImageFile"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                >
+            </label>
 
 
-                <img
-                    id="productImagePreview"
-                    alt="Product image preview"
-                    hidden
-                >
+            <p
+                id="productFormMessage"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></p>
 
 
-                <label for="productImage">
-                    Or Enter Product Image URL
-                </label>
+            <button
+                type="submit"
+                class="primary-button"
+                id="saveProductButton"
+            >
+                Save Product
+            </button>
 
-                <input
-                    type="text"
-                    id="productImage"
-                    placeholder="Enter image URL (optional)"
-                >
-
-
-                <label class="checkbox-row">
-
-                    <input
-                        type="checkbox"
-                        id="productActive"
-                        checked
-                    >
-
-                    Display this product in the store
-
-                </label>
-
-
-                <label class="checkbox-row">
-
-                    <input
-                        type="checkbox"
-                        id="productNewArrival"
-                    >
-
-                    Mark as NEW ARRIVAL
-
-                </label>
-
-
-                <p
-                    id="productFormMessage"
-                    class="message"
-                    role="status"
-                ></p>
-
-
-                <button
-                    type="submit"
-                    class="primary-button"
-                    id="saveProductButton"
-                >
-                    Save Product
-                </button>
-
-            </form>
-
-        </div>
+        </form>
 
     </div>
+
+</div>
+
+<!-- END PRODUCT MODAL -->
+
 
 
 
