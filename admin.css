@@ -2343,3 +2343,28 @@ td {
     }
 }
 
+/* REMOVE PRODUCT OPTION BUTTON */
+#variationOptionsContainer .remove-variation-option,
+#variationOptionsContainer .remove-option-button {
+    background: #fff1f2;
+    color: #dc2626;
+    border: 1px solid #fecdd3;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#variationOptionsContainer .remove-variation-option:hover,
+#variationOptionsContainer .remove-option-button:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+#variationOptionsContainer .remove-variation-option:active,
+#variationOptionsContainer .remove-option-button:active {
+    transform: scale(0.97);
+}
