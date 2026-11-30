@@ -1907,16 +1907,18 @@ categoryButtons.forEach(function (button) {
     const flashSaleMessage =
         document.getElementById("flashSaleMessage");
 
-   
+
+
 /* =================================================
    PRODUCT DETAILS POPUP
-   Works with:
-   1. Normal products
-   2. New Arrivals
-   3. Flash Sale products
+   NORMAL PRODUCTS + PRODUCT VARIATIONS
+   NEW ARRIVALS + FLASH SALE PRODUCTS
 ================================================= */
 
-// CREATE PRODUCT DETAILS POPUP
+
+/* =================================================
+   1. CREATE PRODUCT DETAILS POPUP
+================================================= */
 
 const productDetailsOverlay = document.createElement("div");
 
@@ -1960,29 +1962,33 @@ productDetailsOverlay.innerHTML = `
                      class="product-details-description">
                 </div>
 
+                <div id="productDetailsOptions"
+                     class="product-details-options">
+                </div>
+
                 <div class="product-details-quantity">
 
-    <label>Quantity</label>
+                    <label>Quantity</label>
 
-    <div class="product-details-quantity-controls">
+                    <div class="product-details-quantity-controls">
 
-        <button type="button"
-                id="productDetailsDecrease"
-                aria-label="Decrease quantity">
-            −
-        </button>
+                        <button type="button"
+                                id="productDetailsDecrease"
+                                aria-label="Decrease quantity">
+                            −
+                        </button>
 
-        <span id="productDetailsQuantityValue">1</span>
+                        <span id="productDetailsQuantityValue">1</span>
 
-        <button type="button"
-                id="productDetailsIncrease"
-                aria-label="Increase quantity">
-            +
-        </button>
+                        <button type="button"
+                                id="productDetailsIncrease"
+                                aria-label="Increase quantity">
+                            +
+                        </button>
 
-    </div>
+                    </div>
 
-</div>
+                </div>
 
                 <p id="productDetailsStock"
                    class="product-details-stock">
@@ -2002,7 +2008,9 @@ productDetailsOverlay.innerHTML = `
 document.body.appendChild(productDetailsOverlay);
 
 
-// POPUP ELEMENTS
+/* =================================================
+   2. POPUP ELEMENTS
+================================================= */
 
 const productDetailsClose =
     productDetailsOverlay.querySelector(".product-details-close");
@@ -2022,15 +2030,14 @@ const productDetailsPrice =
 const productDetailsDescription =
     document.getElementById("productDetailsDescription");
 
+const productDetailsOptions =
+    document.getElementById("productDetailsOptions");
+
 const productDetailsStock =
     document.getElementById("productDetailsStock");
 
 const productDetailsCartArea =
     document.getElementById("productDetailsCartArea");
-
-/* =========================================
-   PRODUCT DETAILS QUANTITY CONTROLS
-========================================= */
 
 const productDetailsDecrease =
     document.getElementById("productDetailsDecrease");
@@ -2041,12 +2048,73 @@ const productDetailsIncrease =
 const productDetailsQuantityValue =
     document.getElementById("productDetailsQuantityValue");
 
+
+/* =================================================
+   3. PRODUCT DETAILS STATE
+================================================= */
+
 let productDetailsSelectedQuantity = 1;
 
 let productDetailsMaxStock = null;
 
 let productDetailsAddButton = null;
 
+let productDetailsCurrentProduct = null;
+
+let productDetailsOptionGroups = [];
+
+let productDetailsVariations = [];
+
+let productDetailsSelectedOptions = {};
+
+let productDetailsSelectedVariation = null;
+
+let productDetailsFlashSaleMultiplier = 1;
+
+
+/* =================================================
+   4. UPDATE PRODUCT PRICE
+================================================= */
+
+function updateProductDetailsPrice(basePrice) {
+
+    const price = Number(basePrice);
+
+    productDetailsPrice.replaceChildren();
+
+    if (!Number.isFinite(price) || price <= 0) {
+
+        productDetailsPrice.textContent = "Price unavailable";
+
+        return;
+    }
+
+    const displayedPrice = Number(
+        (price * productDetailsFlashSaleMultiplier).toFixed(2)
+    );
+
+    const currentPrice = document.createElement("strong");
+
+    currentPrice.textContent = formatMoney(displayedPrice);
+
+    productDetailsPrice.appendChild(currentPrice);
+
+    if (productDetailsFlashSaleMultiplier < 1) {
+
+        const oldPrice = document.createElement("span");
+
+        oldPrice.className = "product-details-original-price";
+
+        oldPrice.textContent = formatMoney(price);
+
+        productDetailsPrice.appendChild(oldPrice);
+    }
+}
+
+
+/* =================================================
+   5. UPDATE PRODUCT QUANTITY
+================================================= */
 
 function updateProductDetailsQuantity() {
 
@@ -2068,7 +2136,21 @@ function updateProductDetailsQuantity() {
 }
 
 
-// DECREASE QUANTITY
+/* =================================================
+   6. RESET PRODUCT QUANTITY
+================================================= */
+
+function resetProductDetailsQuantity() {
+
+    productDetailsSelectedQuantity = 1;
+
+    updateProductDetailsQuantity();
+}
+
+
+/* =================================================
+   7. QUANTITY BUTTON EVENTS
+================================================= */
 
 productDetailsDecrease.addEventListener("click", function () {
 
@@ -2078,11 +2160,8 @@ productDetailsDecrease.addEventListener("click", function () {
 
         updateProductDetailsQuantity();
     }
-
 });
 
-
-// INCREASE QUANTITY
 
 productDetailsIncrease.addEventListener("click", function () {
 
@@ -2095,48 +2174,557 @@ productDetailsIncrease.addEventListener("click", function () {
 
         updateProductDetailsQuantity();
     }
-
 });
 
 
-// OPEN PRODUCT DETAILS
+/* =================================================
+   8. DISPLAY PRODUCT STOCK
+================================================= */
 
-function openProductDetails(card) {
+function updateProductDetailsStock(stock) {
+
+    const quantity = Number(stock);
+
+    productDetailsMaxStock =
+        Number.isFinite(quantity) && quantity >= 0
+            ? quantity
+            : null;
+
+    if (productDetailsMaxStock === null) {
+
+        productDetailsStock.textContent =
+            "Stock information unavailable";
+
+    } else if (quantity === 0) {
+
+        productDetailsStock.textContent = "Out of stock";
+
+    } else if (quantity <= 5) {
+
+        productDetailsStock.textContent =
+            `Low stock: ${quantity} left`;
+
+    } else {
+
+        productDetailsStock.textContent =
+            `Available: ${quantity}`;
+    }
+
+    if (productDetailsAddButton) {
+
+        productDetailsAddButton.dataset.stock =
+            productDetailsMaxStock === null
+                ? ""
+                : String(productDetailsMaxStock);
+
+        productDetailsAddButton.disabled =
+            productDetailsMaxStock === 0;
+
+        if (productDetailsMaxStock === 0) {
+
+            productDetailsAddButton.textContent = "Out of Stock";
+
+        } else {
+
+            productDetailsAddButton.textContent = "Add to cart";
+        }
+    }
+
+    updateProductDetailsQuantity();
+}
+
+
+/* =================================================
+   9. MATCH SELECTED OPTIONS TO A VARIATION
+================================================= */
+
+function findMatchingProductVariation(selectedOptions) {
+
+    const selectedEntries = Object.entries(selectedOptions)
+        .filter(([key, value]) =>
+            String(value).trim() !== ""
+        );
+
+    if (!selectedEntries.length) {
+        return null;
+    }
+
+    return productDetailsVariations.find(variation => {
+
+        const variationOptions = variation.options || {};
+
+        const variationEntries = Object.entries(variationOptions);
+
+        if (variationEntries.length !== selectedEntries.length) {
+            return false;
+        }
+
+        return selectedEntries.every(([selectedName, selectedValue]) => {
+
+            const matchingEntry = variationEntries.find(
+                ([variationName]) =>
+                    String(variationName).trim().toLowerCase() ===
+                    String(selectedName).trim().toLowerCase()
+            );
+
+            return matchingEntry &&
+                String(matchingEntry[1]).trim().toLowerCase() ===
+                String(selectedValue).trim().toLowerCase();
+        });
+    }) || null;
+}
+
+
+/* =================================================
+   10. UPDATE SELECTED PRODUCT VARIATION
+================================================= */
+
+function updateSelectedProductVariation() {
+
+    const selectedOptions = {};
+
+    productDetailsOptions
+        .querySelectorAll(".product-variation-select")
+        .forEach(select => {
+
+            selectedOptions[select.dataset.optionName] =
+                select.value;
+        });
+
+    productDetailsSelectedOptions = selectedOptions;
+
+    const missingRequiredOption =
+        productDetailsOptionGroups.some(group => {
+
+            const selectedValue =
+                selectedOptions[group.option_name];
+
+            return group.is_required !== false &&
+                !String(selectedValue || "").trim();
+        });
+
+    if (missingRequiredOption) {
+
+        productDetailsSelectedVariation = null;
+
+        productDetailsAddButton.disabled = true;
+
+        productDetailsAddButton.textContent =
+            "Select Options";
+
+        productDetailsStock.textContent =
+            "Please select all required options.";
+
+        productDetailsMaxStock = 0;
+
+        updateProductDetailsQuantity();
+
+        return;
+    }
+
+    const variation =
+        findMatchingProductVariation(selectedOptions);
+
+    productDetailsSelectedVariation = variation;
+
+    if (!variation) {
+
+        productDetailsAddButton.disabled = true;
+
+        productDetailsAddButton.textContent =
+            "Combination Unavailable";
+
+        productDetailsStock.textContent =
+            "This combination is currently unavailable.";
+
+        productDetailsMaxStock = 0;
+
+        updateProductDetailsQuantity();
+
+        return;
+    }
+
+    const variationPrice = Number(variation.price);
+
+    if (!Number.isFinite(variationPrice) || variationPrice <= 0) {
+
+        productDetailsAddButton.disabled = true;
+
+        productDetailsAddButton.textContent =
+            "Price Unavailable";
+
+        productDetailsStock.textContent =
+            "The price for this combination is unavailable.";
+
+        productDetailsMaxStock = 0;
+
+        updateProductDetailsQuantity();
+
+        return;
+    }
+
+    /* UPDATE VARIATION PRICE */
+
+    updateProductDetailsPrice(variationPrice);
+
+
+    /* UPDATE VARIATION STOCK */
+
+    updateProductDetailsStock(variation.stock);
+
+
+    /* UPDATE ADD TO CART BUTTON */
+
+    productDetailsAddButton.dataset.variationId =
+        variation.id;
+
+    productDetailsAddButton.dataset.options =
+        JSON.stringify(selectedOptions);
+
+    productDetailsAddButton.dataset.requiresVariation =
+        "true";
+
+    productDetailsAddButton.dataset.price =
+        String(
+            Number(
+                (
+                    variationPrice *
+                    productDetailsFlashSaleMultiplier
+                ).toFixed(2)
+            )
+        );
+
+    productDetailsAddButton.dataset.originalPrice =
+        String(variationPrice);
+
+    productDetailsAddButton.disabled =
+        Number(variation.stock) <= 0;
+
+    if (Number(variation.stock) <= 0) {
+
+        productDetailsAddButton.textContent = "Out of Stock";
+
+    } else {
+
+        productDetailsAddButton.textContent = "Add to cart";
+    }
+
+    updateProductDetailsQuantity();
+}
+
+
+/* =================================================
+   11. CREATE PRODUCT OPTION SELECTORS
+================================================= */
+
+function renderProductOptionSelectors() {
+
+    productDetailsOptions.replaceChildren();
+
+    productDetailsSelectedOptions = {};
+
+    if (!productDetailsOptionGroups.length) {
+        return;
+    }
+
+    const heading = document.createElement("h3");
+
+    heading.className = "product-variation-heading";
+
+    heading.textContent = "Choose Product Options";
+
+    productDetailsOptions.appendChild(heading);
+
+
+    productDetailsOptionGroups.forEach(group => {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "product-variation-group";
+
+
+        const label = document.createElement("label");
+
+        label.textContent =
+            group.option_name +
+            (group.is_required !== false ? " *" : "");
+
+        const select = document.createElement("select");
+
+        select.className = "product-variation-select";
+
+        select.dataset.optionName = group.option_name;
+
+        select.required = group.is_required !== false;
+
+
+        const placeholder = document.createElement("option");
+
+        placeholder.value = "";
+
+        placeholder.textContent =
+            `Select ${group.option_name}`;
+
+        select.appendChild(placeholder);
+
+
+        const values = Array.isArray(group.option_values)
+            ? group.option_values
+            : [];
+
+
+        values.forEach(value => {
+
+            const option = document.createElement("option");
+
+            option.value = String(value);
+
+            option.textContent = String(value);
+
+            select.appendChild(option);
+        });
+
+
+        select.addEventListener("change", function () {
+
+            updateSelectedProductVariation();
+        });
+
+
+        wrapper.append(label, select);
+
+        productDetailsOptions.appendChild(wrapper);
+    });
+}
+
+
+/* =================================================
+   12. CREATE PRODUCT ADD TO CART BUTTON
+================================================= */
+
+function createProductDetailsAddButton(originalButton) {
+
+    productDetailsCartArea.replaceChildren();
+
+    productDetailsAddButton = null;
+
+    if (!originalButton) {
+
+        productDetailsCartArea.textContent =
+            "This product cannot currently be purchased.";
+
+        return;
+    }
+
+    const button = originalButton.cloneNode(true);
+
+    button.classList.add("product-details-add");
+
+    button.disabled = true;
+
+    button.dataset.quantity = "1";
+
+    productDetailsAddButton = button;
+
+    productDetailsCartArea.appendChild(button);
+}
+
+
+/* =================================================
+   13. LOAD PRODUCT VARIATIONS
+================================================= */
+
+async function loadProductDetailsVariations(productId) {
+
+    productDetailsOptions.replaceChildren();
+
+    productDetailsVariations = [];
+
+    productDetailsOptionGroups = [];
+
+    productDetailsSelectedVariation = null;
+
+    if (!productId) {
+        return;
+    }
+
+    try {
+
+        const variationData =
+            await loadProductVariationData(productId);
+
+        productDetailsOptionGroups =
+            variationData.optionGroups || [];
+
+        productDetailsVariations =
+            variationData.variations || [];
+
+
+        if (!productDetailsOptionGroups.length) {
+
+            productDetailsOptions.replaceChildren();
+
+            return;
+        }
+
+
+        if (!productDetailsVariations.length) {
+
+            productDetailsOptions.textContent =
+                "Product options are currently unavailable.";
+
+            productDetailsStock.textContent =
+                "No active product combinations are available.";
+
+            if (productDetailsAddButton) {
+
+                productDetailsAddButton.disabled = true;
+
+                productDetailsAddButton.textContent =
+                    "Unavailable";
+            }
+
+            productDetailsMaxStock = 0;
+
+            updateProductDetailsQuantity();
+
+            return;
+        }
+
+
+        renderProductOptionSelectors();
+
+        if (productDetailsAddButton) {
+
+            productDetailsAddButton.disabled = true;
+
+            productDetailsAddButton.textContent =
+                "Select Options";
+        }
+
+        productDetailsStock.textContent =
+            "Select your preferred product options.";
+
+        productDetailsMaxStock = 0;
+
+        updateProductDetailsQuantity();
+
+    } catch (error) {
+
+        console.error(
+            "Could not load product variations:",
+            error
+        );
+
+        productDetailsOptions.textContent =
+            "Unable to load product options. Please try again.";
+
+        if (productDetailsAddButton) {
+
+            productDetailsAddButton.disabled = true;
+
+            productDetailsAddButton.textContent =
+                "Options Unavailable";
+        }
+
+        productDetailsStock.textContent =
+            "Product options could not be loaded.";
+
+        productDetailsMaxStock = 0;
+
+        updateProductDetailsQuantity();
+    }
+}
+
+
+/* =================================================
+   14. OPEN PRODUCT DETAILS
+================================================= */
+
+async function openProductDetails(card) {
 
     if (!card || storefrontProductsHidden) return;
 
     const cartButton =
         card.querySelector(".add-to-cart");
 
+    if (!cartButton) return;
+
+
     const productName =
-        cartButton?.dataset.name ||
+        cartButton.dataset.name ||
         card.dataset.name ||
         card.querySelector("h3")?.textContent ||
         "Product";
+
 
     const category =
         card.dataset.category ||
         card.querySelector(".products-category")?.textContent ||
         "Other";
 
+
     const description =
         card.querySelector(".product-description")?.textContent ||
         card.querySelector(".flash-sale-details > p")?.textContent ||
         "";
 
+
     const image =
         card.querySelector("img");
 
+
+    const productId =
+        cartButton.dataset.productId ||
+        card.dataset.productId ||
+        null;
+
+
     const currentPrice =
-        Number(cartButton?.dataset.price);
+        Number(cartButton.dataset.price);
+
 
     const originalPrice =
-        Number(cartButton?.dataset.originalPrice);
+        Number(cartButton.dataset.originalPrice);
+
 
     const stock =
         card.querySelector(".product-stock");
 
-    // PRODUCT IMAGE
+
+    /* RESET PRODUCT STATE */
+
+    productDetailsSelectedQuantity = 1;
+
+    productDetailsMaxStock = null;
+
+    productDetailsOptionGroups = [];
+
+    productDetailsVariations = [];
+
+    productDetailsSelectedOptions = {};
+
+    productDetailsSelectedVariation = null;
+
+
+    /* DETERMINE FLASH SALE DISCOUNT */
+
+    productDetailsFlashSaleMultiplier = 1;
+
+    if (
+        Number.isFinite(originalPrice) &&
+        originalPrice > 0 &&
+        Number.isFinite(currentPrice) &&
+        currentPrice > 0 &&
+        currentPrice < originalPrice
+    ) {
+
+        productDetailsFlashSaleMultiplier =
+            currentPrice / originalPrice;
+    }
+
+
+    /* PRODUCT IMAGE */
 
     if (image && image.src) {
 
@@ -2154,138 +2742,124 @@ function openProductDetails(card) {
     }
 
 
-    // PRODUCT NAME
+    /* PRODUCT NAME */
 
     productDetailsName.textContent = productName;
 
 
-    // PRODUCT CATEGORY
+    /* PRODUCT CATEGORY */
 
     productDetailsCategory.textContent = category;
 
 
-    // PRODUCT PRICE
-
-    productDetailsPrice.replaceChildren();
-
-    const price = document.createElement("strong");
-
-    price.textContent = Number.isFinite(currentPrice)
-        ? formatMoney(currentPrice)
-        : "Price unavailable";
-
-    productDetailsPrice.appendChild(price);
-
-
-    // SHOW ORIGINAL PRICE FOR DISCOUNTED PRODUCTS
-
-    if (
-        cartButton?.dataset.flashSaleId ||
-        (
-            Number.isFinite(originalPrice) &&
-            originalPrice > currentPrice
-        )
-    ) {
-
-        if (
-            Number.isFinite(originalPrice) &&
-            originalPrice > currentPrice
-        ) {
-
-            const oldPrice = document.createElement("span");
-
-            oldPrice.className = "product-details-original-price";
-
-            oldPrice.textContent = formatMoney(originalPrice);
-
-            productDetailsPrice.appendChild(oldPrice);
-        }
-    }
-
-
-    // FULL PRODUCT DESCRIPTION
+    /* PRODUCT DESCRIPTION */
 
     productDetailsDescription.textContent =
         description.trim() ||
         "A full description for this product is not available yet.";
 
 
-    // PRODUCT STOCK
+    /* PRODUCT PRICE */
+
+    updateProductDetailsPrice(
+        Number.isFinite(originalPrice) && originalPrice > 0
+            ? originalPrice
+            : currentPrice
+    );
+
+
+    /* PRODUCT STOCK */
 
     productDetailsStock.textContent =
         stock?.textContent ||
         "Stock information unavailable";
 
 
-    // =========================================
-// PRODUCT DETAILS QUANTITY AND ADD TO CART
-// =========================================
+    /* PRODUCT OPTIONS */
 
-productDetailsCartArea.replaceChildren();
-
-productDetailsAddButton = null;
-
-// Reset quantity whenever a new product opens.
-
-productDetailsSelectedQuantity = 1;
-
-// Determine available stock.
-
-const stockText = stock?.textContent || "";
-
-const stockMatch = stockText.match(
-    /(?:Available:\s*|Low stock:\s*)(\d+)|(\d+)\s*left/i
-);
-
-productDetailsMaxStock =
-    /out of stock/i.test(stockText)
-        ? 0
-        : stockMatch
-            ? Number(stockMatch[1] || stockMatch[2])
-            : null;
+    productDetailsOptions.replaceChildren();
 
 
-// Get the original Add to Cart button.
+    /* CREATE ADD TO CART BUTTON */
 
-if (cartButton) {
+    createProductDetailsAddButton(cartButton);
 
-    const detailsAddButton =
-        cartButton.cloneNode(true);
 
-    detailsAddButton.classList.add("product-details-add");
+    /* INITIALIZE NORMAL PRODUCT STOCK */
 
-    productDetailsAddButton = detailsAddButton;
+    const stockText = stock?.textContent || "";
 
-    // Pass the selected quantity to the cart.
+    const stockMatch = stockText.match(
+        /(?:Available:\s*|Low stock:\s*)(\d+)|(\d+)\s*left/i
+    );
 
-    detailsAddButton.dataset.quantity =
-        String(productDetailsSelectedQuantity);
+    const normalStock =
+        /out of stock/i.test(stockText)
+            ? 0
+            : stockMatch
+                ? Number(stockMatch[1] || stockMatch[2])
+                : null;
 
-    // Pass available stock to the cart.
 
-    if (productDetailsMaxStock !== null) {
+    if (productDetailsAddButton) {
 
-        detailsAddButton.dataset.stock =
-            String(productDetailsMaxStock);
+        productDetailsAddButton.dataset.productId =
+            productId || "";
+
+        productDetailsAddButton.dataset.name =
+            productName;
+
+        productDetailsAddButton.dataset.requiresVariation =
+            "false";
+
+        productDetailsAddButton.dataset.price =
+            String(
+                Number.isFinite(currentPrice)
+                    ? currentPrice
+                    : 0
+            );
+
+        productDetailsAddButton.dataset.originalPrice =
+            String(
+                Number.isFinite(originalPrice)
+                    ? originalPrice
+                    : currentPrice
+            );
+
+        if (cartButton.dataset.flashSaleId) {
+
+            productDetailsAddButton.dataset.flashSaleId =
+                cartButton.dataset.flashSaleId;
+        }
+
+        updateProductDetailsStock(normalStock);
     }
 
-    productDetailsCartArea.appendChild(detailsAddButton);
-}
 
-updateProductDetailsQuantity();
+    updateProductDetailsQuantity();
 
 
-    // SHOW POPUP
+    /* SHOW POPUP */
 
     productDetailsOverlay.hidden = false;
 
     document.body.classList.add("product-details-open");
 
     productDetailsClose.focus();
+
+
+    /* LOAD VARIATION DATA */
+
+    if (productId) {
+
+        await loadProductDetailsVariations(productId);
+    }
 }
 
 
-// CLOSE PRODUCT DETAILS
+/* =================================================
+   15. CLOSE PRODUCT DETAILS
+================================================= */
 
 function closeProductDetails() {
 
@@ -2301,7 +2875,9 @@ productDetailsClose.addEventListener(
 );
 
 
-// CLOSE WHEN CUSTOMER CLICKS OUTSIDE THE POPUP
+/* =================================================
+   16. CLOSE WHEN CUSTOMER CLICKS OUTSIDE
+================================================= */
 
 productDetailsOverlay.addEventListener("click", function(event) {
 
@@ -2312,7 +2888,9 @@ productDetailsOverlay.addEventListener("click", function(event) {
 });
 
 
-// CLOSE WITH ESCAPE KEY
+/* =================================================
+   17. CLOSE WITH ESCAPE KEY
+================================================= */
 
 document.addEventListener("keydown", function(event) {
 
@@ -2326,7 +2904,9 @@ document.addEventListener("keydown", function(event) {
 });
 
 
-// OPEN WHEN CUSTOMER CLICKS A PRODUCT CARD
+/* =================================================
+   18. OPEN WHEN CUSTOMER CLICKS A PRODUCT CARD
+================================================= */
 
 document.addEventListener("click", function(event) {
 
@@ -2334,22 +2914,20 @@ document.addEventListener("click", function(event) {
 
     if (!card) return;
 
-    // Do not open the popup when a customer clicks a button.
-    // This protects Add to Cart and Favourite functionality.
-
     if (
         event.target.closest(
             "button, a, input, select, textarea, label"
         )
     ) {
-
         return;
     }
 
     openProductDetails(card);
 });
 
-console.log("Product Details popup initialized.");
+
+console.log("Product Details popup with variations initialized.");
+
 
 
 
