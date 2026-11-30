@@ -3339,673 +3339,539 @@ client.auth.onAuthStateChange((event, session) => {
 })();
 
 
-
-    /* =================================================
-       14. PAYSTACK CHECKOUT + NOTIFICATION TOKEN
-    ================================================= */
-
-    (function setupPaystackCheckout() {
-
-        const paymentOverlay =
-            document.getElementById("paymentOverlay");
-
-        const closePayment =
-            document.getElementById("closePayment");
-
-        const closePaymentBottom =
-            document.getElementById("closePaymentBottom");
-
-        const paymentNetwork =
-            document.getElementById("paymentNetwork");
-
-        const paymentTotal =
-            document.getElementById("paymentTotal");
-
-        const paymentReference =
-            document.getElementById("paymentReference");
-
-        const customerEmail =
-            document.getElementById("customerEmail");
-
-        const customerName =
-            document.getElementById("customerName");
-
-        const customerPhone =
-            document.getElementById("customerPhone");
-
-        const deliveryAddress =
-            document.getElementById("deliveryAddress");
-
-       const customerRegion =
-    document.getElementById("customerRegion");
-
-const customerCity =
-    document.getElementById("customerCity");
-
-const customerDigitalAddress =
-    document.getElementById("customerDigitalAddress");
-
-const deliveryLandmark =
-    document.getElementById("deliveryLandmark");
-
-const deliveryInstructions =
-    document.getElementById("deliveryInstructions");
-
-        const confirmButton =
-            document.getElementById("confirmPaymentInstructions");
-
-       /* =========================================
-   AUTOMATIC DELIVERY PRICING
-========================================= */
-
-let selectedDeliveryFee = 0;
-let deliveryFeeLoaded = false;
-
-const deliveryBreakdown = document.createElement("div");
-
-deliveryBreakdown.className = "checkout-fee-breakdown";
-
-deliveryBreakdown.innerHTML = `
-    <div class="checkout-fee-row">
-        <span>Product subtotal</span>
-        <strong id="checkoutSubtotal">GH₵0.00</strong>
-    </div>
-
-    <div class="checkout-fee-row">
-        <span>Service charge (0.5%)</span>
-        <strong id="checkoutServiceCharge">GH₵0.00</strong>
-    </div>
-
-    <div class="checkout-fee-row">
-        <span>Delivery fee</span>
-        <strong id="checkoutDeliveryFee">Not selected</strong>
-    </div>
-`;
-
-if (paymentTotal.parentElement) {
-    paymentTotal.parentElement.insertAdjacentElement(
-        "beforebegin",
-        deliveryBreakdown
-    );
-}
-
-const checkoutSubtotal =
-    deliveryBreakdown.querySelector("#checkoutSubtotal");
-
-const checkoutServiceCharge =
-    deliveryBreakdown.querySelector("#checkoutServiceCharge");
-
-const checkoutDeliveryFee =
-    deliveryBreakdown.querySelector("#checkoutDeliveryFee");
-
-
-/* =========================================
-   UPDATE CHECKOUT TOTAL
-========================================= */
-
-function updateCheckoutTotal() {
-
-    const subtotal = cart.reduce(function (sum, item) {
-
-        return sum +
-            Number(item.price) *
-            Number(item.quantity);
-
-    }, 0);
-
-    const serviceCharge =
-        Math.round(subtotal * 0.005 * 100) / 100;
-
-    const total =
-        subtotal +
-        serviceCharge +
-        selectedDeliveryFee;
-
-    checkoutSubtotal.textContent =
-        formatMoney(subtotal);
-
-    checkoutServiceCharge.textContent =
-        formatMoney(serviceCharge);
-
-    checkoutDeliveryFee.textContent =
-        deliveryFeeLoaded
-            ? formatMoney(selectedDeliveryFee)
-            : "Not selected";
-
-    paymentTotal.textContent =
-        formatMoney(total);
-}
-
-
-/* =========================================
-   LOAD TOWNS FOR SELECTED REGION
-========================================= */
-
-async function loadDeliveryTowns() {
-
-   console.log("Loading delivery towns...");
    
-   console.log("Selected region:", customerRegion.value);
+/* =================================================
+   14. PAYSTACK CHECKOUT + NOTIFICATION TOKEN
+================================================= */
 
-    const region = customerRegion.value.trim();
+(function setupPaystackCheckout() {
 
-    selectedDeliveryFee = 0;
-    deliveryFeeLoaded = false;
+    const paymentOverlay =
+        document.getElementById("paymentOverlay");
 
-    customerCity.innerHTML = `
-        <option value="">Loading available towns...</option>
-    `;
+    const closePayment =
+        document.getElementById("closePayment");
 
-    customerCity.disabled = true;
+    const closePaymentBottom =
+        document.getElementById("closePaymentBottom");
 
-    updateCheckoutTotal();
+    const paymentNetwork =
+        document.getElementById("paymentNetwork");
 
-    if (!region) {
+    const paymentTotal =
+        document.getElementById("paymentTotal");
 
-        customerCity.innerHTML = `
-            <option value="">Select your region first</option>
-        `;
+    const paymentReference =
+        document.getElementById("paymentReference");
+
+    const customerEmail =
+        document.getElementById("customerEmail");
+
+    const customerName =
+        document.getElementById("customerName");
+
+    const customerPhone =
+        document.getElementById("customerPhone");
+
+    const customerCity =
+        document.getElementById("customerCity");
+
+    const customerDigitalAddress =
+        document.getElementById("customerDigitalAddress");
+
+    const deliveryAddress =
+        document.getElementById("deliveryAddress");
+
+    const deliveryLandmark =
+        document.getElementById("deliveryLandmark");
+
+    const deliveryInstructions =
+        document.getElementById("deliveryInstructions");
+
+    const confirmButton =
+        document.getElementById("confirmPaymentInstructions");
+
+
+    /* =========================================
+       CHECKOUT ELEMENT VALIDATION
+    ========================================= */
+
+    if (
+        !checkoutButton ||
+        !paymentOverlay ||
+        !paymentNetwork ||
+        !paymentTotal ||
+        !paymentReference ||
+        !customerEmail ||
+        !customerName ||
+        !customerPhone ||
+        !customerCity ||
+        !deliveryAddress ||
+        !confirmButton
+    ) {
+
+        console.warn(
+            "Checkout is unavailable because some payment HTML elements are missing."
+        );
 
         return;
     }
 
-    if (!supabaseClient) {
 
-        customerCity.innerHTML = `
-            <option value="">Delivery service unavailable</option>
-        `;
+    /* =========================================
+       CLOSE CHECKOUT
+    ========================================= */
 
-        return;
-    }
+    function closePaymentWindow() {
 
-    try {
-
-        const { data, error } = await supabaseClient
-            .from("delivery_pricing")
-            .select("region, town, delivery_fee")
-            .eq("region", region)
-            .eq("is_active", true)
-            .order("town", { ascending: true });
-
-        if (error) {
-            throw error;
-        }
-
-       console.log("Delivery towns returned from Supabase:", data);
-
-        customerCity.replaceChildren();
-
-        const placeholder = document.createElement("option");
-
-        placeholder.value = "";
-        placeholder.textContent = "Select your town/city";
-
-        customerCity.appendChild(placeholder);
-
-        if (!data || data.length === 0) {
-
-            const option = document.createElement("option");
-
-            option.value = "";
-            option.textContent =
-                "No delivery towns available in this region";
-
-            customerCity.appendChild(option);
-
-            customerCity.disabled = true;
-
-            return;
-        }
-
-        data.forEach(function (town) {
-
-            const option = document.createElement("option");
-
-            option.value = town.town;
-
-            option.textContent =
-                town.town +
-                " — " +
-                formatMoney(Number(town.delivery_fee));
-
-            // Used only for displaying the estimated fee.
-            // The payment server verifies the actual fee again.
-            option.dataset.fee = String(town.delivery_fee);
-
-            customerCity.appendChild(option);
-
-        });
-
-        customerCity.disabled = false;
-
-    } catch (error) {
-
-        console.error(
-            "Delivery town loading failed:",
-            error
-        );
-
-        customerCity.innerHTML = `
-            <option value="">Could not load towns. Try again.</option>
-        `;
-
-        customerCity.disabled = true;
-
-        alert(
-            "We could not load delivery towns. Please try again."
-        );
+        paymentOverlay.style.display = "none";
+        paymentOverlay.hidden = true;
 
     }
-}
 
 
-/* =========================================
-   REGION CHANGE
-========================================= */
+    /* =========================================
+       OPEN CHECKOUT
+    ========================================= */
 
-customerRegion.addEventListener(
-    "change",
-    loadDeliveryTowns
-);
+    function openPaymentWindow() {
 
+        if (storefrontProductsHidden) {
 
-/* =========================================
-   TOWN CHANGE
-========================================= */
-
-customerCity.addEventListener(
-    "change",
-    function () {
-
-        const selectedOption =
-            customerCity.selectedOptions[0];
-
-        if (!selectedOption || !customerCity.value) {
-
-            selectedDeliveryFee = 0;
-            deliveryFeeLoaded = false;
-
-        } else {
-
-            selectedDeliveryFee =
-                Number(selectedOption.dataset.fee);
-
-            deliveryFeeLoaded =
-                Number.isFinite(selectedDeliveryFee) &&
-                selectedDeliveryFee >= 0;
-        }
-
-        updateCheckoutTotal();
-
-    }
-);
-
-
-        if (
-            !checkoutButton ||
-            !paymentOverlay ||
-            !paymentNetwork ||
-            !paymentTotal ||
-            !paymentReference ||
-            !customerEmail ||
-            !customerName ||
-            !customerPhone ||
-            !deliveryAddress ||
-            !confirmButton
-        ) {
-
-            console.warn(
-                "Checkout is unavailable because some payment HTML elements are missing."
+            alert(
+                "Checkout is temporarily unavailable while our store updates its products."
             );
 
             return;
         }
 
+        if (!cart || cart.length === 0) {
 
-        function closePaymentWindow() {
+            alert(
+                "Your cart is empty. Add products before checkout."
+            );
 
-            paymentOverlay.style.display = "none";
-            paymentOverlay.hidden = true;
+            return;
         }
 
+        // Delivery is currently free.
+        // No region or delivery-pricing selection is required.
 
-        function openPaymentWindow() {
+        paymentReference.textContent =
+            "Generated securely when checkout starts.";
 
-                       if (storefrontProductsHidden) {
+        paymentNetwork.value = "";
+
+        confirmButton.disabled = false;
+
+        confirmButton.textContent =
+            "Pay Securely with Paystack";
+
+        updateCheckoutTotal();
+
+        paymentOverlay.hidden = false;
+        paymentOverlay.style.display = "flex";
+
+    }
+
+
+    /* =========================================
+       OPEN CHECKOUT BUTTON
+    ========================================= */
+
+    checkoutButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.preventDefault();
+
+            openPaymentWindow();
+
+        }
+    );
+
+
+    /* =========================================
+       CONFIRM PAYMENT
+    ========================================= */
+
+    confirmButton.addEventListener(
+        "click",
+        async function (event) {
+
+            event.preventDefault();
+
+            if (!supabaseClient) {
 
                 alert(
-                    "Checkout is temporarily unavailable while our store updates its products."
+                    "Payment service is unavailable. Please refresh the page."
                 );
 
                 return;
             }
 
-            if (cart.length === 0) {
+
+            /* =========================================
+               VALIDATE CUSTOMER INFORMATION
+            ========================================= */
+
+            if (
+                !customerEmail.value.trim() ||
+                !customerEmail.checkValidity() ||
+                !customerName.value.trim() ||
+                !customerPhone.value.trim() ||
+                !customerCity.value.trim() ||
+                !deliveryAddress.value.trim()
+            ) {
 
                 alert(
-                    "Your cart is empty. Add products before checkout."
+                    "Please complete your name, valid email, phone number, town/city and exact delivery address."
                 );
 
                 return;
             }
 
-            const subtotal = cart.reduce(function (sum, item) {
-                return sum + item.price * item.quantity;
-            }, 0);
-           
-           selectedDeliveryFee = 0;
-           deliveryFeeLoaded = false;
-           updateCheckoutTotal();
 
-            paymentReference.textContent =
-                "Generated securely when checkout starts.";
+            /* =========================================
+               VALIDATE MOBILE MONEY NETWORK
+            ========================================= */
 
-            paymentNetwork.value = "";
+            const network = paymentNetwork.value;
 
-            paymentOverlay.hidden = false;
-            paymentOverlay.style.display = "flex";
+            if (!["mtn", "telecel", "at"].includes(network)) {
 
-           if (customerRegion.value) {
-              loadDeliveryTowns();
-           }
-        }
+                alert(
+                    "Please select your Mobile Money network."
+                );
 
-
-        checkoutButton.addEventListener(
-            "click",
-            function (event) {
-
-                event.preventDefault();
-                openPaymentWindow();
+                return;
             }
-        );
 
 
-        confirmButton.addEventListener(
-            "click",
-            async function (event) {
+            /* =========================================
+               VALIDATE CART
+            ========================================= */
 
-                event.preventDefault();
+            if (!cart || cart.length === 0) {
 
-                if (!supabaseClient) {
+                alert(
+                    "Your cart is empty."
+                );
 
-                    alert(
-                        "Payment service is unavailable. Please refresh the page."
-                    );
+                return;
+            }
 
-                    return;
-                }
 
-                if (
-                   !customerEmail.value.trim() ||
-                   !customerEmail.checkValidity() ||
-                   !customerName.value.trim() ||
-                   !customerPhone.value.trim() ||
-                   !customerRegion.value.trim() ||
-                   !customerCity.value.trim() ||
-                   !deliveryAddress.value.trim()
-                ) {
-                   
-                   alert(
-                      "Please complete your customer details, region, town and exact delivery address."
-                   );
-                   
-                   return;
-                }
-               
-               if (!deliveryFeeLoaded) {
-                  
-                  alert(
-                     
-                     "Please select a valid delivery town so we can calculate your delivery fee."
-                  );
-                  
-                  return;
-               }
-
-                const network = paymentNetwork.value;
-
-                if (!["mtn", "telecel", "at"].includes(network)) {
-
-                    alert(
-                        "Please select your Mobile Money network."
-                    );
-
-                    return;
-                }
-
-                if (cart.length === 0) {
-                    alert("Your cart is empty.");
-                    return;
-                }
-
-                const missingProductId = cart.some(function (item) {
+            const missingProductId = cart.some(
+                function (item) {
                     return !item.productId;
-                });
-
-                if (missingProductId) {
-
-                    alert(
-                        "Checkout is not ready yet. Some products are not connected to the Supabase product database. Please contact the store administrator."
-                    );
-
-                    console.error(
-                        "Checkout blocked: one or more cart products have no Supabase product ID."
-                    );
-
-                    return;
                 }
+            );
 
-                const originalButtonText =
-                    confirmButton.textContent;
+            if (missingProductId) {
 
-                confirmButton.disabled = true;
+                alert(
+                    "Checkout is not ready yet. Some products are not connected to the Supabase product database. Please contact the store administrator."
+                );
 
-                confirmButton.textContent =
-                    "Connecting to Paystack...";
+                console.error(
+                    "Checkout blocked: one or more cart products have no Supabase product ID."
+                );
 
-                try {
+                return;
+            }
 
-                    // Send product IDs and quantities only.
-                    // The server must calculate the final prices.
 
-                    const items = cart.map(function (item) {
+            /* =========================================
+               PREPARE PAYMENT BUTTON
+            ========================================= */
+
+            const originalButtonText =
+                confirmButton.textContent;
+
+            confirmButton.disabled = true;
+
+            confirmButton.textContent =
+                "Connecting to Paystack...";
+
+
+            try {
+
+                /* =========================================
+                   PREPARE PRODUCT ITEMS
+                ========================================= */
+
+                const items = cart.map(
+                    function (item) {
 
                         return {
                             productId: item.productId,
                             quantity: Number(item.quantity)
                         };
-                    });
+
+                    }
+                );
 
 
-                    const { data, error } =
-                        await supabaseClient.functions.invoke(
-                            "initialize-paystack",
-                            {
-                                body: {
+                /* =========================================
+                   INITIALIZE PAYSTACK PAYMENT
+                ========================================= */
 
-                                    action: "initialize",
+                const { data, error } =
+                    await supabaseClient.functions.invoke(
+                        "initialize-paystack",
+                        {
+                            body: {
 
-                                    email: customerEmail.value.trim(),
+                                action: "initialize",
 
-                                    customerName: customerName.value.trim(),
+                                email:
+                                    customerEmail.value.trim(),
 
-                                    customerPhone: customerPhone.value.trim(),
+                                customerName:
+                                    customerName.value.trim(),
 
-                                    deliveryRegion: customerRegion.value.trim(),
-                                   
-                                   deliveryTown: customerCity.value.trim(),
-                                   
-                                   ghanaPostGPS: customerDigitalAddress
-                                      ? customerDigitalAddress.value.trim()
-                                      : "",
-                                   
-                                   deliveryAddress: deliveryAddress.value.trim(),
-                                   
-                                   deliveryLandmark: deliveryLandmark
-                                      ? deliveryLandmark.value.trim()
-                                      : "",
-                                   
-                                   deliveryInstructions: deliveryInstructions
-                                      ? deliveryInstructions.value.trim()
-                                      : "",
+                                customerPhone:
+                                    customerPhone.value.trim(),
 
-                                    network: network,
+                                // Region has been removed.
+                                // Customers now enter their town/city directly.
 
-                                    items: items
-                                }
-                            }
-                        );
+                                deliveryTown:
+                                    customerCity.value.trim(),
 
+                                ghanaPostGPS:
+                                    customerDigitalAddress
+                                        ? customerDigitalAddress.value.trim()
+                                        : "",
 
-                    if (error) {
+                                deliveryAddress:
+                                    deliveryAddress.value.trim(),
 
-                        console.error(
-                            "Checkout function error:",
-                            error
-                        );
+                                deliveryLandmark:
+                                    deliveryLandmark
+                                        ? deliveryLandmark.value.trim()
+                                        : "",
 
-                        if (error.context) {
+                                deliveryInstructions:
+                                    deliveryInstructions
+                                        ? deliveryInstructions.value.trim()
+                                        : "",
 
-                            try {
+                                network: network,
 
-                                console.error(
-                                    "Server response:",
-                                    await error.context.clone().text()
-                                );
+                                items: items
 
-                            } catch (readError) {
-
-                                console.error(
-                                    "Could not read server response:",
-                                    readError
-                                );
                             }
                         }
-
-                        throw new Error(
-                            data?.error ||
-                            "Payment could not be initialized. Please check the payment server logs."
-                        );
-                    }
-
-
-                    if (!data || !data.authorization_url) {
-
-                        throw new Error(
-                            data?.error ||
-                            "Paystack did not return a payment link."
-                        );
-                    }
-
-
-                    if (
-                        !data.reference ||
-                        !data.notification_token
-                    ) {
-
-                        throw new Error(
-                            "Payment started without notification access details. Please contact the store."
-                        );
-                    }
-
-
-                    const notificationStorageKey =
-                        "sweet_order_notification_" + data.reference;
-
-
-                    try {
-
-                        localStorage.setItem(
-                            notificationStorageKey,
-                            JSON.stringify({
-
-                                reference: data.reference,
-
-                                token: data.notification_token,
-
-                                savedAt: new Date().toISOString()
-                            })
-                        );
-
-                    } catch (storageError) {
-
-                        console.error(
-                            "Notification token could not be saved:",
-                            storageError
-                        );
-
-                        throw new Error(
-                            "Your order notification access could not be saved. Please enable browser storage and try again."
-                        );
-                    }
-
-
-                    paymentReference.textContent =
-                        data.reference;
-
-                    console.log(
-                        "Payment initialized successfully.",
-                        data.reference
                     );
 
-                    console.log(
-                        "Private order notification access saved."
-                    );
 
-                    window.location.href =
-                        data.authorization_url;
+                /* =========================================
+                   HANDLE EDGE FUNCTION ERRORS
+                ========================================= */
 
-                } catch (error) {
+                if (error) {
 
                     console.error(
-                        "Paystack checkout error:",
+                        "Checkout function error:",
                         error
                     );
 
-                    alert(
-                        error.message ||
-                        "Payment could not start. Please try again."
+                    if (error.context) {
+
+                        try {
+
+                            console.error(
+                                "Server response:",
+                                await error.context.clone().text()
+                            );
+
+                        } catch (readError) {
+
+                            console.error(
+                                "Could not read server response:",
+                                readError
+                            );
+
+                        }
+
+                    }
+
+                    throw new Error(
+                        data?.error ||
+                        "Payment could not be initialized. Please check the payment server logs."
                     );
 
-                    confirmButton.disabled = false;
-
-                    confirmButton.textContent =
-                        originalButtonText;
                 }
+
+
+                /* =========================================
+                   VALIDATE PAYSTACK RESPONSE
+                ========================================= */
+
+                if (!data || !data.authorization_url) {
+
+                    throw new Error(
+                        data?.error ||
+                        "Paystack did not return a payment link."
+                    );
+
+                }
+
+
+                if (
+                    !data.reference ||
+                    !data.notification_token
+                ) {
+
+                    throw new Error(
+                        "Payment started without notification access details. Please contact the store."
+                    );
+
+                }
+
+
+                /* =========================================
+                   SAVE ORDER NOTIFICATION TOKEN
+                ========================================= */
+
+                const notificationStorageKey =
+                    "sweet_order_notification_" + data.reference;
+
+
+                try {
+
+                    localStorage.setItem(
+                        notificationStorageKey,
+                        JSON.stringify({
+
+                            reference: data.reference,
+
+                            token: data.notification_token,
+
+                            savedAt: new Date().toISOString()
+
+                        })
+                    );
+
+                } catch (storageError) {
+
+                    console.error(
+                        "Notification token could not be saved:",
+                        storageError
+                    );
+
+                    throw new Error(
+                        "Your order notification access could not be saved. Please enable browser storage and try again."
+                    );
+
+                }
+
+
+                /* =========================================
+                   UPDATE PAYMENT REFERENCE
+                ========================================= */
+
+                paymentReference.textContent =
+                    data.reference;
+
+
+                console.log(
+                    "Payment initialized successfully.",
+                    data.reference
+                );
+
+                console.log(
+                    "Private order notification access saved."
+                );
+
+
+                /* =========================================
+                   REDIRECT TO PAYSTACK
+                ========================================= */
+
+                window.location.href =
+                    data.authorization_url;
+
+
+            } catch (error) {
+
+                console.error(
+                    "Paystack checkout error:",
+                    error
+                );
+
+                alert(
+                    error.message ||
+                    "Payment could not start. Please try again."
+                );
+
+                confirmButton.disabled = false;
+
+                confirmButton.textContent =
+                    originalButtonText;
+
             }
-        );
 
-
-        if (closePayment) {
-            closePayment.addEventListener(
-                "click",
-                closePaymentWindow
-            );
         }
+    );
 
-        if (closePaymentBottom) {
-            closePaymentBottom.addEventListener(
-                "click",
-                closePaymentWindow
-            );
-        }
 
-        paymentOverlay.addEventListener(
+    /* =========================================
+       CLOSE CHECKOUT BUTTONS
+    ========================================= */
+
+    if (closePayment) {
+
+        closePayment.addEventListener(
             "click",
-            function (event) {
-
-                if (event.target === paymentOverlay) {
-                    closePaymentWindow();
-                }
-            }
+            closePaymentWindow
         );
 
-        closePaymentWindow();
+    }
 
-        console.log("Checkout interface initialized.");
 
-    })();
+    if (closePaymentBottom) {
+
+        closePaymentBottom.addEventListener(
+            "click",
+            closePaymentWindow
+        );
+
+    }
+
+
+    /* =========================================
+       CLOSE CHECKOUT WHEN BACKGROUND IS CLICKED
+    ========================================= */
+
+    paymentOverlay.addEventListener(
+        "click",
+        function (event) {
+
+            if (event.target === paymentOverlay) {
+
+                closePaymentWindow();
+
+            }
+
+        }
+    );
+
+
+    /* =========================================
+       INITIALIZE CHECKOUT
+    ========================================= */
+
+    closePaymentWindow();
+
+    console.log(
+        "Checkout interface initialized without region-based delivery pricing."
+    );
+
+})();
+
 
 
     
