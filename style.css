@@ -6281,3 +6281,41 @@ body.dark-mode .product-details-quantity-controls span {
         padding: 19px 14px 13px;
     }
 }
+
+
+/* =========================================
+   MOBILE CATEGORY BUTTONS
+   FIVE CATEGORIES IN ONE HORIZONTAL ROW
+========================================= */
+
+@media screen and (max-width: 600px) {
+
+    .categories {
+        width: 100%;
+        padding: 15px 8px;
+        overflow: hidden;
+    }
+
+    .category-buttons {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        width: 100%;
+        align-items: center;
+    }
+
+    .category-buttons .category-btn {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 2px;
+        margin: 0;
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+        border-radius: 6px;
+    }
+
+}
