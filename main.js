@@ -1136,139 +1136,194 @@ console.log("Independent product rows created:", {
        8. UPDATE CART DISPLAY
     ================================================= */
 
-    function updateCart() {
+    
+function updateCart() {
 
-        if (!cartItem || !cartCount || !cartTotal) {
+    if (!cartItem || !cartCount || !cartTotal) {
 
-            console.error(
-                "Cart HTML is incomplete. Check cartItem, cartCount and cartTotal."
-            );
+        console.error(
+            "Cart HTML is incomplete. Check cartItem, cartCount and cartTotal."
+        );
 
-            return;
-        }
+        return;
+    }
 
-        cartItem.innerHTML = "";
+    cartItem.innerHTML = "";
 
-        if (cart.length === 0) {
+    if (cart.length === 0) {
 
-            const emptyMessage =
-                document.createElement("p");
+        const emptyMessage = document.createElement("p");
 
-            emptyMessage.className = "empty-cart";
-            emptyMessage.textContent = "Your cart is empty.";
+        emptyMessage.className = "empty-cart";
+        emptyMessage.textContent = "Your cart is empty.";
 
-            cartItem.appendChild(emptyMessage);
+        cartItem.appendChild(emptyMessage);
 
-            cartCount.textContent = "0";
-            cartTotal.textContent = formatMoney(0);
-
-            if (checkoutButton) {
-                checkoutButton.disabled = true;
-            }
-
-            return;
-        }
-
-        let total = 0;
-        let numberOfItems = 0;
-
-        cart.forEach(function (item, index) {
-
-            total += item.price * item.quantity;
-            numberOfItems += item.quantity;
-
-            const cartItemElement =
-                document.createElement("div");
-
-            cartItemElement.className = "cart-item";
-
-            const itemInfo =
-                document.createElement("div");
-
-            itemInfo.className = "cart-item-info";
-
-            const itemName =
-                document.createElement("h3");
-
-            itemName.textContent = item.name;
-
-            const itemPrice =
-                document.createElement("p");
-
-            itemPrice.textContent = formatMoney(item.price);
-
-            itemInfo.appendChild(itemName);
-            itemInfo.appendChild(itemPrice);
-
-
-            const quantityControls =
-                document.createElement("div");
-
-            quantityControls.className = "quantity-controls";
-
-
-            const decreaseButton =
-                document.createElement("button");
-
-            decreaseButton.type = "button";
-            decreaseButton.className = "decrease";
-            decreaseButton.dataset.index = index;
-            decreaseButton.textContent = "−";
-
-            decreaseButton.setAttribute(
-                "aria-label",
-                "Decrease quantity"
-            );
-
-
-            const quantityNumber =
-                document.createElement("span");
-
-            quantityNumber.textContent = item.quantity;
-
-
-            const increaseButton =
-                document.createElement("button");
-
-            increaseButton.type = "button";
-            increaseButton.className = "increase";
-            increaseButton.dataset.index = index;
-            increaseButton.textContent = "+";
-
-            increaseButton.setAttribute(
-                "aria-label",
-                "Increase quantity"
-            );
-
-
-            quantityControls.appendChild(decreaseButton);
-            quantityControls.appendChild(quantityNumber);
-            quantityControls.appendChild(increaseButton);
-
-
-            const removeButton =
-                document.createElement("button");
-
-            removeButton.type = "button";
-            removeButton.className = "remove-item";
-            removeButton.dataset.index = index;
-            removeButton.textContent = "Remove";
-
-
-            cartItemElement.appendChild(itemInfo);
-            cartItemElement.appendChild(quantityControls);
-            cartItemElement.appendChild(removeButton);
-
-            cartItem.appendChild(cartItemElement);
-        });
-
-        cartCount.textContent = numberOfItems;
-        cartTotal.textContent = formatMoney(total);
+        cartCount.textContent = "0";
+        cartTotal.textContent = formatMoney(0);
 
         if (checkoutButton) {
-            checkoutButton.disabled = false;
+            checkoutButton.disabled = true;
         }
+
+        return;
     }
+
+    let total = 0;
+    let numberOfItems = 0;
+
+    cart.forEach(function (item, index) {
+
+        const itemPrice = Number(item.price) || 0;
+        const itemQuantity = Number(item.quantity) || 0;
+
+        total += itemPrice * itemQuantity;
+        numberOfItems += itemQuantity;
+
+        const cartItemElement = document.createElement("div");
+
+        cartItemElement.className = "cart-item";
+
+        const itemInfo = document.createElement("div");
+
+        itemInfo.className = "cart-item-info";
+
+        // PRODUCT NAME
+
+        const itemName = document.createElement("h3");
+
+        itemName.textContent = item.name || "Product";
+
+        itemInfo.appendChild(itemName);
+
+
+        // SELECTED PRODUCT OPTIONS
+
+        if (
+            item.options &&
+            typeof item.options === "object" &&
+            !Array.isArray(item.options)
+        ) {
+
+            const optionEntries = Object.entries(item.options)
+                .filter(function ([name, value]) {
+
+                    return (
+                        String(name).trim() !== "" &&
+                        String(value).trim() !== ""
+                    );
+
+                });
+
+            if (optionEntries.length > 0) {
+
+                const optionsElement = document.createElement("p");
+
+                optionsElement.className = "cart-item-options";
+
+                optionsElement.textContent = optionEntries
+                    .map(function ([name, value]) {
+
+                        return `${name}: ${value}`;
+
+                    })
+                    .join(" | ");
+
+                itemInfo.appendChild(optionsElement);
+            }
+        }
+
+
+        // PRODUCT PRICE
+
+        const itemPriceElement = document.createElement("p");
+
+        itemPriceElement.className = "cart-item-price";
+
+        itemPriceElement.textContent = formatMoney(itemPrice);
+
+        itemInfo.appendChild(itemPriceElement);
+
+
+        // QUANTITY CONTROLS
+
+        const quantityControls = document.createElement("div");
+
+        quantityControls.className = "quantity-controls";
+
+
+        const decreaseButton = document.createElement("button");
+
+        decreaseButton.type = "button";
+        decreaseButton.className = "decrease";
+        decreaseButton.dataset.index = index;
+        decreaseButton.textContent = "−";
+
+        decreaseButton.setAttribute(
+            "aria-label",
+            "Decrease quantity"
+        );
+
+
+        const quantityNumber = document.createElement("span");
+
+        quantityNumber.textContent = itemQuantity;
+
+
+        const increaseButton = document.createElement("button");
+
+        increaseButton.type = "button";
+        increaseButton.className = "increase";
+        increaseButton.dataset.index = index;
+        increaseButton.textContent = "+";
+
+        increaseButton.setAttribute(
+            "aria-label",
+            "Increase quantity"
+        );
+
+
+        quantityControls.appendChild(decreaseButton);
+        quantityControls.appendChild(quantityNumber);
+        quantityControls.appendChild(increaseButton);
+
+
+        // REMOVE BUTTON
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "remove-item";
+        removeButton.dataset.index = index;
+        removeButton.textContent = "Remove";
+
+
+        // ADD ELEMENTS TO CART ITEM
+
+        cartItemElement.appendChild(itemInfo);
+        cartItemElement.appendChild(quantityControls);
+        cartItemElement.appendChild(removeButton);
+
+        cartItem.appendChild(cartItemElement);
+
+    });
+
+
+    // UPDATE CART COUNT AND TOTAL
+
+    cartCount.textContent = numberOfItems;
+
+    cartTotal.textContent = formatMoney(total);
+
+
+    // ENABLE CHECKOUT
+
+    if (checkoutButton) {
+        checkoutButton.disabled = false;
+    }
+
+}
+
 
 
     
