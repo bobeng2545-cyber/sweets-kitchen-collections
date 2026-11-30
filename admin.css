@@ -2040,73 +2040,177 @@ td {
 }
 
 
+
 /* =========================================================
    PRODUCT OPTIONS & VARIATIONS
+   SWEET's KITCHEN & COLLECTIONS
 ========================================================= */
 
-#productVariationSettings {
-    margin: 22px 0;
+/* Main variation manager */
+.product-variation-manager {
+    margin: 26px 0;
     padding: 22px;
-    background: #f8fafc;
+    background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
 }
 
-#productVariationSettings h3 {
-    margin: 0 0 8px;
+/* Section heading */
+.product-variation-heading {
+    margin-bottom: 18px;
+}
+
+.product-variation-heading h3 {
+    margin: 0 0 7px;
     color: #102b50;
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 750;
 }
 
-#productVariationSettings p {
-    margin: 0 0 16px;
+.product-variation-heading p {
+    margin: 0;
     color: #64748b;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
-#productHasVariations {
+/* Enable variations checkbox */
+.product-variation-manager .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 15px;
+    margin: 0;
+    background: #f1f6fd;
+    border: 1px solid #d7e5f7;
+    border-radius: 10px;
+    color: #183b65;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.product-variation-manager .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
     accent-color: #3478d4;
-    width: 17px;
-    height: 17px;
     cursor: pointer;
 }
 
-#productVariationSettings label {
-    color: #1e293b;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#productVariationSettings .variation-instruction {
-    display: block;
-    margin-top: 14px;
+/* Important instruction */
+.product-variation-manager .variation-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin: 13px 0 0;
     padding: 12px 14px;
+    background: #fff9eb;
+    border: 1px solid #f5dfaa;
+    border-radius: 9px;
+    color: #8a5a08;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.product-variation-manager .variation-notice strong {
+    flex-shrink: 0;
+    color: #9a5b00;
+}
+
+/* Variation settings container */
+#productVariationSettings {
+    margin-top: 20px;
+    padding: 19px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+}
+
+/* Information notice */
+#productVariationSettings .variation-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 22px;
+    padding: 13px 15px;
     background: #eff6ff;
     border: 1px solid #bfdbfe;
     border-radius: 9px;
-    color: #1d4ed8;
+}
+
+#productVariationSettings .variation-information .material-symbols-outlined {
+    color: #3478d4;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+#productVariationSettings .variation-information p {
+    margin: 0;
+    color: #31577f;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Option group headings */
+#productVariationSettings .variation-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 20px 0 13px;
+}
+
+#productVariationSettings .variation-section-heading h4 {
+    margin: 0;
+    color: #183b65;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#productVariationSettings .variation-section-heading p {
+    margin: 6px 0 0;
+    color: #64748b;
     font-size: 12px;
     line-height: 1.6;
 }
 
-/* Product option groups */
-
-#variationOptionsContainer {
-    display: grid;
-    gap: 14px;
-    margin-top: 18px;
+/* Add option button */
+#addVariationOptionButton {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12px;
 }
 
-#variationOptionsContainer input {
-    width: 100%;
+/* Option groups */
+#variationOptionsContainer {
+    display: grid;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+#variationOptionsContainer > p.empty-cell {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Inputs generated inside option groups */
+#variationOptionsContainer input[type="text"],
+#variationOptionsContainer input[type="number"] {
     min-width: 0;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    background: #fff;
+    background: #ffffff;
+    color: #1e293b;
     font-size: 13px;
 }
 
@@ -2116,55 +2220,126 @@ td {
     box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.12);
 }
 
-/* Variation inventory */
-
-#variationInventorySection {
-    margin-top: 22px;
+/* Generate combinations button */
+#generateVariationsButton {
+    width: 100%;
+    margin-top: 5px;
+    padding: 12px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
 }
 
-#variationInventorySection table {
+/* Generation message */
+#variationGenerationMessage {
+    margin: 12px 0;
+    font-size: 12px;
+}
+
+/* Variation inventory */
+#variationInventorySection {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#variationInventorySection .variation-section-heading {
+    margin-top: 0;
+}
+
+#variationInventorySection .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.variation-inventory-table {
     width: 100%;
+    min-width: 540px;
     border-collapse: collapse;
 }
 
-#variationInventorySection th,
-#variationInventorySection td {
-    padding: 12px;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
-    font-size: 13px;
-}
-
-#variationInventorySection th {
+.variation-inventory-table th {
+    padding: 13px 12px;
     background: #f1f5f9;
     color: #475569;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: left;
+    white-space: nowrap;
 }
 
-#variationInventorySection input {
-    max-width: 120px;
-    padding: 9px;
+.variation-inventory-table td {
+    padding: 12px;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.variation-inventory-table input {
+    width: 100%;
+    min-width: 75px;
+    padding: 9px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
+    font-size: 12px;
 }
 
-/* Mobile responsiveness */
+.variation-inventory-table input:focus {
+    outline: none;
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.10);
+}
 
+/* Product stock explanation */
+#productForm > small {
+    display: block;
+    margin: -8px 0 17px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Keep hidden variation sections hidden */
+#productVariationSettings[hidden],
+#variationInventorySection[hidden] {
+    display: none !important;
+}
+
+/* Mobile layout */
 @media (max-width: 600px) {
-    #productVariationSettings {
-        padding: 16px;
+
+    .product-variation-manager {
+        padding: 15px;
+        margin: 20px 0;
         border-radius: 11px;
     }
 
-    #productVariationSettings h3 {
+    .product-variation-heading h3 {
         font-size: 16px;
     }
 
-    #variationInventorySection {
-        overflow-x: auto;
+    #productVariationSettings {
+        padding: 13px;
     }
 
-    #variationInventorySection table {
-        min-width: 550px;
+    #productVariationSettings .variation-section-heading {
+        align-items: flex-start;
+    }
+
+    #addVariationOptionButton {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .product-variation-manager .variation-notice {
+        font-size: 11px;
+    }
+
+    #variationInventorySection .table-wrap {
+        margin-right: -2px;
     }
 }
+
