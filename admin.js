@@ -1,10 +1,25 @@
 
+"use strict";
+
 (() => {
 
 /* =========================================================
    SWEET's KITCHEN & COLLECTIONS
    COMPLETE ADMIN DASHBOARD
-   Supabase + Products + Orders + Flash Sales
+
+   Supabase:
+   - Authentication
+   - Products
+   - Product option groups
+   - Product variations
+   - Categories
+   - Orders
+   - Flash sales
+   - Storefront visibility
+   - Customer management
+
+   Product image uploads:
+   Supabase Storage: product-images
 ========================================================= */
 
 
@@ -40,16 +55,18 @@ let allProducts = [];
 let allOrders = [];
 let allFlashSales = [];
 let allCategories = [];
+let storeCustomers = [];
 
-/* MASTER STOREFRONT VISIBILITY */
+let editingCategoryId = null;
+let editingProductId = null;
 
+let dashboardLoading = false;
 let storefrontProductsHidden = false;
 let storefrontControlSaving = false;
 
-let editingCategoryId = null;
-
-let editingProductId = null;
-let dashboardLoading = false;
+let productOptionGroups = [];
+let productVariations = [];
+let editingVariationProduct = false;
 
 const CURRENCY = new Intl.NumberFormat("en-GH", {
     style: "currency",
@@ -62,279 +79,124 @@ const CURRENCY = new Intl.NumberFormat("en-GH", {
    3. DOM ELEMENTS
 ========================================================= */
 
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
+const $ = id => document.getElementById(id);
 
-const adminLoginForm = document.getElementById("adminLoginForm");
-const adminEmail = document.getElementById("adminEmail");
-const adminPassword = document.getElementById("adminPassword");
-const loginButton = document.getElementById("loginButton");
-const loginMessage = document.getElementById("loginMessage");
+const loginPanel = $("loginPanel");
+const dashboard = $("dashboard");
 
-const adminName = document.getElementById("adminName");
-const adminEmailDisplay = document.getElementById("adminEmailDisplay");
-const logoutButton = document.getElementById("logoutButton");
+const adminLoginForm = $("adminLoginForm");
+const adminEmail = $("adminEmail");
+const adminPassword = $("adminPassword");
+const loginButton = $("loginButton");
+const loginMessage = $("loginMessage");
 
-const pageTitle = document.getElementById("pageTitle");
-const refreshDashboardButton =
-    document.getElementById("refreshDashboardButton");
+const adminName = $("adminName");
+const adminEmailDisplay = $("adminEmailDisplay");
+const logoutButton = $("logoutButton");
 
-const globalMessage = document.getElementById("globalMessage");
+const pageTitle = $("pageTitle");
+const refreshDashboardButton = $("refreshDashboardButton");
+const globalMessage = $("globalMessage");
 
-const mobileMenuButton =
-    document.getElementById("mobileMenuButton");
-
-const sidebar = document.getElementById("sidebar");
-const sidebarOverlay =
-    document.getElementById("sidebarOverlay");
-
+const mobileMenuButton = $("mobileMenuButton");
+const sidebar = $("sidebar");
+const sidebarOverlay = $("sidebarOverlay");
 
 /* Dashboard statistics */
 
-const todayDate = document.getElementById("todayDate");
-const totalSales = document.getElementById("totalSales");
-const totalOrders = document.getElementById("totalOrders");
-const pendingOrders = document.getElementById("pendingOrders");
-const totalProducts = document.getElementById("totalProducts");
-const navPendingCount =
-    document.getElementById("navPendingCount");
-
-const recentOrdersBody =
-    document.getElementById("recentOrdersBody");
-
+const todayDate = $("todayDate");
+const totalSales = $("totalSales");
+const totalOrders = $("totalOrders");
+const pendingOrders = $("pendingOrders");
+const totalProducts = $("totalProducts");
+const navPendingCount = $("navPendingCount");
+const recentOrdersBody = $("recentOrdersBody");
 
 /* Orders */
 
-const ordersTableBody =
-    document.getElementById("ordersTableBody");
-
-const ordersMessage =
-    document.getElementById("ordersMessage");
-
-const searchOrders =
-    document.getElementById("searchOrders");
-
-const orderStatusFilter =
-    document.getElementById("orderStatusFilter");
-
-const refreshOrdersButton =
-    document.getElementById("refreshOrdersButton");
-
+const ordersTableBody = $("ordersTableBody");
+const ordersMessage = $("ordersMessage");
+const searchOrders = $("searchOrders");
+const orderStatusFilter = $("orderStatusFilter");
+const refreshOrdersButton = $("refreshOrdersButton");
 
 /* Products */
 
-const productsTableBody =
-    document.getElementById("productsTableBody");
+const productsTableBody = $("productsTableBody");
+const productsMessage = $("productsMessage");
+const searchProducts = $("searchProducts");
+const productCategoryFilter = $("productCategoryFilter");
+const addProductButton = $("addProductButton");
 
-const productsMessage =
-    document.getElementById("productsMessage");
+/* Storefront visibility */
 
-const searchProducts =
-    document.getElementById("searchProducts");
-
-const productCategoryFilter =
-    document.getElementById("productCategoryFilter");
-
-const addProductButton =
-    document.getElementById("addProductButton");
-
-/* MASTER STOREFRONT VISIBILITY CONTROL */
-
-const storefrontVisibilityToggle =
-    document.getElementById("storefrontVisibilityToggle");
-
-const storefrontControlStatus =
-    document.getElementById("storefrontControlStatus");
-
-const storefrontControlDescription =
-    document.getElementById("storefrontControlDescription");
-
-const storefrontControlMessage =
-    document.getElementById("storefrontControlMessage");
+const storefrontVisibilityToggle = $("storefrontVisibilityToggle");
+const storefrontControlStatus = $("storefrontControlStatus");
+const storefrontControlDescription = $("storefrontControlDescription");
+const storefrontControlMessage = $("storefrontControlMessage");
 
 /* Categories */
 
-const categoriesTableBody =
-    document.getElementById("categoriesTableBody");
+const categoriesTableBody = $("categoriesTableBody");
+const categoriesMessage = $("categoriesMessage");
+const addCategoryButton = $("addCategoryButton");
 
-const categoriesMessage =
-    document.getElementById("categoriesMessage");
-
-const addCategoryButton =
-    document.getElementById("addCategoryButton");
-
-const categoryModal =
-    document.getElementById("categoryModal");
-
-const categoryForm =
-    document.getElementById("categoryForm");
-
-const categoryId =
-    document.getElementById("categoryId");
-
-const categoryName =
-    document.getElementById("categoryName");
-
-const categoryActive =
-    document.getElementById("categoryActive");
-
-const categoryModalTitle =
-    document.getElementById("categoryModalTitle");
-
-const categoryFormMessage =
-    document.getElementById("categoryFormMessage");
-
-const saveCategoryButton =
-    document.getElementById("saveCategoryButton");
-
+const categoryModal = $("categoryModal");
+const categoryForm = $("categoryForm");
+const categoryId = $("categoryId");
+const categoryName = $("categoryName");
+const categoryActive = $("categoryActive");
+const categoryModalTitle = $("categoryModalTitle");
+const categoryFormMessage = $("categoryFormMessage");
+const saveCategoryButton = $("saveCategoryButton");
 
 /* Product modal */
 
-const productModal =
-    document.getElementById("productModal");
+const productModal = $("productModal");
+const productForm = $("productForm");
+const productModalTitle = $("productModalTitle");
 
-const productForm =
-    document.getElementById("productForm");
+const productId = $("productId");
+const productName = $("productName");
+const productDescription = $("productDescription");
+const productCategory = $("productCategory");
+const productPrice = $("productPrice");
+const productStock = $("productStock");
 
-const productModalTitle =
-    document.getElementById("productModalTitle");
+const productImage = $("productImage");
+const productImageFile = $("productImageFile");
+const productImagePreview = $("productImagePreview");
 
-const productId =
-    document.getElementById("productId");
+const productActive = $("productActive");
+const productNewArrival = $("productNewArrival");
+const productFormMessage = $("productFormMessage");
+const saveProductButton = $("saveProductButton");
 
-const productName =
-    document.getElementById("productName");
+/* Product variations */
 
-const productDescription =
-    document.getElementById("productDescription");
-
-const productCategory =
-    document.getElementById("productCategory");
-
-const productPrice =
-    document.getElementById("productPrice");
-
-const productStock =
-    document.getElementById("productStock");
-
-const productImage =
-    document.getElementById("productImage");
-
-const productImageFile =
-    document.getElementById("productImageFile");
-
-const productImagePreview =
-    document.getElementById("productImagePreview");
-
-productImageFile.addEventListener("change", () => {
-    const file = productImageFile.files[0];
-
-    if (!file) {
-        productImagePreview.removeAttribute("src");
-        productImagePreview.hidden = true;
-        return;
-    }
-
-    if (!file.type.startsWith("image/")) {
-        showMessage(
-            productFormMessage,
-            "Please select a valid image file.",
-            "error"
-        );
-
-        productImageFile.value = "";
-        productImagePreview.hidden = true;
-        return;
-    }
-
-    const previewURL = URL.createObjectURL(file);
-
-    productImagePreview.src = previewURL;
-    productImagePreview.hidden = false;
-
-    hideMessage(productFormMessage);
-});
-
-const productActive =
-    document.getElementById("productActive");
-
-const productNewArrival =
-    document.getElementById("productNewArrival");
-
-const productFormMessage =
-    document.getElementById("productFormMessage");
-
-const saveProductButton =
-    document.getElementById("saveProductButton");
-
-
-/* =========================================================
-   PRODUCT VARIATIONS – DOM ELEMENTS
-========================================================= */
-
-const productHasVariations =
-    document.getElementById("productHasVariations");
-
-const productVariationSettings =
-    document.getElementById("productVariationSettings");
-
-const addVariationOptionButton =
-    document.getElementById("addVariationOptionButton");
-
-const variationOptionsContainer =
-    document.getElementById("variationOptionsContainer");
-
-const generateVariationsButton =
-    document.getElementById("generateVariationsButton");
-
-const variationGenerationMessage =
-    document.getElementById("variationGenerationMessage");
-
-const variationInventorySection =
-    document.getElementById("variationInventorySection");
-
-const productVariationsTableBody =
-    document.getElementById("productVariationsTableBody");
-
-/* Variation editing state */
-
-let productOptionGroups = [];
-let productVariations = [];
-let editingVariationProduct = false;
-
-
+const productHasVariations = $("productHasVariations");
+const productVariationSettings = $("productVariationSettings");
+const addVariationOptionButton = $("addVariationOptionButton");
+const variationOptionsContainer = $("variationOptionsContainer");
+const generateVariationsButton = $("generateVariationsButton");
+const variationGenerationMessage = $("variationGenerationMessage");
+const variationInventorySection = $("variationInventorySection");
+const productVariationsTableBody = $("productVariationsTableBody");
 
 /* Flash sales */
 
-const addFlashSaleButton =
-    document.getElementById("addFlashSaleButton");
+const addFlashSaleButton = $("addFlashSaleButton");
+const flashSaleModal = $("flashSaleModal");
+const flashSaleForm = $("flashSaleForm");
 
-const flashSaleModal =
-    document.getElementById("flashSaleModal");
+const saleProduct = $("saleProduct");
+const saleDiscount = $("saleDiscount");
+const saleStart = $("saleStart");
+const saleEnd = $("saleEnd");
 
-const flashSaleForm =
-    document.getElementById("flashSaleForm");
-
-const saleProduct =
-    document.getElementById("saleProduct");
-
-const saleDiscount =
-    document.getElementById("saleDiscount");
-
-const saleStart =
-    document.getElementById("saleStart");
-
-const saleEnd =
-    document.getElementById("saleEnd");
-
-const saveFlashSaleButton =
-    document.getElementById("saveFlashSaleButton");
-
-const salesMessage =
-    document.getElementById("salesMessage");
-
-const flashSalesTableBody =
-    document.getElementById("flashSalesTableBody");
+const saveFlashSaleButton = $("saveFlashSaleButton");
+const salesMessage = $("salesMessage");
+const flashSalesTableBody = $("flashSalesTableBody");
 
 
 /* =========================================================
@@ -345,15 +207,12 @@ function formatMoney(amount) {
     return CURRENCY.format(Number(amount) || 0);
 }
 
+function formatDate(value) {
+    if (!value) return "—";
 
-function formatDate(dateValue) {
-    if (!dateValue) return "—";
+    const date = new Date(value);
 
-    const date = new Date(dateValue);
-
-    if (Number.isNaN(date.getTime())) {
-        return "—";
-    }
+    if (Number.isNaN(date.getTime())) return "—";
 
     return new Intl.DateTimeFormat("en-GH", {
         timeZone: "Africa/Accra",
@@ -362,14 +221,12 @@ function formatDate(dateValue) {
     }).format(date);
 }
 
-
 function todayInGhana() {
     return new Intl.DateTimeFormat("en-GH", {
         timeZone: "Africa/Accra",
         dateStyle: "full"
     }).format(new Date());
 }
-
 
 function showMessage(element, message, type = "info") {
     if (!element) return;
@@ -378,14 +235,12 @@ function showMessage(element, message, type = "info") {
     element.className = `message show ${type}`;
 }
 
-
 function hideMessage(element) {
     if (!element) return;
 
     element.textContent = "";
     element.className = "message";
 }
-
 
 function showTableMessage(element, message) {
     if (!element) return;
@@ -394,14 +249,12 @@ function showTableMessage(element, message) {
     element.classList.add("show");
 }
 
-
 function hideTableMessage(element) {
     if (!element) return;
 
     element.textContent = "";
     element.classList.remove("show");
 }
-
 
 function showGlobalMessage(message) {
     if (!globalMessage) return;
@@ -410,7 +263,6 @@ function showGlobalMessage(message) {
     globalMessage.classList.add("show");
 }
 
-
 function clearGlobalMessage() {
     if (!globalMessage) return;
 
@@ -418,35 +270,34 @@ function clearGlobalMessage() {
     globalMessage.classList.remove("show");
 }
 
-
 function setButtonLoading(button, loading, loadingText = "Please wait...") {
     if (!button) return;
 
     if (loading) {
-        button.dataset.originalText = button.textContent;
+        if (!button.dataset.originalText) {
+            button.dataset.originalText = button.textContent;
+        }
+
         button.textContent = loadingText;
         button.disabled = true;
     } else {
         button.textContent =
             button.dataset.originalText || button.textContent;
 
+        delete button.dataset.originalText;
         button.disabled = false;
     }
 }
 
-
 function createCell(text, className = "") {
-    const td = document.createElement("td");
+    const cell = document.createElement("td");
 
-    td.textContent = text ?? "";
+    cell.textContent = text ?? "";
 
-    if (className) {
-        td.className = className;
-    }
+    if (className) cell.className = className;
 
-    return td;
+    return cell;
 }
-
 
 function createStatusBadge(status) {
     const badge = document.createElement("span");
@@ -459,8 +310,9 @@ function createStatusBadge(status) {
     return badge;
 }
 
-
 function showEmptyRow(tbody, message, columns) {
+    if (!tbody) return;
+
     tbody.replaceChildren();
 
     const row = document.createElement("tr");
@@ -474,8 +326,12 @@ function showEmptyRow(tbody, message, columns) {
     tbody.appendChild(row);
 }
 
-
-function createActionButton(text, action, id, className = "secondary-button") {
+function createActionButton(
+    text,
+    action,
+    id,
+    className = "secondary-button"
+) {
     const button = document.createElement("button");
 
     button.type = "button";
@@ -486,20 +342,6 @@ function createActionButton(text, action, id, className = "secondary-button") {
     button.dataset.id = id;
 
     return button;
-}
-
-
-function escapeForAttribute(value) {
-    return String(value ?? "").replace(/["&<>]/g, character => {
-        const replacements = {
-            '"': "&quot;",
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;"
-        };
-
-        return replacements[character];
-    });
 }
 
 
@@ -514,7 +356,6 @@ function openModal(modal) {
     document.body.style.overflow = "hidden";
 }
 
-
 function closeModal(modal) {
     if (!modal) return;
 
@@ -522,32 +363,24 @@ function closeModal(modal) {
     document.body.style.overflow = "";
 }
 
-
 document.querySelectorAll("[data-close-modal]").forEach(button => {
     button.addEventListener("click", () => {
-        const modalId = button.dataset.closeModal;
-        const modal = document.getElementById(modalId);
-
-        closeModal(modal);
+        closeModal($(button.dataset.closeModal));
     });
 });
-
 
 document.querySelectorAll(".modal-backdrop").forEach(modal => {
     modal.addEventListener("click", event => {
-        if (event.target === modal) {
-            closeModal(modal);
-        }
+        if (event.target === modal) closeModal(modal);
     });
 });
 
-
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        document.querySelectorAll(".modal-backdrop").forEach(modal => {
-            closeModal(modal);
-        });
-    }
+    if (event.key !== "Escape") return;
+
+    document.querySelectorAll(".modal-backdrop").forEach(closeModal);
+
+    closeAdminOrderModal();
 });
 
 
@@ -556,8 +389,8 @@ document.addEventListener("keydown", event => {
 ========================================================= */
 
 function showLogin() {
-    dashboard.hidden = true;
-    loginPanel.hidden = false;
+    if (dashboard) dashboard.hidden = true;
+    if (loginPanel) loginPanel.hidden = false;
 
     currentAdmin = null;
 }
@@ -565,28 +398,30 @@ function showLogin() {
 function showDashboard(user) {
     currentAdmin = user;
 
-    loginPanel.hidden = true;
-    dashboard.hidden = false;
+    if (loginPanel) loginPanel.hidden = true;
+    if (dashboard) dashboard.hidden = false;
 
-    adminName.textContent =
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
-        "Administrator";
+    if (adminName) {
+        adminName.textContent =
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            "Administrator";
+    }
 
-    adminEmailDisplay.textContent = user.email || "";
+    if (adminEmailDisplay) {
+        adminEmailDisplay.textContent = user.email || "";
+    }
 
-    const firstLetter = adminName.textContent
-        .trim()
-        .charAt(0)
-        .toUpperCase();
+    const avatar = document.querySelector(".admin-avatar");
 
-    document.querySelector(".admin-avatar").textContent =
-        firstLetter || "A";
+    if (avatar) {
+        avatar.textContent =
+            adminName?.textContent?.trim()?.charAt(0)?.toUpperCase() || "A";
+    }
 
-    todayDate.textContent = todayInGhana();
+    if (todayDate) todayDate.textContent = todayInGhana();
 
     navigateToSection("overview");
-
     loadDashboardData();
 }
 
@@ -612,229 +447,13 @@ async function verifyAdministrator(user) {
     return true;
 }
 
-/* =========================================================
-   MASTER STOREFRONT VISIBILITY CONTROL
-========================================================= */
-
-/* DISPLAY CURRENT STOREFRONT STATUS */
-
-function renderStorefrontControl() {
-
-    if (
-        !storefrontVisibilityToggle ||
-        !storefrontControlStatus ||
-        !storefrontControlDescription
-    ) {
-        return;
-    }
-
-    storefrontVisibilityToggle.checked =
-        storefrontProductsHidden;
-
-    if (storefrontProductsHidden) {
-
-        storefrontControlStatus.textContent = "PRODUCTS HIDDEN";
-
-        storefrontControlDescription.textContent =
-            "Customers cannot currently see storefront products.";
-
-    } else {
-
-        storefrontControlStatus.textContent = "STORE ACTIVE";
-
-        storefrontControlDescription.textContent =
-            "Your active products are visible to customers.";
-
-    }
-}
-
-
-/* LOAD STOREFRONT VISIBILITY FROM SUPABASE */
-
-async function loadStorefrontControl() {
-
-    if (!storefrontVisibilityToggle) return;
-
-    storefrontVisibilityToggle.disabled = true;
-
-    if (storefrontControlStatus) {
-        storefrontControlStatus.textContent = "Loading status...";
-    }
-
-    hideTableMessage(storefrontControlMessage);
-
-    try {
-
-        const { data, error } = await supabase
-            .from("storefront_settings")
-            .select("products_hidden")
-            .eq("id", "main")
-            .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-
-            throw new Error(
-                "The storefront settings record was not found."
-            );
-
-        }
-
-        storefrontProductsHidden =
-            data.products_hidden === true;
-
-        renderStorefrontControl();
-
-        storefrontVisibilityToggle.disabled = false;
-
-    } catch (error) {
-
-        console.error(
-            "STOREFRONT CONTROL LOADING ERROR:",
-            error
-        );
-
-        if (storefrontControlStatus) {
-            storefrontControlStatus.textContent =
-                "STATUS UNAVAILABLE";
-        }
-
-        if (storefrontControlDescription) {
-            storefrontControlDescription.textContent =
-                "Unable to retrieve storefront visibility.";
-        }
-
-        showMessage(
-            storefrontControlMessage,
-            error.message || "Unable to load storefront settings.",
-            "error"
-        );
-
-        storefrontVisibilityToggle.disabled = true;
-
-    }
-
-}
-
-
-/* UPDATE STOREFRONT VISIBILITY */
-
-async function updateStorefrontControl() {
-
-    if (
-        !storefrontVisibilityToggle ||
-        storefrontControlSaving
-    ) {
-        return;
-    }
-
-    const previousStatus = storefrontProductsHidden;
-
-    const newStatus = storefrontVisibilityToggle.checked;
-
-    if (newStatus === previousStatus) return;
-
-    const confirmed = window.confirm(
-        newStatus
-            ? "Hide ALL products from customers? Your products will remain saved in the admin dashboard."
-            : "Make your active products visible to customers again?"
-    );
-
-    if (!confirmed) {
-
-        storefrontVisibilityToggle.checked =
-            previousStatus;
-
-        return;
-    }
-
-    storefrontControlSaving = true;
-
-    storefrontVisibilityToggle.disabled = true;
-
-    hideTableMessage(storefrontControlMessage);
-
-    try {
-
-        const { data, error } = await supabase
-            .from("storefront_settings")
-            .update({
-                products_hidden: newStatus,
-                updated_at: new Date().toISOString()
-            })
-            .eq("id", "main")
-            .select("products_hidden")
-            .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-
-            throw new Error(
-                "The setting was not updated. Check your administrator permissions."
-            );
-
-        }
-
-        storefrontProductsHidden =
-            data.products_hidden === true;
-
-        renderStorefrontControl();
-
-        showMessage(
-            storefrontControlMessage,
-            storefrontProductsHidden
-                ? "All storefront products have been hidden successfully."
-                : "Storefront product visibility has been restored successfully.",
-            "success"
-        );
-
-    } catch (error) {
-
-        console.error(
-            "STOREFRONT CONTROL UPDATE ERROR:",
-            error
-        );
-
-        storefrontProductsHidden = previousStatus;
-
-        renderStorefrontControl();
-
-        showMessage(
-            storefrontControlMessage,
-            error.message || "Unable to update storefront visibility.",
-            "error"
-        );
-
-    } finally {
-
-        storefrontControlSaving = false;
-
-        storefrontVisibilityToggle.disabled = false;
-
-    }
-
-}
-
-
-/* SWITCH EVENT */
-
-storefrontVisibilityToggle?.addEventListener(
-    "change",
-    updateStorefrontControl
-);
-
-
-/* SIGN IN */
-
-adminLoginForm.addEventListener("submit", async function(event) {
+adminLoginForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
     hideMessage(loginMessage);
 
-    const email = adminEmail.value.trim();
-    const password = adminPassword.value;
+    const email = adminEmail?.value.trim();
+    const password = adminPassword?.value;
 
     if (!email || !password) {
         showMessage(
@@ -849,25 +468,17 @@ adminLoginForm.addEventListener("submit", async function(event) {
 
     try {
         const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
+            email,
+            password
         });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (!data.user) {
             throw new Error("Unable to retrieve your account.");
         }
 
         await verifyAdministrator(data.user);
-
-        showMessage(
-            loginMessage,
-            "Login successful!",
-            "success"
-        );
 
         showDashboard(data.user);
 
@@ -887,9 +498,6 @@ adminLoginForm.addEventListener("submit", async function(event) {
     }
 });
 
-
-/* RESTORE EXISTING SESSION */
-
 async function restoreAdminSession() {
     try {
         const { data, error } = await supabase.auth.getSession();
@@ -904,27 +512,18 @@ async function restoreAdminSession() {
         }
 
         await verifyAdministrator(user);
-
         showDashboard(user);
 
     } catch (error) {
         console.error("SESSION RESTORATION ERROR:", error);
 
         await supabase.auth.signOut();
-
         showLogin();
     }
 }
 
-
-/* LOGOUT */
-
-logoutButton.addEventListener("click", async function() {
-    const confirmed = window.confirm(
-        "Are you sure you want to sign out?"
-    );
-
-    if (!confirmed) return;
+logoutButton?.addEventListener("click", async () => {
+    if (!window.confirm("Are you sure you want to sign out?")) return;
 
     const { error } = await supabase.auth.signOut();
 
@@ -934,16 +533,161 @@ logoutButton.addEventListener("click", async function() {
     }
 
     closeSidebar();
-
     showLogin();
 
-    adminPassword.value = "";
+    if (adminPassword) adminPassword.value = "";
 });
 
 
+/* =========================================================
+   7. STOREFRONT VISIBILITY CONTROL
+========================================================= */
+
+function renderStorefrontControl() {
+    if (!storefrontVisibilityToggle) return;
+
+    storefrontVisibilityToggle.checked = storefrontProductsHidden;
+
+    if (storefrontProductsHidden) {
+        if (storefrontControlStatus) {
+            storefrontControlStatus.textContent = "PRODUCTS HIDDEN";
+        }
+
+        if (storefrontControlDescription) {
+            storefrontControlDescription.textContent =
+                "Customers cannot currently see storefront products.";
+        }
+    } else {
+        if (storefrontControlStatus) {
+            storefrontControlStatus.textContent = "STORE ACTIVE";
+        }
+
+        if (storefrontControlDescription) {
+            storefrontControlDescription.textContent =
+                "Your active products are visible to customers.";
+        }
+    }
+}
+
+async function loadStorefrontControl() {
+    if (!storefrontVisibilityToggle) return;
+
+    storefrontVisibilityToggle.disabled = true;
+
+    try {
+        const { data, error } = await supabase
+            .from("storefront_settings")
+            .select("products_hidden")
+            .eq("id", "main")
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error(
+                "The storefront settings record was not found."
+            );
+        }
+
+        storefrontProductsHidden = data.products_hidden === true;
+
+        renderStorefrontControl();
+
+    } catch (error) {
+        console.error("STOREFRONT CONTROL ERROR:", error);
+
+        showMessage(
+            storefrontControlMessage,
+            error.message || "Unable to load storefront settings.",
+            "error"
+        );
+
+        if (storefrontControlStatus) {
+            storefrontControlStatus.textContent = "STATUS UNAVAILABLE";
+        }
+
+    } finally {
+        storefrontVisibilityToggle.disabled = false;
+    }
+}
+
+async function updateStorefrontControl() {
+    if (storefrontControlSaving || !storefrontVisibilityToggle) return;
+
+    const previousStatus = storefrontProductsHidden;
+    const newStatus = storefrontVisibilityToggle.checked;
+
+    if (newStatus === previousStatus) return;
+
+    const confirmed = window.confirm(
+        newStatus
+            ? "Hide ALL products from customers? Products will remain saved in the admin dashboard."
+            : "Make your active products visible to customers again?"
+    );
+
+    if (!confirmed) {
+        storefrontVisibilityToggle.checked = previousStatus;
+        return;
+    }
+
+    storefrontControlSaving = true;
+    storefrontVisibilityToggle.disabled = true;
+
+    try {
+        const { data, error } = await supabase
+            .from("storefront_settings")
+            .update({
+                products_hidden: newStatus,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", "main")
+            .select("products_hidden")
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error(
+                "The setting was not updated. Check administrator permissions."
+            );
+        }
+
+        storefrontProductsHidden = data.products_hidden === true;
+
+        renderStorefrontControl();
+
+        showMessage(
+            storefrontControlMessage,
+            storefrontProductsHidden
+                ? "All storefront products have been hidden successfully."
+                : "Storefront product visibility has been restored.",
+            "success"
+        );
+
+    } catch (error) {
+        storefrontProductsHidden = previousStatus;
+        renderStorefrontControl();
+
+        showMessage(
+            storefrontControlMessage,
+            error.message || "Unable to update storefront visibility.",
+            "error"
+        );
+
+    } finally {
+        storefrontControlSaving = false;
+        storefrontVisibilityToggle.disabled = false;
+    }
+}
+
+storefrontVisibilityToggle?.addEventListener(
+    "change",
+    updateStorefrontControl
+);
+
 
 /* =========================================================
-   7. NAVIGATION
+   8. NAVIGATION AND MOBILE SIDEBAR
 ========================================================= */
 
 const sectionTitles = {
@@ -955,153 +699,77 @@ const sectionTitles = {
     customers: "Customer Management"
 };
 
-
-/* NAVIGATE BETWEEN DASHBOARD SECTIONS */
-
 async function navigateToSection(sectionName) {
-
-    const target = document.getElementById(
-        `section-${sectionName}`
-    );
+    const target = $(`section-${sectionName}`);
 
     if (!target) {
-        console.warn(
-            "Dashboard section not found:",
-            sectionName
-        );
+        console.warn("Dashboard section not found:", sectionName);
         return;
     }
-
-    /* Hide all dashboard sections */
 
     document.querySelectorAll(".dashboard-section").forEach(section => {
         section.classList.remove("active-section");
     });
 
-    /* Display selected section */
-
     target.classList.add("active-section");
 
-    /* Update active navigation button */
-
     document.querySelectorAll("[data-section]").forEach(button => {
-
         button.classList.toggle(
             "active",
             button.dataset.section === sectionName
         );
-
     });
 
-    /* Update dashboard page title */
-
-    pageTitle.textContent =
-        sectionTitles[sectionName] || "Dashboard";
-
-    /* Close mobile sidebar */
+    if (pageTitle) {
+        pageTitle.textContent =
+            sectionTitles[sectionName] || "Dashboard";
+    }
 
     closeSidebar();
 
-    /* Load customer records when Customers is selected */
-
     if (sectionName === "customers") {
-
-        if (typeof loadCustomers === "function") {
-
-            await loadCustomers();
-
-        } else {
-
-            console.error(
-                "Customer Management error: loadCustomers() is not available."
-            );
-
-        }
-
+        await loadCustomers();
     }
-
 }
-
-
-/* NAVIGATION BUTTON EVENTS */
 
 document.querySelectorAll("[data-section]").forEach(button => {
-
-    button.addEventListener("click", async () => {
-
-        await navigateToSection(button.dataset.section);
-
+    button.addEventListener("click", () => {
+        navigateToSection(button.dataset.section);
     });
-
 });
-
-
-/* =========================================================
-   MOBILE SIDEBAR
-========================================================= */
-
-
-/* OPEN SIDEBAR */
 
 function openSidebar() {
-
-    sidebar.classList.add("open");
-
-    sidebarOverlay.classList.add("show");
-
+    sidebar?.classList.add("open");
+    sidebarOverlay?.classList.add("show");
 }
-
-
-/* CLOSE SIDEBAR */
 
 function closeSidebar() {
-
-    sidebar.classList.remove("open");
-
-    sidebarOverlay.classList.remove("show");
-
+    sidebar?.classList.remove("open");
+    sidebarOverlay?.classList.remove("show");
 }
 
-
-/* MOBILE MENU BUTTON */
-
-mobileMenuButton.addEventListener("click", () => {
-
-    if (sidebar.classList.contains("open")) {
-
+mobileMenuButton?.addEventListener("click", () => {
+    if (sidebar?.classList.contains("open")) {
         closeSidebar();
-
     } else {
-
         openSidebar();
-
     }
-
 });
 
-
-/* CLOSE SIDEBAR WHEN OVERLAY IS CLICKED */
-
-sidebarOverlay.addEventListener(
-    "click",
-    closeSidebar
-);
+sidebarOverlay?.addEventListener("click", closeSidebar);
 
 
 /* =========================================================
-   8. DASHBOARD DATA
+   9. DASHBOARD DATA AND STATISTICS
 ========================================================= */
 
 async function loadDashboardData() {
-
     if (dashboardLoading) return;
 
     dashboardLoading = true;
-
     clearGlobalMessage();
 
     try {
-
         await Promise.all([
             loadCategories(),
             loadProducts(),
@@ -1113,8 +781,7 @@ async function loadDashboardData() {
         updateDashboardStatistics();
 
     } catch (error) {
-
-        console.error("Dashboard loading error:", error);
+        console.error("DASHBOARD LOADING ERROR:", error);
 
         showGlobalMessage(
             "Some dashboard information could not be loaded: " +
@@ -1122,49 +789,41 @@ async function loadDashboardData() {
         );
 
     } finally {
-
         dashboardLoading = false;
-
     }
-
 }
-
 
 function updateDashboardStatistics() {
     const paidOrders = allOrders.filter(order =>
-        String(order.payment_status).toLowerCase() === "paid"
+        String(order.payment_status || "").toLowerCase() === "paid"
     );
 
-    const sales = paidOrders.reduce((sum, order) => {
-        return sum + Number(order.total_amount || 0);
-    }, 0);
+    const sales = paidOrders.reduce(
+        (sum, order) => sum + Number(order.total_amount || 0),
+        0
+    );
 
     const pendingCount = allOrders.filter(order =>
-        String(order.order_status).toLowerCase() === "pending"
+        String(order.order_status || "").toLowerCase() === "pending"
     ).length;
 
-    const activeProducts = allProducts.filter(product =>
-        product.is_active === true
+    const activeProducts = allProducts.filter(
+        product => product.is_active === true
     ).length;
 
-    totalSales.textContent = formatMoney(sales);
-
-    totalOrders.textContent = allOrders.length;
-
-    pendingOrders.textContent = pendingCount;
-
-    totalProducts.textContent = activeProducts;
-
-    navPendingCount.textContent = pendingCount;
+    if (totalSales) totalSales.textContent = formatMoney(sales);
+    if (totalOrders) totalOrders.textContent = allOrders.length;
+    if (pendingOrders) pendingOrders.textContent = pendingCount;
+    if (totalProducts) totalProducts.textContent = activeProducts;
+    if (navPendingCount) navPendingCount.textContent = pendingCount;
 
     renderRecentOrders();
 }
 
-/* =========================================================
-   CATEGORY MANAGEMENT
-========================================================= */
 
-/* LOAD CATEGORIES */
+/* =========================================================
+   10. CATEGORY MANAGEMENT
+========================================================= */
 
 async function loadCategories() {
     hideTableMessage(categoriesMessage);
@@ -1174,22 +833,14 @@ async function loadCategories() {
         .select("id, name, is_active, created_at")
         .order("name", { ascending: true });
 
-    if (error) {
-        console.error("CATEGORY LOADING ERROR:", error);
-        throw error;
-    }
+    if (error) throw error;
 
     allCategories = data || [];
-   
-   console.log("CATEGORIES FROM SUPABASE:", allCategories);
 
     renderCategories();
     updateProductCategoryOptions();
     updateCategoryFilter();
 }
-
-
-/* DISPLAY CATEGORIES */
 
 function renderCategories() {
     if (!categoriesTableBody) return;
@@ -1222,16 +873,12 @@ function renderCategories() {
         row.appendChild(statusCell);
 
         const actionCell = document.createElement("td");
-        const actionGroup = document.createElement("div");
+        const group = document.createElement("div");
 
-        actionGroup.className = "button-group";
+        group.className = "button-group";
 
-        actionGroup.append(
-            createActionButton(
-                "Edit",
-                "edit-category",
-                category.id
-            ),
+        group.append(
+            createActionButton("Edit", "edit-category", category.id),
             createActionButton(
                 category.is_active ? "Deactivate" : "Activate",
                 "toggle-category",
@@ -1245,20 +892,17 @@ function renderCategories() {
             )
         );
 
-        actionCell.appendChild(actionGroup);
+        actionCell.appendChild(group);
         row.appendChild(actionCell);
 
         categoriesTableBody.appendChild(row);
     });
 }
 
-
-/* FILL PRODUCT CATEGORY DROPDOWN */
-
 function updateProductCategoryOptions() {
     if (!productCategory) return;
 
-    const selectedCategory = productCategory.value;
+    const selected = productCategory.value;
 
     productCategory.replaceChildren();
 
@@ -1281,39 +925,37 @@ function updateProductCategoryOptions() {
 
     if (
         [...productCategory.options].some(
-            option => option.value === selectedCategory
+            option => option.value === selected
         )
     ) {
-        productCategory.value = selectedCategory;
+        productCategory.value = selected;
     }
 }
-
-
-/* OPEN ADD CATEGORY MODAL */
 
 function openNewCategoryModal() {
     editingCategoryId = null;
 
-    categoryForm.reset();
-    categoryId.value = "";
-    categoryActive.checked = true;
+    categoryForm?.reset();
 
-    categoryModalTitle.textContent = "Add New Category";
-    saveCategoryButton.textContent = "Save Category";
+    if (categoryId) categoryId.value = "";
+    if (categoryActive) categoryActive.checked = true;
+
+    if (categoryModalTitle) {
+        categoryModalTitle.textContent = "Add New Category";
+    }
+
+    if (saveCategoryButton) {
+        saveCategoryButton.textContent = "Save Category";
+    }
 
     hideMessage(categoryFormMessage);
-
     openModal(categoryModal);
 }
-
 
 addCategoryButton?.addEventListener(
     "click",
     openNewCategoryModal
 );
-
-
-/* OPEN EDIT CATEGORY MODAL */
 
 function openEditCategoryModal(id) {
     const category = allCategories.find(item => item.id === id);
@@ -1322,27 +964,28 @@ function openEditCategoryModal(id) {
 
     editingCategoryId = category.id;
 
-    categoryId.value = category.id;
-    categoryName.value = category.name;
-    categoryActive.checked = category.is_active === true;
+    if (categoryId) categoryId.value = category.id;
+    if (categoryName) categoryName.value = category.name;
+    if (categoryActive) categoryActive.checked = category.is_active === true;
 
-    categoryModalTitle.textContent = "Edit Category";
-    saveCategoryButton.textContent = "Update Category";
+    if (categoryModalTitle) {
+        categoryModalTitle.textContent = "Edit Category";
+    }
+
+    if (saveCategoryButton) {
+        saveCategoryButton.textContent = "Update Category";
+    }
 
     hideMessage(categoryFormMessage);
-
     openModal(categoryModal);
 }
 
-
-/* SAVE CATEGORY */
-
-categoryForm.addEventListener("submit", async event => {
+categoryForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
     hideMessage(categoryFormMessage);
 
-    const name = categoryName.value.trim();
+    const name = categoryName?.value.trim() || "";
 
     if (!name) {
         showMessage(
@@ -1369,14 +1012,10 @@ categoryForm.addEventListener("submit", async event => {
 
     const categoryData = {
         name,
-        is_active: categoryActive.checked
+        is_active: categoryActive?.checked === true
     };
 
-    setButtonLoading(
-        saveCategoryButton,
-        true,
-        "Saving..."
-    );
+    setButtonLoading(saveCategoryButton, true, "Saving...");
 
     try {
         let result;
@@ -1394,21 +1033,20 @@ categoryForm.addEventListener("submit", async event => {
 
         if (result.error) throw result.error;
 
-        closeModal(categoryModal);
+        const wasEditing = Boolean(editingCategoryId);
 
+        editingCategoryId = null;
+
+        closeModal(categoryModal);
         await loadCategories();
 
         showGlobalMessage(
-            editingCategoryId
+            wasEditing
                 ? "Category updated successfully."
                 : "Category added successfully."
         );
 
-        editingCategoryId = null;
-
     } catch (error) {
-        console.error("CATEGORY SAVE ERROR:", error);
-
         showMessage(
             categoryFormMessage,
             error.message || "Unable to save category.",
@@ -1420,63 +1058,46 @@ categoryForm.addEventListener("submit", async event => {
     }
 });
 
-
-/* ACTIVATE OR DEACTIVATE CATEGORY */
-
 async function toggleCategory(id) {
     const category = allCategories.find(item => item.id === id);
 
     if (!category) return;
 
-    const newStatus = !category.is_active;
-
     const { error } = await supabase
         .from("store_categories")
-        .update({ is_active: newStatus })
+        .update({ is_active: !category.is_active })
         .eq("id", id);
 
     if (error) {
-        console.error("CATEGORY STATUS ERROR:", error);
         showGlobalMessage(error.message);
         return;
     }
 
     await loadCategories();
 
-    showGlobalMessage(
-        newStatus
-            ? "Category activated successfully."
-            : "Category deactivated. It will no longer be available for new product selections."
-    );
+    showGlobalMessage("Category status updated successfully.");
 }
-
-
-/* DELETE CATEGORY */
 
 async function deleteCategory(id) {
     const category = allCategories.find(item => item.id === id);
 
     if (!category) return;
 
-    // Prevent deletion if existing products use this category.
-    const categoryInUse = allProducts.some(product =>
+    const inUse = allProducts.some(product =>
         String(product.category || "").toLowerCase() ===
         category.name.toLowerCase()
     );
 
-    if (categoryInUse) {
+    if (inUse) {
         showGlobalMessage(
-            "This category is assigned to existing products. " +
-            "Deactivate it instead, or change those products to another category first."
+            "This category is assigned to existing products. Deactivate it instead, or change those products first."
         );
         return;
     }
 
-    const confirmed = window.confirm(
+    if (!window.confirm(
         `Permanently delete the category "${category.name}"?`
-    );
-
-    if (!confirmed) return;
+    )) return;
 
     const { error } = await supabase
         .from("store_categories")
@@ -1484,43 +1105,798 @@ async function deleteCategory(id) {
         .eq("id", id);
 
     if (error) {
-        console.error("CATEGORY DELETE ERROR:", error);
         showGlobalMessage(error.message);
         return;
     }
 
     await loadCategories();
-
     showGlobalMessage("Category deleted successfully.");
 }
-
-
-/* CATEGORY TABLE ACTIONS */
 
 categoriesTableBody?.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    const action = button.dataset.action;
-    const id = button.dataset.id;
+    const { action, id } = button.dataset;
 
-    if (action === "edit-category") {
-        openEditCategoryModal(id);
+    if (action === "edit-category") openEditCategoryModal(id);
+    if (action === "toggle-category") await toggleCategory(id);
+    if (action === "delete-category") await deleteCategory(id);
+});
+
+
+/* =========================================================
+   11. PRODUCT IMAGE UPLOAD
+========================================================= */
+
+async function uploadProductImage(file) {
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Use a JPG, PNG, WEBP or GIF image.");
     }
 
-    if (action === "toggle-category") {
-        await toggleCategory(id);
+    const maxSize = 5 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+        throw new Error("Image size must not exceed 5 MB.");
     }
 
-    if (action === "delete-category") {
-        await deleteCategory(id);
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const filePath = `${crypto.randomUUID()}.${extension}`;
+
+    const { error } = await supabase.storage
+        .from("product-images")
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+        });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(filePath);
+
+    if (!data?.publicUrl) {
+        throw new Error(
+            "Image uploaded, but its public URL could not be generated."
+        );
+    }
+
+    return data.publicUrl;
+}
+
+productImageFile?.addEventListener("change", () => {
+    const file = productImageFile.files?.[0];
+
+    if (!file) {
+        if (productImagePreview) {
+            productImagePreview.removeAttribute("src");
+            productImagePreview.hidden = true;
+        }
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        showMessage(
+            productFormMessage,
+            "Please select a valid image file.",
+            "error"
+        );
+
+        productImageFile.value = "";
+
+        if (productImagePreview) {
+            productImagePreview.hidden = true;
+        }
+
+        return;
+    }
+
+    if (productImagePreview) {
+        productImagePreview.src = URL.createObjectURL(file);
+        productImagePreview.hidden = false;
+    }
+
+    hideMessage(productFormMessage);
+});
+
+
+/* =========================================================
+   12. PRODUCT VARIATION MANAGEMENT
+========================================================= */
+
+function showVariationMessage(message, type = "info") {
+    if (!variationGenerationMessage) return;
+
+    variationGenerationMessage.textContent = message;
+    variationGenerationMessage.className =
+        `variation-message ${type}`;
+}
+
+function initializeVariationSettings() {
+    if (!productHasVariations || !productVariationSettings) return;
+
+    productVariationSettings.style.display =
+        productHasVariations.checked ? "block" : "none";
+
+    if (productHasVariations.dataset.listenerAdded) return;
+
+    productHasVariations.addEventListener("change", () => {
+        const enabled = productHasVariations.checked;
+
+        productVariationSettings.style.display =
+            enabled ? "block" : "none";
+
+        if (!enabled) {
+            productOptionGroups = [];
+            productVariations = [];
+            editingVariationProduct = false;
+
+            if (variationOptionsContainer) {
+                variationOptionsContainer.replaceChildren();
+            }
+
+            if (productVariationsTableBody) {
+                productVariationsTableBody.replaceChildren();
+            }
+
+            if (variationInventorySection) {
+                variationInventorySection.style.display = "none";
+            }
+
+            showVariationMessage("");
+        }
+    });
+
+    productHasVariations.dataset.listenerAdded = "true";
+}
+
+function addVariationOptionGroup(
+    name = "",
+    values = "",
+    required = true
+) {
+    if (!variationOptionsContainer) return;
+
+    const group = document.createElement("div");
+    group.className = "variation-option-group";
+
+    const header = document.createElement("div");
+    header.className = "variation-option-header";
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Product Option";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "variation-button danger";
+    removeButton.textContent = "Remove";
+
+    removeButton.addEventListener("click", () => {
+        group.remove();
+
+        showVariationMessage(
+            "Option removed. Generate variations again after making changes.",
+            "info"
+        );
+    });
+
+    header.append(heading, removeButton);
+
+    const fields = document.createElement("div");
+    fields.className = "variation-option-fields";
+
+    const nameWrapper = document.createElement("div");
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = "Option Name";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "variation-option-name";
+    nameInput.placeholder = "e.g. Colour, Size, Storage";
+    nameInput.value = name;
+    nameInput.maxLength = 50;
+
+    nameWrapper.append(nameLabel, nameInput);
+
+    const valuesWrapper = document.createElement("div");
+    const valuesLabel = document.createElement("label");
+    valuesLabel.textContent = "Option Values";
+
+    const valuesInput = document.createElement("input");
+    valuesInput.type = "text";
+    valuesInput.className = "variation-option-values";
+    valuesInput.placeholder = "e.g. Black, White, Blue";
+    valuesInput.value = values;
+
+    valuesWrapper.append(valuesLabel, valuesInput);
+
+    fields.append(nameWrapper, valuesWrapper);
+
+    const requiredLabel = document.createElement("label");
+    requiredLabel.className = "variation-toggle-row";
+
+    const requiredInput = document.createElement("input");
+    requiredInput.type = "checkbox";
+    requiredInput.className = "variation-option-required";
+    requiredInput.checked = required;
+
+    const requiredText = document.createElement("span");
+    requiredText.textContent = "Required option";
+
+    requiredLabel.append(requiredInput, requiredText);
+
+    group.append(header, fields, requiredLabel);
+
+    variationOptionsContainer.appendChild(group);
+}
+
+function readVariationOptionGroups() {
+    if (!variationOptionsContainer) {
+        return {
+            success: false,
+            message: "Variation options section was not found."
+        };
+    }
+
+    const elements = variationOptionsContainer.querySelectorAll(
+        ".variation-option-group"
+    );
+
+    if (!elements.length) {
+        return {
+            success: false,
+            message: "Add at least one product option."
+        };
+    }
+
+    const groups = [];
+    const usedNames = new Set();
+
+    for (const element of elements) {
+        const name = element
+            .querySelector(".variation-option-name")
+            ?.value.trim();
+
+        const rawValues = element
+            .querySelector(".variation-option-values")
+            ?.value || "";
+
+        const required = element
+            .querySelector(".variation-option-required")
+            ?.checked !== false;
+
+        if (!name) {
+            return {
+                success: false,
+                message: "Every option group must have a name."
+            };
+        }
+
+        if (usedNames.has(name.toLowerCase())) {
+            return {
+                success: false,
+                message: `The option "${name}" has been added more than once.`
+            };
+        }
+
+        usedNames.add(name.toLowerCase());
+
+        const values = [
+            ...new Set(
+                rawValues
+                    .split(",")
+                    .map(value => value.trim())
+                    .filter(Boolean)
+            )
+        ];
+
+        if (values.length < 2) {
+            return {
+                success: false,
+                message: `${name} must have at least two different values.`
+            };
+        }
+
+        groups.push({
+            option_name: name,
+            option_values: values,
+            is_required: required,
+            sort_order: groups.length
+        });
+    }
+
+    return { success: true, groups };
+}
+
+function generateVariationCombinations(groups) {
+    let combinations = [{}];
+
+    groups.forEach(group => {
+        const next = [];
+
+        combinations.forEach(existing => {
+            group.option_values.forEach(value => {
+                next.push({
+                    ...existing,
+                    [group.option_name]: value
+                });
+            });
+        });
+
+        combinations = next;
+    });
+
+    return combinations;
+}
+
+function variationOptionsKey(options) {
+    const sorted = {};
+
+    Object.keys(options || {})
+        .sort()
+        .forEach(key => {
+            sorted[key] = options[key];
+        });
+
+    return JSON.stringify(sorted);
+}
+
+function renderProductVariations() {
+    if (!productVariationsTableBody) return;
+
+    productVariationsTableBody.replaceChildren();
+
+    if (!productVariations.length) {
+        if (variationInventorySection) {
+            variationInventorySection.style.display = "none";
+        }
+        return;
+    }
+
+    if (variationInventorySection) {
+        variationInventorySection.style.display = "block";
+    }
+
+    productVariations.forEach((variation, index) => {
+        const row = document.createElement("tr");
+        row.dataset.variationIndex = String(index);
+
+        const descriptionCell = document.createElement("td");
+        const description = document.createElement("strong");
+
+        description.textContent = Object.entries(variation.options || {})
+            .map(([name, value]) => `${name}: ${value}`)
+            .join(" / ");
+
+        descriptionCell.appendChild(description);
+
+        const priceCell = document.createElement("td");
+        const priceInput = document.createElement("input");
+
+        priceInput.type = "number";
+        priceInput.className = "variation-price";
+        priceInput.min = "0";
+        priceInput.step = "0.01";
+        priceInput.required = true;
+        priceInput.value = variation.price ?? 0;
+
+        priceCell.appendChild(priceInput);
+
+        const stockCell = document.createElement("td");
+        const stockInput = document.createElement("input");
+
+        stockInput.type = "number";
+        stockInput.className = "variation-stock";
+        stockInput.min = "0";
+        stockInput.step = "1";
+        stockInput.required = true;
+        stockInput.value = variation.stock ?? 0;
+
+        stockCell.appendChild(stockInput);
+
+        const availabilityCell = document.createElement("td");
+        const availabilityLabel = document.createElement("label");
+
+        availabilityLabel.className = "variation-availability";
+
+        const activeInput = document.createElement("input");
+        activeInput.type = "checkbox";
+        activeInput.className = "variation-active";
+        activeInput.checked = variation.is_active !== false;
+
+        const activeText = document.createElement("span");
+        activeText.textContent =
+            activeInput.checked ? "Available" : "Unavailable";
+
+        activeInput.addEventListener("change", () => {
+            activeText.textContent =
+                activeInput.checked ? "Available" : "Unavailable";
+
+            productVariations[index].is_active =
+                activeInput.checked;
+        });
+
+        availabilityLabel.append(activeInput, activeText);
+        availabilityCell.appendChild(availabilityLabel);
+
+        row.append(
+            descriptionCell,
+            priceCell,
+            stockCell,
+            availabilityCell
+        );
+
+        productVariationsTableBody.appendChild(row);
+    });
+}
+
+function collectProductVariations() {
+    if (!productVariations.length) {
+        return {
+            success: false,
+            message: "Generate at least one product variation."
+        };
+    }
+
+    const collected = [];
+
+    for (const variation of productVariations) {
+        const price = Number(variation.price);
+        const stock = Number(variation.stock);
+
+        if (
+            variation.price === "" ||
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
+            return {
+                success: false,
+                message: "Every variation must have a valid price."
+            };
+        }
+
+        if (
+            variation.stock === "" ||
+            !Number.isInteger(stock) ||
+            stock < 0
+        ) {
+            return {
+                success: false,
+                message: "Every variation must have a whole-number stock of zero or more."
+            };
+        }
+
+        collected.push({
+            id: variation.id || null,
+            product_id: variation.product_id || null,
+            options: variation.options,
+            sku: variation.sku || null,
+            price,
+            stock,
+            is_active: variation.is_active !== false
+        });
+    }
+
+    if (!collected.some(item => item.is_active)) {
+        return {
+            success: false,
+            message: "At least one variation must be available."
+        };
+    }
+
+    return {
+        success: true,
+        variations: collected
+    };
+}
+
+function calculateVariationProductTotals(variations) {
+    const active = variations.filter(item => item.is_active);
+
+    if (!active.length) {
+        return { price: 0, stock: 0 };
+    }
+
+    return {
+        price: Math.min(...active.map(item => Number(item.price))),
+        stock: active.reduce(
+            (sum, item) => sum + Number(item.stock),
+            0
+        )
+    };
+}
+
+function displaySavedVariationGroups(groups = []) {
+    if (!variationOptionsContainer) return;
+
+    variationOptionsContainer.replaceChildren();
+
+    productOptionGroups = groups.map(group => ({
+        id: group.id,
+        product_id: group.product_id,
+        option_name: group.option_name,
+        option_values: group.option_values || [],
+        is_required: group.is_required !== false,
+        sort_order: group.sort_order ?? 0
+    }));
+
+    productOptionGroups.forEach(group => {
+        addVariationOptionGroup(
+            group.option_name,
+            group.option_values.join(", "),
+            group.is_required
+        );
+    });
+}
+
+function resetProductVariationSettings() {
+    productOptionGroups = [];
+    productVariations = [];
+    editingVariationProduct = false;
+
+    if (productHasVariations) {
+        productHasVariations.checked = false;
+    }
+
+    if (productVariationSettings) {
+        productVariationSettings.style.display = "none";
+    }
+
+    if (variationOptionsContainer) {
+        variationOptionsContainer.replaceChildren();
+    }
+
+    if (productVariationsTableBody) {
+        productVariationsTableBody.replaceChildren();
+    }
+
+    if (variationInventorySection) {
+        variationInventorySection.style.display = "none";
+    }
+
+    showVariationMessage("");
+}
+
+initializeVariationSettings();
+
+addVariationOptionButton?.addEventListener("click", () => {
+    addVariationOptionGroup();
+
+    showVariationMessage(
+        "Enter the option name and its comma-separated values.",
+        "info"
+    );
+});
+
+generateVariationsButton?.addEventListener("click", () => {
+    const result = readVariationOptionGroups();
+
+    if (!result.success) {
+        showVariationMessage(result.message, "error");
+        return;
+    }
+
+    const combinations =
+        generateVariationCombinations(result.groups);
+
+    if (!combinations.length) {
+        showVariationMessage(
+            "No variation combinations could be generated.",
+            "error"
+        );
+        return;
+    }
+
+    const existing = new Map();
+
+    productVariations.forEach(variation => {
+        existing.set(
+            variationOptionsKey(variation.options),
+            variation
+        );
+    });
+
+    const defaultPrice = Number(productPrice?.value) || 0;
+    const defaultStock = Number(productStock?.value) || 0;
+
+    productOptionGroups = result.groups;
+
+    productVariations = combinations.map(options => {
+        const key = variationOptionsKey(options);
+        const previous = existing.get(key);
+
+        if (previous) return previous;
+
+        return {
+            id: null,
+            product_id: editingProductId || null,
+            options,
+            sku: null,
+            price: defaultPrice,
+            stock: defaultStock,
+            is_active: true
+        };
+    });
+
+    renderProductVariations();
+
+    showVariationMessage(
+        `${productVariations.length} variation(s) generated successfully.`,
+        "success"
+    );
+});
+
+productVariationsTableBody?.addEventListener("input", event => {
+    const row = event.target.closest("tr");
+    if (!row) return;
+
+    const index = Number(row.dataset.variationIndex);
+
+    if (!Number.isInteger(index) || !productVariations[index]) return;
+
+    if (event.target.classList.contains("variation-price")) {
+        productVariations[index].price =
+            event.target.value === "" ? "" : Number(event.target.value);
+    }
+
+    if (event.target.classList.contains("variation-stock")) {
+        productVariations[index].stock =
+            event.target.value === "" ? "" : Number(event.target.value);
+    }
+});
+
+productVariationsTableBody?.addEventListener("change", event => {
+    const row = event.target.closest("tr");
+    if (!row) return;
+
+    const index = Number(row.dataset.variationIndex);
+
+    if (!Number.isInteger(index) || !productVariations[index]) return;
+
+    if (event.target.classList.contains("variation-active")) {
+        productVariations[index].is_active = event.target.checked;
     }
 });
 
 
 /* =========================================================
-   9. PRODUCTS
+   13. PRODUCT VARIATION DATABASE OPERATIONS
+========================================================= */
+
+async function loadProductVariationData(productIdValue) {
+    const [groupsResult, variationsResult] = await Promise.all([
+        supabase
+            .from("product_option_groups")
+            .select("*")
+            .eq("product_id", productIdValue)
+            .order("sort_order", { ascending: true }),
+
+        supabase
+            .from("product_variations")
+            .select("*")
+            .eq("product_id", productIdValue)
+            .order("created_at", { ascending: true })
+    ]);
+
+    if (groupsResult.error) throw groupsResult.error;
+    if (variationsResult.error) throw variationsResult.error;
+
+    return {
+        groups: groupsResult.data || [],
+        variations: variationsResult.data || []
+    };
+}
+
+async function saveProductVariationData(productIdValue) {
+    const groupRows = productOptionGroups.map((group, index) => ({
+        product_id: productIdValue,
+        option_name: group.option_name,
+        option_values: group.option_values,
+        is_required: group.is_required,
+        sort_order: index
+    }));
+
+    /*
+     * Replace option group definitions.
+     * Existing variation rows are retained and updated separately.
+     */
+
+    const { error: deleteGroupsError } = await supabase
+        .from("product_option_groups")
+        .delete()
+        .eq("product_id", productIdValue);
+
+    if (deleteGroupsError) throw deleteGroupsError;
+
+    if (groupRows.length) {
+        const { error: groupInsertError } = await supabase
+            .from("product_option_groups")
+            .insert(groupRows);
+
+        if (groupInsertError) throw groupInsertError;
+    }
+
+    const collected = collectProductVariations();
+
+    if (!collected.success) {
+        throw new Error(collected.message);
+    }
+
+    const rows = collected.variations.map(variation => ({
+        product_id: productIdValue,
+        options: variation.options,
+        sku: variation.sku,
+        price: variation.price,
+        stock: variation.stock,
+        is_active: variation.is_active
+    }));
+
+    /*
+     * Upsert by product_id + options.
+     * This preserves existing variation IDs when the same
+     * option combinations already exist.
+     */
+
+    const { error: variationSaveError } = await supabase
+        .from("product_variations")
+        .upsert(rows, {
+            onConflict: "product_id,options"
+        });
+
+    if (variationSaveError) throw variationSaveError;
+
+    /*
+     * Any previously saved combinations that were removed
+     * from the current option setup are deactivated.
+     *
+     * They are not deleted, so historical references are
+     * less likely to be broken.
+     */
+
+    const { data: savedRows, error: savedRowsError } = await supabase
+        .from("product_variations")
+        .select("id, options")
+        .eq("product_id", productIdValue);
+
+    if (savedRowsError) throw savedRowsError;
+
+    const currentKeys = new Set(
+        rows.map(row => variationOptionsKey(row.options))
+    );
+
+    const obsoleteIds = (savedRows || [])
+        .filter(row => !currentKeys.has(
+            variationOptionsKey(row.options)
+        ))
+        .map(row => row.id);
+
+    if (obsoleteIds.length) {
+        const { error: deactivateError } = await supabase
+            .from("product_variations")
+            .update({
+                is_active: false,
+                stock: 0
+            })
+            .in("id", obsoleteIds);
+
+        if (deactivateError) throw deactivateError;
+    }
+}
+
+
+/* =========================================================
+   14. PRODUCT MANAGEMENT
 ========================================================= */
 
 async function loadProducts() {
@@ -1543,30 +1919,22 @@ async function loadProducts() {
         `)
         .order("created_at", { ascending: false });
 
-    if (error) {
-        console.error("PRODUCT LOADING ERROR:", error);
-        throw error;
-    }
+    if (error) throw error;
 
     allProducts = data || [];
 
     renderProducts();
-
     updateCategoryFilter();
-
     updateFlashSaleProductOptions();
 }
 
-
-
 function renderProducts() {
-    const search = searchProducts.value
-        .trim()
-        .toLowerCase();
+    if (!productsTableBody) return;
 
-    const category = productCategoryFilter.value;
+    const search = (searchProducts?.value || "").trim().toLowerCase();
+    const category = productCategoryFilter?.value || "";
 
-    const filteredProducts = allProducts.filter(product => {
+    const filtered = allProducts.filter(product => {
         const matchesSearch =
             String(product.name || "").toLowerCase().includes(search);
 
@@ -1578,89 +1946,67 @@ function renderProducts() {
 
     productsTableBody.replaceChildren();
 
-    if (!filteredProducts.length) {
-        showEmptyRow(
-            productsTableBody,
-            "No products found.",
-            6
-        );
-
+    if (!filtered.length) {
+        showEmptyRow(productsTableBody, "No products found.", 6);
         return;
     }
 
-    filteredProducts.forEach(product => {
+    filtered.forEach(product => {
         const row = document.createElement("tr");
 
         const productCell = document.createElement("td");
+        const container = document.createElement("div");
 
-        const productContainer = document.createElement("div");
-        productContainer.className = "table-product";
+        container.className = "table-product";
 
         const image = document.createElement("img");
 
-image.className = "admin-product-image";
-image.alt = product.name || "Product";
-image.loading = "lazy";
+        image.className = "admin-product-image";
+        image.alt = product.name || "Product";
+        image.loading = "lazy";
 
-if (product.image_url) {
-    image.src = product.image_url;
+        image.src = product.image_url || "images/no-image.png";
 
-    image.onerror = () => {
-        image.src = "images/no-image.png";
-        image.onerror = null;
-    };
-} else {
-    image.src = "images/no-image.png";
-}
+        image.onerror = () => {
+            image.src = "images/no-image.png";
+            image.onerror = null;
+        };
 
-        const productDetails = document.createElement("div");
+        const details = document.createElement("div");
 
         const name = document.createElement("strong");
-        name.textContent = product.name;
+        name.textContent = product.name || "Unnamed product";
 
         const description = document.createElement("small");
         description.textContent =
             product.description || "No description";
 
-        productDetails.append(name, description);
-
-        productContainer.append(image, productDetails);
-
-        productCell.appendChild(productContainer);
+        details.append(name, description);
+        container.append(image, details);
+        productCell.appendChild(container);
 
         row.appendChild(productCell);
-
         row.appendChild(createCell(product.category));
+        row.appendChild(createCell(formatMoney(product.price)));
+        row.appendChild(createCell(String(product.stock ?? 0)));
 
-        row.appendChild(
-            createCell(formatMoney(product.price))
-        );
+        const statusCell = document.createElement("td");
 
-        row.appendChild(
-            createCell(String(product.stock ?? 0))
-        );
-
-        const visibilityCell = document.createElement("td");
-
-        visibilityCell.appendChild(
+        statusCell.appendChild(
             createStatusBadge(
                 product.is_active ? "active" : "inactive"
             )
         );
 
-        row.appendChild(visibilityCell);
+        row.appendChild(statusCell);
 
         const actionCell = document.createElement("td");
+        const group = document.createElement("div");
 
-        const actionGroup = document.createElement("div");
-        actionGroup.className = "button-group";
+        group.className = "button-group";
 
-        actionGroup.append(
-            createActionButton(
-                "Edit",
-                "edit-product",
-                product.id
-            ),
+        group.append(
+            createActionButton("Edit", "edit-product", product.id),
             createActionButton(
                 product.is_active ? "Hide" : "Show",
                 "toggle-product",
@@ -1674,19 +2020,17 @@ if (product.image_url) {
             )
         );
 
-        actionCell.appendChild(actionGroup);
-
+        actionCell.appendChild(group);
         row.appendChild(actionCell);
 
         productsTableBody.appendChild(row);
     });
 }
 
-
-/* Category filter */
-
 function updateCategoryFilter() {
-    const selectedCategory = productCategoryFilter.value;
+    if (!productCategoryFilter) return;
+
+    const selected = productCategoryFilter.value;
 
     const categories = [
         ...new Set(
@@ -1713,173 +2057,195 @@ function updateCategoryFilter() {
         productCategoryFilter.appendChild(option);
     });
 
-    if (categories.includes(selectedCategory)) {
-        productCategoryFilter.value = selectedCategory;
+    if (categories.includes(selected)) {
+        productCategoryFilter.value = selected;
     }
 }
 
-
-searchProducts.addEventListener("input", renderProducts);
-
-productCategoryFilter.addEventListener("change", renderProducts);
+searchProducts?.addEventListener("input", renderProducts);
+productCategoryFilter?.addEventListener("change", renderProducts);
 
 
-/* Open new product modal */
+/* OPEN NEW PRODUCT */
 
 function openNewProductModal() {
     editingProductId = null;
 
-    productForm.reset();
+    productForm?.reset();
 
-   productImagePreview.removeAttribute("src");
-   productImagePreview.hidden = true;
+    if (productId) productId.value = "";
+    if (productPrice) productPrice.value = "0";
+    if (productStock) productStock.value = "0";
+    if (productActive) productActive.checked = true;
 
-    productId.value = "";
-    productStock.value = "0";
-    productActive.checked = true;
+    if (productNewArrival) {
+        productNewArrival.checked = false;
+    }
 
-   if (productNewArrival) {
-      productNewArrival.checked = false;
-   }
+    if (productImage) productImage.value = "";
+    if (productImageFile) productImageFile.value = "";
 
-    productModalTitle.textContent = "Add New Product";
-    saveProductButton.textContent = "Save Product";
+    if (productImagePreview) {
+        productImagePreview.removeAttribute("src");
+        productImagePreview.hidden = true;
+    }
+
+    resetProductVariationSettings();
+
+    if (productModalTitle) {
+        productModalTitle.textContent = "Add New Product";
+    }
+
+    if (saveProductButton) {
+        saveProductButton.textContent = "Save Product";
+    }
 
     hideMessage(productFormMessage);
+
+    updateProductCategoryOptions();
 
     openModal(productModal);
 }
 
+addProductButton?.addEventListener("click", openNewProductModal);
 
-addProductButton.addEventListener("click", openNewProductModal);
 
+/* EDIT PRODUCT */
 
-/* Edit product */
-
-function openEditProductModal(id) {
+async function openEditProductModal(id) {
     const product = allProducts.find(item => item.id === id);
 
     if (!product) return;
 
     editingProductId = product.id;
 
-    productId.value = product.id;
+    productForm?.reset();
 
-    productName.value = product.name || "";
-    productDescription.value = product.description || "";
+    if (productId) productId.value = product.id;
+    if (productName) productName.value = product.name || "";
+    if (productDescription) {
+        productDescription.value = product.description || "";
+    }
+
+    updateProductCategoryOptions();
+
     const existingCategory = product.category || "";
 
-if (
-    existingCategory &&
-    ![...productCategory.options].some(
-        option => option.value === existingCategory
-    )
-) {
-    const option = document.createElement("option");
-    option.value = existingCategory;
-    option.textContent = `${existingCategory} (Inactive)`;
+    if (
+        existingCategory &&
+        ![...productCategory.options].some(
+            option => option.value === existingCategory
+        )
+    ) {
+        const option = document.createElement("option");
 
-    productCategory.appendChild(option);
-}
+        option.value = existingCategory;
+        option.textContent = `${existingCategory} (Inactive)`;
 
-productCategory.value = existingCategory;
-    productPrice.value = product.price ?? 0;
-    productStock.value = product.stock ?? 0;
-    productImage.value = product.image_url || "";
-   productImageFile.value = "";
-   productImagePreview.hidden = true;
+        productCategory.appendChild(option);
+    }
 
-if (product.image_url) {
-    productImagePreview.src = product.image_url;
-    productImagePreview.hidden = false;
-}
-    productActive.checked = product.is_active === true;
+    if (productCategory) productCategory.value = existingCategory;
+    if (productPrice) productPrice.value = product.price ?? 0;
+    if (productStock) productStock.value = product.stock ?? 0;
+    if (productImage) productImage.value = product.image_url || "";
 
-if (productNewArrival) {
-   productNewArrival.checked =
-      product.is_new_arrival === true;
-}
+    if (productImageFile) productImageFile.value = "";
 
-    productModalTitle.textContent = "Edit Product";
-    saveProductButton.textContent = "Update Product";
+    if (productImagePreview) {
+        productImagePreview.hidden = true;
+
+        if (product.image_url) {
+            productImagePreview.src = product.image_url;
+            productImagePreview.hidden = false;
+        }
+    }
+
+    if (productActive) {
+        productActive.checked = product.is_active === true;
+    }
+
+    if (productNewArrival) {
+        productNewArrival.checked = product.is_new_arrival === true;
+    }
+
+    resetProductVariationSettings();
+
+    if (productModalTitle) {
+        productModalTitle.textContent = "Edit Product";
+    }
+
+    if (saveProductButton) {
+        saveProductButton.textContent = "Update Product";
+    }
 
     hideMessage(productFormMessage);
 
     openModal(productModal);
-}
 
-   async function uploadProductImage(file) {
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/gif"
-    ];
+    try {
+        const saved = await loadProductVariationData(product.id);
 
-    if (!allowedTypes.includes(file.type)) {
-        throw new Error(
-            "Use a JPG, PNG, WEBP or GIF image."
+        if (saved.groups.length || saved.variations.length) {
+            editingVariationProduct = true;
+
+            if (productHasVariations) {
+                productHasVariations.checked = true;
+            }
+
+            if (productVariationSettings) {
+                productVariationSettings.style.display = "block";
+            }
+
+            displaySavedVariationGroups(saved.groups);
+
+            productVariations = saved.variations.map(variation => ({
+                id: variation.id,
+                product_id: variation.product_id,
+                options: variation.options || {},
+                sku: variation.sku || null,
+                price: Number(variation.price),
+                stock: Number(variation.stock),
+                is_active: variation.is_active !== false
+            }));
+
+            renderProductVariations();
+
+            showVariationMessage(
+                "Saved product variations loaded.",
+                "success"
+            );
+        }
+
+    } catch (error) {
+        console.error("PRODUCT VARIATION LOADING ERROR:", error);
+
+        showMessage(
+            productFormMessage,
+            "Product loaded, but its variations could not be loaded: " +
+            error.message,
+            "error"
         );
     }
-
-    const maxSize = 5 * 1024 * 1024;
-
-    if (file.size > maxSize) {
-        throw new Error(
-            "Image size must not exceed 5 MB."
-        );
-    }
-
-    const fileExtension = file.name
-        .split(".")
-        .pop()
-        .toLowerCase();
-
-    const filePath =
-        `${crypto.randomUUID()}.${fileExtension}`;
-
-    const { error } = await supabase.storage
-        .from("product-images")
-        .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: file.type
-        });
-
-    if (error) throw error;
-
-    const { data } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(filePath);
-
-    if (!data?.publicUrl) {
-        throw new Error(
-            "Image uploaded, but its public URL could not be generated."
-        );
-    }
-
-    return data.publicUrl;
 }
 
 
+/* SAVE PRODUCT AND VARIATIONS */
 
-/* Save product */
-
-productForm.addEventListener("submit", async event => {
+productForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
     hideMessage(productFormMessage);
 
-    const name = productName.value.trim();
-    const description = productDescription.value.trim();
-    const category = productCategory.value.trim();
+    const name = productName?.value.trim() || "";
+    const description = productDescription?.value.trim() || "";
+    const category = productCategory?.value.trim() || "";
 
-    const price = Number(productPrice.value);
-    const stock = Number(productStock.value);
+    let price = Number(productPrice?.value);
+    let stock = Number(productStock?.value);
 
-    let imageUrl = productImage.value.trim();
+    let imageUrl = productImage?.value.trim() || "";
 
-    // Validate product name and category
     if (!name || !category) {
         showMessage(
             productFormMessage,
@@ -1889,7 +2255,6 @@ productForm.addEventListener("submit", async event => {
         return;
     }
 
-    // Validate price
     if (!Number.isFinite(price) || price < 0) {
         showMessage(
             productFormMessage,
@@ -1899,7 +2264,6 @@ productForm.addEventListener("submit", async event => {
         return;
     }
 
-    // Validate stock
     if (!Number.isInteger(stock) || stock < 0) {
         showMessage(
             productFormMessage,
@@ -1909,88 +2273,158 @@ productForm.addEventListener("submit", async event => {
         return;
     }
 
-    // Get selected image
-    const selectedImage =
-        productImageFile.files[0];
+    const hasVariations =
+        productHasVariations?.checked === true;
 
-    // Start loading before uploading or saving
+    let variationTotals = null;
+
+    if (hasVariations) {
+        const groupResult = readVariationOptionGroups();
+
+        if (!groupResult.success) {
+            showMessage(
+                productFormMessage,
+                groupResult.message,
+                "error"
+            );
+            return;
+        }
+
+        productOptionGroups = groupResult.groups;
+
+        const variationResult = collectProductVariations();
+
+        if (!variationResult.success) {
+            showMessage(
+                productFormMessage,
+                variationResult.message,
+                "error"
+            );
+            return;
+        }
+
+        variationTotals =
+            calculateVariationProductTotals(
+                variationResult.variations
+            );
+
+        price = variationTotals.price;
+        stock = variationTotals.stock;
+    }
+
+    const selectedImage = productImageFile?.files?.[0] || null;
+
     setButtonLoading(
         saveProductButton,
         true,
-        selectedImage ? "Uploading image..." : "Saving..."
+        selectedImage ? "Uploading image..." : "Saving product..."
     );
 
     try {
-
-        // Upload image to Supabase Storage
         if (selectedImage) {
             imageUrl = await uploadProductImage(selectedImage);
         }
 
-        // Prepare product information
-       const productData = {
-          name,
-          description,
-          category,
-          price,
-          stock,
-          image_url: imageUrl,
-          is_active: productActive.checked,
-          is_new_arrival: productNewArrival
-             ? productNewArrival.checked
-             : false
-       };
+        const productData = {
+            name,
+            description,
+            category,
+            price,
+            stock,
+            image_url: imageUrl,
+            is_active: productActive?.checked === true,
+            is_new_arrival: productNewArrival?.checked === true
+        };
 
-        let result;
+        let savedProduct;
+        let productSaveError;
 
-        // Update existing product
         if (editingProductId) {
-
-            result = await supabase
+            const result = await supabase
                 .from("store_products")
                 .update(productData)
                 .eq("id", editingProductId)
                 .select()
                 .single();
 
-        } else {
+            savedProduct = result.data;
+            productSaveError = result.error;
 
-            // Add new product
-            result = await supabase
+        } else {
+            const result = await supabase
                 .from("store_products")
                 .insert(productData)
                 .select()
                 .single();
+
+            savedProduct = result.data;
+            productSaveError = result.error;
         }
 
-        if (result.error) {
-            throw result.error;
+        if (productSaveError) throw productSaveError;
+
+        if (!savedProduct?.id) {
+            throw new Error(
+                "The product was saved, but its record could not be retrieved."
+            );
         }
 
-        showMessage(
-            productFormMessage,
-            editingProductId
-                ? "Product updated successfully."
-                : "Product added successfully.",
-            "success"
-        );
+        /*
+         * Save variation groups and variation inventory
+         * after the main product record has been saved.
+         */
+
+        if (hasVariations) {
+            await saveProductVariationData(savedProduct.id);
+
+        } else {
+            /*
+             * If a previously variable product is changed
+             * back to a standard product, deactivate its old
+             * variations and remove its option group definitions.
+             */
+
+            const { error: deactivateError } = await supabase
+                .from("product_variations")
+                .update({
+                    is_active: false,
+                    stock: 0
+                })
+                .eq("product_id", savedProduct.id);
+
+            if (deactivateError) throw deactivateError;
+
+            const { error: removeGroupsError } = await supabase
+                .from("product_option_groups")
+                .delete()
+                .eq("product_id", savedProduct.id);
+
+            if (removeGroupsError) throw removeGroupsError;
+        }
+
+        const wasEditing = Boolean(editingProductId);
 
         editingProductId = null;
 
         closeModal(productModal);
 
-        // Reload products and dashboard statistics
-        await loadProducts();
+        resetProductVariationSettings();
+
+        await Promise.all([
+            loadProducts(),
+            loadFlashSales()
+        ]);
 
         updateDashboardStatistics();
 
         showGlobalMessage(
-            "Product saved successfully."
+            wasEditing
+                ? "Product updated successfully."
+                : "Product added successfully."
         );
 
     } catch (error) {
-
-        console.error("Product save error:", error);
+        console.error("PRODUCT SAVE ERROR:", error);
 
         showMessage(
             productFormMessage,
@@ -1999,29 +2433,22 @@ productForm.addEventListener("submit", async event => {
         );
 
     } finally {
-
-        // Always restore the save button
-        setButtonLoading(
-            saveProductButton,
-            false
-        );
+        setButtonLoading(saveProductButton, false);
     }
 });
 
 
+/* PRODUCT TABLE ACTIONS */
 
-/* Product table actions */
-
-productsTableBody.addEventListener("click", async event => {
+productsTableBody?.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    const action = button.dataset.action;
-    const id = button.dataset.id;
+    const { action, id } = button.dataset;
 
     if (action === "edit-product") {
-        openEditProductModal(id);
+        await openEditProductModal(id);
         return;
     }
 
@@ -2035,17 +2462,14 @@ productsTableBody.addEventListener("click", async event => {
     }
 });
 
-
 async function toggleProduct(id) {
     const product = allProducts.find(item => item.id === id);
 
     if (!product) return;
 
-    const newStatus = !product.is_active;
-
     const { error } = await supabase
         .from("store_products")
-        .update({ is_active: newStatus })
+        .update({ is_active: !product.is_active })
         .eq("id", id);
 
     if (error) {
@@ -2054,27 +2478,23 @@ async function toggleProduct(id) {
     }
 
     await loadProducts();
-
     updateDashboardStatistics();
 
     showGlobalMessage(
-        newStatus
-            ? "Product is now visible in the store."
-            : "Product has been hidden from the store."
+        product.is_active
+            ? "Product has been hidden from the store."
+            : "Product is now visible in the store."
     );
 }
-
 
 async function deleteProduct(id) {
     const product = allProducts.find(item => item.id === id);
 
     if (!product) return;
 
-    const confirmed = window.confirm(
+    if (!window.confirm(
         `Delete "${product.name}" permanently?`
-    );
-
-    if (!confirmed) return;
+    )) return;
 
     const { error } = await supabase
         .from("store_products")
@@ -2086,8 +2506,10 @@ async function deleteProduct(id) {
         return;
     }
 
-    await loadProducts();
-    await loadFlashSales();
+    await Promise.all([
+        loadProducts(),
+        loadFlashSales()
+    ]);
 
     updateDashboardStatistics();
 
@@ -2096,9 +2518,9 @@ async function deleteProduct(id) {
 
 
 /* =========================================================
-   10. ORDERS
+   15. ORDER MANAGEMENT
+   Single consolidated implementation
 ========================================================= */
-
 
 async function loadOrders() {
     hideTableMessage(ordersMessage);
@@ -2128,265 +2550,8 @@ async function loadOrders() {
     allOrders = data || [];
 
     renderOrders();
-    updateDashboardStatistics();
+    renderRecentOrders();
 }
-
-
-
-function renderOrders() {
-    const search = searchOrders.value
-        .trim()
-        .toLowerCase();
-
-    const selectedStatus = orderStatusFilter.value;
-
-    const filteredOrders = allOrders.filter(order => {
-        const reference = String(
-            order.order_reference || ""
-        ).toLowerCase();
-
-        const matchesSearch = reference.includes(search);
-
-        const matchesStatus =
-            !selectedStatus ||
-            order.order_status === selectedStatus;
-
-        return matchesSearch && matchesStatus;
-    });
-
-    ordersTableBody.replaceChildren();
-
-    if (!filteredOrders.length) {
-        showEmptyRow(
-            ordersTableBody,
-            "No orders found.",
-            6
-        );
-
-        return;
-    }
-
-    filteredOrders.forEach(order => {
-        const row = document.createElement("tr");
-
-        row.appendChild(
-            createCell(order.order_reference || order.id)
-        );
-
-        row.appendChild(
-            createCell(formatDate(order.created_at))
-        );
-
-        row.appendChild(
-            createCell(formatMoney(order.total_amount))
-        );
-
-        const paymentCell = document.createElement("td");
-
-        paymentCell.appendChild(
-            createStatusBadge(order.payment_status)
-        );
-
-        row.appendChild(paymentCell);
-
-        const statusCell = document.createElement("td");
-
-        const statusSelect = document.createElement("select");
-
-        statusSelect.className = "filter-select";
-
-        statusSelect.dataset.action = "update-order-status";
-        statusSelect.dataset.id = order.id;
-
-        const statuses = [
-            "pending",
-            "preparing",
-            "ready",
-            "delivered",
-            "cancelled"
-        ];
-
-        statuses.forEach(status => {
-            const option = document.createElement("option");
-
-            option.value = status;
-            option.textContent =
-                status.charAt(0).toUpperCase() + status.slice(1);
-
-            if (status === order.order_status) {
-                option.selected = true;
-            }
-
-            statusSelect.appendChild(option);
-        });
-
-        statusCell.appendChild(statusSelect);
-        row.appendChild(statusCell);
-
-        const actionCell = document.createElement("td");
-
-        const detailsButton = createActionButton(
-            "Details",
-            "view-order",
-            order.id
-        );
-
-        actionCell.appendChild(detailsButton);
-
-        row.appendChild(actionCell);
-
-        ordersTableBody.appendChild(row);
-    });
-}
-
-
-/* Recent orders */
-
-function renderRecentOrders() {
-    recentOrdersBody.replaceChildren();
-
-    const recent = allOrders.slice(0, 5);
-
-    if (!recent.length) {
-        showEmptyRow(
-            recentOrdersBody,
-            "No orders have been received yet.",
-            4
-        );
-
-        return;
-    }
-
-    recent.forEach(order => {
-        const row = document.createElement("tr");
-
-        row.appendChild(
-            createCell(order.order_reference || order.id)
-        );
-
-        row.appendChild(
-            createCell(formatDate(order.created_at))
-        );
-
-        row.appendChild(
-            createCell(formatMoney(order.total_amount))
-        );
-
-        const statusCell = document.createElement("td");
-
-        statusCell.appendChild(
-            createStatusBadge(order.order_status)
-        );
-
-        row.appendChild(statusCell);
-
-        recentOrdersBody.appendChild(row);
-    });
-}
-
-
-/* Search and filter */
-
-searchOrders.addEventListener("input", renderOrders);
-
-orderStatusFilter.addEventListener("change", renderOrders);
-
-
-/* Order status update */
-
-ordersTableBody.addEventListener("change", async event => {
-    const select = event.target.closest(
-        'select[data-action="update-order-status"]'
-    );
-
-    if (!select) return;
-
-    const orderId = select.dataset.id;
-    const newStatus = select.value;
-
-    const confirmed = window.confirm(
-        `Change this order's status to "${newStatus}"?`
-    );
-
-    if (!confirmed) {
-        renderOrders();
-        return;
-    }
-
-    select.disabled = true;
-
-    try {
-        const { error } = await supabase
-            .from("orders")
-            .update({
-                order_status: newStatus
-            })
-            .eq("id", orderId);
-
-        if (error) throw error;
-
-        const order = allOrders.find(item => item.id === orderId);
-
-        if (order) {
-            order.order_status = newStatus;
-        }
-
-        renderOrders();
-
-        updateDashboardStatistics();
-
-        showGlobalMessage("Order status updated successfully.");
-
-    } catch (error) {
-        console.error("Order update error:", error);
-
-        showGlobalMessage(
-            "Unable to update order: " + error.message
-        );
-
-        renderOrders();
-    }
-});
-
-
-
-
-/* =========================================================
-   10. ORDERS
-   ADMIN ORDER MANAGEMENT + DETAILS + DELETE
-========================================================= */
-
-async function loadOrders() {
-    hideTableMessage(ordersMessage);
-
-    const { data, error } = await supabase
-        .from("orders")
-        .select(`
-            id,
-            order_reference,
-            user_id,
-            total_amount,
-            payment_status,
-            order_status,
-            customer_name,
-            customer_email,
-            customer_phone,
-            delivery_address,
-            items,
-            created_at
-        `)
-        .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    allOrders = data || [];
-
-    renderOrders();
-    updateDashboardStatistics();
-}
-
-
-/* RENDER ORDERS TABLE */
 
 function renderOrders() {
     if (!ordersTableBody) return;
@@ -2394,9 +2559,14 @@ function renderOrders() {
     const search = (searchOrders?.value || "").trim().toLowerCase();
     const selectedStatus = orderStatusFilter?.value || "";
 
-    const filteredOrders = allOrders.filter(order => {
-        const reference = String(order.order_reference || order.id || "").toLowerCase();
-        const customer = String(order.customer_name || "").toLowerCase();
+    const filtered = allOrders.filter(order => {
+        const reference = String(
+            order.order_reference || order.id || ""
+        ).toLowerCase();
+
+        const customer = String(
+            order.customer_name || ""
+        ).toLowerCase();
 
         const matchesSearch =
             reference.includes(search) ||
@@ -2411,23 +2581,17 @@ function renderOrders() {
 
     ordersTableBody.replaceChildren();
 
-    if (!filteredOrders.length) {
+    if (!filtered.length) {
         showEmptyRow(ordersTableBody, "No orders found.", 6);
         return;
     }
 
-    filteredOrders.forEach(order => {
+    filtered.forEach(order => {
         const row = document.createElement("tr");
 
-        row.appendChild(
-            createCell(order.order_reference || order.id)
-        );
-
-        row.appendChild(
-            createCell(formatDate(order.created_at))
-        );
-
-        row.appendChild(
+        row.append(
+            createCell(order.order_reference || order.id),
+            createCell(formatDate(order.created_at)),
             createCell(formatMoney(order.total_amount))
         );
 
@@ -2435,63 +2599,58 @@ function renderOrders() {
         paymentCell.appendChild(
             createStatusBadge(order.payment_status)
         );
+
         row.appendChild(paymentCell);
 
         const statusCell = document.createElement("td");
-        const statusSelect = document.createElement("select");
+        const select = document.createElement("select");
 
-        statusSelect.className = "filter-select";
-        statusSelect.dataset.action = "update-order-status";
-        statusSelect.dataset.id = order.id;
+        select.className = "filter-select";
+        select.dataset.action = "update-order-status";
+        select.dataset.id = order.id;
 
-        const statuses = [
+        [
             "pending",
             "preparing",
             "ready",
             "delivered",
             "cancelled"
-        ];
-
-        statuses.forEach(status => {
+        ].forEach(status => {
             const option = document.createElement("option");
+
             option.value = status;
             option.textContent =
                 status.charAt(0).toUpperCase() + status.slice(1);
+
             option.selected = status === order.order_status;
-            statusSelect.appendChild(option);
+
+            select.appendChild(option);
         });
 
-        statusCell.appendChild(statusSelect);
+        statusCell.appendChild(select);
         row.appendChild(statusCell);
 
         const actionCell = document.createElement("td");
-        const actionGroup = document.createElement("div");
+        const group = document.createElement("div");
 
-        actionGroup.className = "button-group";
+        group.className = "button-group";
 
-        const detailsButton = createActionButton(
-            "View Details",
-            "view-order",
-            order.id
+        group.append(
+            createActionButton("View Details", "view-order", order.id),
+            createActionButton(
+                "Delete",
+                "delete-order",
+                order.id,
+                "danger-button"
+            )
         );
 
-        const deleteButton = createActionButton(
-            "Delete",
-            "delete-order",
-            order.id,
-            "danger-button"
-        );
-
-        actionGroup.append(detailsButton, deleteButton);
-        actionCell.appendChild(actionGroup);
+        actionCell.appendChild(group);
         row.appendChild(actionCell);
 
         ordersTableBody.appendChild(row);
     });
 }
-
-
-/* RECENT ORDERS */
 
 function renderRecentOrders() {
     if (!recentOrdersBody) return;
@@ -2512,19 +2671,14 @@ function renderRecentOrders() {
     recent.forEach(order => {
         const row = document.createElement("tr");
 
-        row.appendChild(
-            createCell(order.order_reference || order.id)
-        );
-
-        row.appendChild(
-            createCell(formatDate(order.created_at))
-        );
-
-        row.appendChild(
+        row.append(
+            createCell(order.order_reference || order.id),
+            createCell(formatDate(order.created_at)),
             createCell(formatMoney(order.total_amount))
         );
 
         const statusCell = document.createElement("td");
+
         statusCell.appendChild(
             createStatusBadge(order.order_status)
         );
@@ -2534,14 +2688,8 @@ function renderRecentOrders() {
     });
 }
 
-
-/* SEARCH AND FILTER */
-
 searchOrders?.addEventListener("input", renderOrders);
 orderStatusFilter?.addEventListener("change", renderOrders);
-
-
-/* UPDATE ORDER STATUS */
 
 ordersTableBody?.addEventListener("change", async event => {
     const select = event.target.closest(
@@ -2553,11 +2701,9 @@ ordersTableBody?.addEventListener("change", async event => {
     const orderId = select.dataset.id;
     const newStatus = select.value;
 
-    const confirmed = window.confirm(
+    if (!window.confirm(
         `Change this order's status to "${newStatus}"?`
-    );
-
-    if (!confirmed) {
+    )) {
         renderOrders();
         return;
     }
@@ -2574,9 +2720,7 @@ ordersTableBody?.addEventListener("change", async event => {
 
         const order = allOrders.find(item => item.id === orderId);
 
-        if (order) {
-            order.order_status = newStatus;
-        }
+        if (order) order.order_status = newStatus;
 
         renderOrders();
         updateDashboardStatistics();
@@ -2584,7 +2728,7 @@ ordersTableBody?.addEventListener("change", async event => {
         showGlobalMessage("Order status updated successfully.");
 
     } catch (error) {
-        console.error("Order status update error:", error);
+        console.error("ORDER STATUS UPDATE ERROR:", error);
 
         showGlobalMessage(
             "Unable to update order: " + error.message
@@ -2593,9 +2737,6 @@ ordersTableBody?.addEventListener("change", async event => {
         renderOrders();
     }
 });
-
-
-/* DELETE ORDER */
 
 async function deleteOrder(orderId) {
     const order = allOrders.find(item => item.id === orderId);
@@ -2607,12 +2748,9 @@ async function deleteOrder(orderId) {
 
     const reference = order.order_reference || order.id;
 
-    const confirmed = window.confirm(
-        `Are you sure you want to permanently delete order ${reference}?\n\n` +
-        "This action cannot be undone. The order will be removed from the orders table."
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(
+        `Permanently delete order ${reference}?\n\nThis action cannot be undone.`
+    )) return;
 
     try {
         const { data, error } = await supabase
@@ -2623,15 +2761,13 @@ async function deleteOrder(orderId) {
 
         if (error) throw error;
 
-        if (!data || data.length === 0) {
+        if (!data?.length) {
             throw new Error(
-                "The order was not deleted. Check your administrator permissions."
+                "The order was not deleted. Check administrator permissions."
             );
         }
 
-        allOrders = allOrders.filter(
-            item => item.id !== orderId
-        );
+        allOrders = allOrders.filter(item => item.id !== orderId);
 
         renderOrders();
         updateDashboardStatistics();
@@ -2649,42 +2785,32 @@ async function deleteOrder(orderId) {
     }
 }
 
-
-/* ORDER TABLE BUTTON ACTIONS */
-
 ordersTableBody?.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    const action = button.dataset.action;
-    const orderId = button.dataset.id;
+    const { action, id } = button.dataset;
 
     if (action === "view-order") {
-        const order = allOrders.find(
-            item => item.id === orderId
-        );
+        const order = allOrders.find(item => item.id === id);
 
-        if (!order) {
-            showGlobalMessage("Unable to find this order.");
-            return;
-        }
-
-        openAdminOrderDetails(order);
+        if (order) openAdminOrderDetails(order);
+        else showGlobalMessage("Unable to find this order.");
     }
 
     if (action === "delete-order") {
-        deleteOrder(orderId);
+        deleteOrder(id);
     }
 });
 
 
 /* =========================================================
-   ADMIN ORDER DETAILS POPUP
+   16. ADMIN ORDER DETAILS
 ========================================================= */
 
 function addAdminOrderStyles() {
-    if (document.getElementById("adminOrderModalStyles")) return;
+    if ($("adminOrderModalStyles")) return;
 
     const style = document.createElement("style");
     style.id = "adminOrderModalStyles";
@@ -2871,11 +2997,8 @@ function addAdminOrderStyles() {
     document.head.appendChild(style);
 }
 
-
-/* CREATE POPUP */
-
 function createAdminOrderModal() {
-    let modal = document.getElementById("adminOrderDetailsModal");
+    let modal = $("adminOrderDetailsModal");
 
     if (modal) return modal;
 
@@ -2885,6 +3008,7 @@ function createAdminOrderModal() {
     modal.hidden = true;
 
     const section = document.createElement("section");
+
     section.className = "admin-order-modal";
     section.setAttribute("role", "dialog");
     section.setAttribute("aria-modal", "true");
@@ -2931,31 +3055,25 @@ function createAdminOrderModal() {
     modal.appendChild(section);
     document.body.appendChild(modal);
 
-    document.getElementById("closeAdminOrderModal")
-        .addEventListener("click", closeAdminOrderModal);
+    $("closeAdminOrderModal").addEventListener(
+        "click",
+        closeAdminOrderModal
+    );
 
     modal.addEventListener("click", event => {
-        if (event.target === modal) {
-            closeAdminOrderModal();
-        }
+        if (event.target === modal) closeAdminOrderModal();
     });
 
     return modal;
 }
 
-
-/* CLOSE POPUP */
-
 function closeAdminOrderModal() {
-    const modal = document.getElementById("adminOrderDetailsModal");
+    const modal = $("adminOrderDetailsModal");
 
     if (modal) modal.hidden = true;
 
     document.body.style.overflow = "";
 }
-
-
-/* INFORMATION BOX */
 
 function createOrderInfoItem(label, value) {
     const item = document.createElement("div");
@@ -2965,6 +3083,7 @@ function createOrderInfoItem(label, value) {
     heading.textContent = label;
 
     const content = document.createElement("strong");
+
     content.textContent =
         value === null || value === undefined || value === ""
             ? "Not provided"
@@ -2975,20 +3094,22 @@ function createOrderInfoItem(label, value) {
     return item;
 }
 
-
-/* DISPLAY ORDER PRODUCTS */
-
 function renderAdminOrderProducts(order) {
-    const container = document.getElementById("adminOrderProducts");
+    const container = $("adminOrderProducts");
+
+    if (!container) return;
+
     container.replaceChildren();
 
     const items = Array.isArray(order.items) ? order.items : [];
 
     if (!items.length) {
         const empty = document.createElement("div");
+
         empty.className = "admin-order-no-products";
         empty.textContent =
             "Product details are not available in this order record.";
+
         container.appendChild(empty);
         return;
     }
@@ -3002,6 +3123,7 @@ function renderAdminOrderProducts(order) {
 
         if (item.image_url) {
             image.src = item.image_url;
+
             image.onerror = () => {
                 image.hidden = true;
             };
@@ -3009,8 +3131,8 @@ function renderAdminOrderProducts(order) {
             image.hidden = true;
         }
 
-        const information = document.createElement("div");
-        information.className = "admin-order-product-info";
+        const info = document.createElement("div");
+        info.className = "admin-order-product-info";
 
         const name = document.createElement("strong");
         name.textContent = item.name || "Unnamed product";
@@ -3025,62 +3147,71 @@ function renderAdminOrderProducts(order) {
                 item.unitPrice ?? item.originalUnitPrice ?? 0
             )}`;
 
-        information.append(name, quantity, unitPrice);
+        info.append(name, quantity, unitPrice);
+
+        if (item.options && typeof item.options === "object") {
+            const options = document.createElement("small");
+
+            options.textContent = Object.entries(item.options)
+                .map(([key, value]) => `${key}: ${value}`)
+                .join(" / ");
+
+            info.appendChild(options);
+        }
 
         if (Number(item.discountPercentage) > 0) {
             const discount = document.createElement("small");
+
             discount.textContent =
                 `Discount: ${item.discountPercentage}%`;
-            information.appendChild(discount);
+
+            info.appendChild(discount);
         }
 
-        const price = document.createElement("div");
-        price.className = "admin-order-product-price";
+        const lineTotal = document.createElement("div");
+        lineTotal.className = "admin-order-product-price";
 
-        const lineTotal = item.lineTotal ??
+        lineTotal.textContent = formatMoney(
+            item.lineTotal ??
             (
                 Number(item.unitPrice || 0) *
                 Number(item.quantity || 0)
-            );
+            )
+        );
 
-        price.textContent = formatMoney(lineTotal);
-
-        product.append(image, information, price);
+        product.append(image, info, lineTotal);
         container.appendChild(product);
     });
 }
-
-
-/* OPEN ORDER DETAILS */
 
 function openAdminOrderDetails(order) {
     addAdminOrderStyles();
 
     const modal = createAdminOrderModal();
 
-    document.getElementById("adminOrderReference").textContent =
+    $("adminOrderReference").textContent =
         order.order_reference || order.id;
 
     renderAdminOrderProducts(order);
 
-    const customer = document.getElementById("adminOrderCustomer");
+    const customer = $("adminOrderCustomer");
     customer.replaceChildren();
 
     const customerGrid = document.createElement("div");
     customerGrid.className = "admin-order-info-grid";
 
     customerGrid.append(
-    createOrderInfoItem("Customer Name", order.customer_name),
-    createOrderInfoItem("Email Address", order.customer_email),
-    createOrderInfoItem("Phone Number", order.customer_phone),
-    createOrderInfoItem("Delivery Region", order.delivery_region),
-    createOrderInfoItem("Delivery Town", order.delivery_town),
-    createOrderInfoItem("Delivery Address", order.delivery_address)
-);
+        createOrderInfoItem("Customer Name", order.customer_name),
+        createOrderInfoItem("Email Address", order.customer_email),
+        createOrderInfoItem("Phone Number", order.customer_phone),
+        createOrderInfoItem("Delivery Region", order.delivery_region),
+        createOrderInfoItem("Delivery Town", order.delivery_town),
+        createOrderInfoItem("Delivery Address", order.delivery_address)
+    );
 
     customer.appendChild(customerGrid);
 
-    const information = document.getElementById("adminOrderInformation");
+    const information = $("adminOrderInformation");
     information.replaceChildren();
 
     const infoGrid = document.createElement("div");
@@ -3098,7 +3229,7 @@ function openAdminOrderDetails(order) {
 
     information.appendChild(infoGrid);
 
-    document.getElementById("adminOrderTotal").textContent =
+    $("adminOrderTotal").textContent =
         formatMoney(order.total_amount);
 
     modal.hidden = false;
@@ -3106,19 +3237,8 @@ function openAdminOrderDetails(order) {
 }
 
 
-/* ESCAPE KEY */
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closeAdminOrderModal();
-    }
-});
-
-
-
-
 /* =========================================================
-   11. FLASH SALES
+   17. FLASH SALES
 ========================================================= */
 
 async function loadFlashSales() {
@@ -3142,10 +3262,8 @@ async function loadFlashSales() {
     allFlashSales = data || [];
 
     renderFlashSales();
-
     updateFlashSaleProductOptions();
 }
-
 
 function updateFlashSaleProductOptions() {
     if (!saleProduct) return;
@@ -3155,7 +3273,6 @@ function updateFlashSaleProductOptions() {
     saleProduct.replaceChildren();
 
     const placeholder = document.createElement("option");
-
     placeholder.value = "";
     placeholder.textContent = "Select a product";
 
@@ -3171,31 +3288,27 @@ function updateFlashSaleProductOptions() {
         saleProduct.appendChild(option);
     });
 
-    if (
-        allProducts.some(product => product.id === selected)
-    ) {
+    if (allProducts.some(product => product.id === selected)) {
         saleProduct.value = selected;
     }
 }
-
 
 function getFlashSaleStatus(sale) {
     if (!sale.is_active) return "inactive";
 
     const now = Date.now();
-
     const start = new Date(sale.starts_at).getTime();
     const end = new Date(sale.ends_at).getTime();
 
     if (now < start) return "upcoming";
-
     if (now >= end) return "expired";
 
     return "active";
 }
 
-
 function renderFlashSales() {
+    if (!flashSalesTableBody) return;
+
     flashSalesTableBody.replaceChildren();
 
     if (!allFlashSales.length) {
@@ -3204,27 +3317,16 @@ function renderFlashSales() {
             "No flash sales have been created.",
             6
         );
-
         return;
     }
 
     allFlashSales.forEach(sale => {
         const row = document.createElement("tr");
 
-        const productName =
-            sale.product?.name || "Product unavailable";
-
-        row.appendChild(createCell(productName));
-
-        row.appendChild(
-            createCell(`${sale.discount_percentage}%`)
-        );
-
-        row.appendChild(
-            createCell(formatDate(sale.starts_at))
-        );
-
-        row.appendChild(
+        row.append(
+            createCell(sale.product?.name || "Product unavailable"),
+            createCell(`${sale.discount_percentage}%`),
+            createCell(formatDate(sale.starts_at)),
             createCell(formatDate(sale.ends_at))
         );
 
@@ -3237,12 +3339,11 @@ function renderFlashSales() {
         row.appendChild(statusCell);
 
         const actionCell = document.createElement("td");
+        const group = document.createElement("div");
 
-        const actionGroup = document.createElement("div");
+        group.className = "button-group";
 
-        actionGroup.className = "button-group";
-
-        actionGroup.append(
+        group.append(
             createActionButton(
                 sale.is_active ? "Deactivate" : "Activate",
                 "toggle-sale",
@@ -3256,27 +3357,23 @@ function renderFlashSales() {
             )
         );
 
-        actionCell.appendChild(actionGroup);
-
+        actionCell.appendChild(group);
         row.appendChild(actionCell);
 
         flashSalesTableBody.appendChild(row);
     });
 }
 
+addFlashSaleButton?.addEventListener("click", () => {
+    flashSaleForm?.reset();
 
-/* Open flash sale modal */
-
-addFlashSaleButton.addEventListener("click", () => {
-    flashSaleForm.reset();
-
-    hideMessage(document.getElementById("saleFormMessage"));
+    hideMessage($("saleFormMessage"));
 
     updateFlashSaleProductOptions();
 
     if (!allProducts.length) {
         showMessage(
-            document.getElementById("saleFormMessage"),
+            $("saleFormMessage"),
             "Add a product before creating a flash sale.",
             "error"
         );
@@ -3285,220 +3382,107 @@ addFlashSaleButton.addEventListener("click", () => {
     openModal(flashSaleModal);
 });
 
-
-/* Create flash sale */
-
-
-/* =========================================================
-   CREATE FLASH SALE
-   WITH ADMIN AUTHENTICATION DIAGNOSTICS
-========================================================= */
-
-flashSaleForm.addEventListener("submit", async event => {
-
+flashSaleForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const formMessage =
-        document.getElementById("saleFormMessage");
+    const formMessage = $("saleFormMessage");
 
     hideMessage(formMessage);
 
-    /* GET FORM VALUES */
+    const productIdValue = saleProduct?.value;
+    const discount = Number(saleDiscount?.value);
 
-    const productIdValue = saleProduct.value;
-
-    const discount = Number(saleDiscount.value);
-
-    const start = new Date(saleStart.value);
-    const end = new Date(saleEnd.value);
-
-
-    /* VALIDATE PRODUCT */
+    const start = new Date(saleStart?.value);
+    const end = new Date(saleEnd?.value);
 
     if (!productIdValue) {
-
-        showMessage(
-            formMessage,
-            "Please select a product.",
-            "error"
-        );
-
+        showMessage(formMessage, "Please select a product.", "error");
         return;
     }
-
-
-    /* VALIDATE DISCOUNT */
 
     if (
         !Number.isFinite(discount) ||
         discount <= 0 ||
         discount >= 100
     ) {
-
         showMessage(
             formMessage,
             "Discount must be between 1 and 99 percent.",
             "error"
         );
-
         return;
     }
-
-
-    /* VALIDATE DATES */
 
     if (
         Number.isNaN(start.getTime()) ||
         Number.isNaN(end.getTime()) ||
         end <= start
     ) {
-
         showMessage(
             formMessage,
             "The end date must be later than the start date.",
             "error"
         );
-
         return;
     }
 
-
-    /* PREPARE FLASH SALE DATA */
-
     const saleData = {
-
         product_id: productIdValue,
-
         discount_percentage: discount,
-
         starts_at: start.toISOString(),
-
         ends_at: end.toISOString(),
-
         is_active: true
-
     };
 
-
-    setButtonLoading(
-        saveFlashSaleButton,
-        true,
-        "Creating..."
-    );
-
+    setButtonLoading(saveFlashSaleButton, true, "Creating...");
 
     try {
+        const { data: authData, error: authError } =
+            await supabase.auth.getUser();
 
-        /* =========================================
-           STEP 1: CHECK AUTHENTICATED USER
-        ========================================= */
+        if (authError) throw authError;
 
-        const {
-            data: authData,
-            error: authError
-        } = await supabase.auth.getUser();
+        if (!authData?.user) {
+            throw new Error("Your administrator session has expired.");
+        }
 
+        const { error: adminError } =
+            await supabase.rpc("is_store_admin");
 
-        console.log(
-            "CURRENT AUTHENTICATED USER:",
-            authData?.user?.id || null
-        );
+        if (adminError) throw adminError;
 
-        console.log(
-            "AUTHENTICATION ERROR:",
-            authError
-        );
-
-
-        /* =========================================
-           STEP 2: CHECK ADMINISTRATOR PERMISSION
-        ========================================= */
-
-        const {
-            data: adminCheck,
-            error: adminError
-        } = await supabase.rpc("is_store_admin");
-
-
-        console.log(
-            "IS STORE ADMIN:",
-            adminCheck
-        );
-
-        console.log(
-            "ADMIN CHECK ERROR:",
-            adminError
-        );
-
-
-        /* =========================================
-           STEP 3: ATTEMPT FLASH SALE INSERT
-        ========================================= */
-
-        const {
-            error: insertError
-        } = await supabase
+        const { error } = await supabase
             .from("store_flash_sales")
             .insert(saleData);
 
-
-        if (insertError) {
-
-            throw insertError;
-
-        }
-
-
-        /* =========================================
-           STEP 4: SUCCESS
-        ========================================= */
+        if (error) throw error;
 
         closeModal(flashSaleModal);
 
         await loadFlashSales();
 
-        showGlobalMessage(
-            "Flash sale created successfully."
-        );
-
+        showGlobalMessage("Flash sale created successfully.");
 
     } catch (error) {
-
-        console.error(
-            "FLASH SALE CREATION ERROR:",
-            error
-        );
+        console.error("FLASH SALE CREATION ERROR:", error);
 
         showMessage(
             formMessage,
-            error.message ||
-            "Unable to create flash sale.",
+            error.message || "Unable to create flash sale.",
             "error"
         );
 
-
     } finally {
-
-        setButtonLoading(
-            saveFlashSaleButton,
-            false
-        );
-
+        setButtonLoading(saveFlashSaleButton, false);
     }
-
 });
 
-
-
-/* Flash sale actions */
-
-flashSalesTableBody.addEventListener("click", async event => {
+flashSalesTableBody?.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    const action = button.dataset.action;
-    const id = button.dataset.id;
+    const { action, id } = button.dataset;
 
     if (action === "toggle-sale") {
         await toggleFlashSale(id);
@@ -3509,7 +3493,6 @@ flashSalesTableBody.addEventListener("click", async event => {
     }
 });
 
-
 async function toggleFlashSale(id) {
     const sale = allFlashSales.find(item => item.id === id);
 
@@ -3517,9 +3500,7 @@ async function toggleFlashSale(id) {
 
     const { error } = await supabase
         .from("store_flash_sales")
-        .update({
-            is_active: !sale.is_active
-        })
+        .update({ is_active: !sale.is_active })
         .eq("id", id);
 
     if (error) {
@@ -3532,13 +3513,10 @@ async function toggleFlashSale(id) {
     showGlobalMessage("Flash sale status updated.");
 }
 
-
 async function deleteFlashSale(id) {
-    const confirmed = window.confirm(
+    if (!window.confirm(
         "Are you sure you want to delete this flash sale?"
-    );
-
-    if (!confirmed) return;
+    )) return;
 
     const { error } = await supabase
         .from("store_flash_sales")
@@ -3555,55 +3533,39 @@ async function deleteFlashSale(id) {
     showGlobalMessage("Flash sale deleted successfully.");
 }
 
-   
 
-
-
-/* ==============================================
-   CUSTOMER MANAGEMENT
-   Registered customers, administrators and guests
-============================================== */
-
-let storeCustomers = [];
+/* =========================================================
+   18. CUSTOMER MANAGEMENT
+========================================================= */
 
 const customerElements = {
-    refresh: document.getElementById("refreshCustomersButton"),
-    search: document.getElementById("customerSearchInput"),
-    filter: document.getElementById("customerTypeFilter"),
-    message: document.getElementById("customersMessage"),
-    table: document.getElementById("customersTableBody"),
+    refresh: $("refreshCustomersButton"),
+    search: $("customerSearchInput"),
+    filter: $("customerTypeFilter"),
+    message: $("customersMessage"),
+    table: $("customersTableBody"),
 
-    total: document.getElementById("customerTotal"),
-    administrators: document.getElementById("administratorCustomerTotal"),
-    registered: document.getElementById("registeredCustomerTotal"),
-    guests: document.getElementById("guestCustomerTotal"),
-    orders: document.getElementById("customerOrderTotal"),
+    total: $("customerTotal"),
+    administrators: $("administratorCustomerTotal"),
+    registered: $("registeredCustomerTotal"),
+    guests: $("guestCustomerTotal"),
+    orders: $("customerOrderTotal"),
 
-    profile: document.getElementById("customerProfilePanel"),
-    profileName: document.getElementById("customerProfileName"),
-    profileType: document.getElementById("customerProfileType"),
-    profileOrders: document.getElementById("profileCustomerOrders"),
-    profileSpent: document.getElementById("profileCustomerSpent"),
-    profileEmail: document.getElementById("profileCustomerEmail"),
-    profilePhone: document.getElementById("profileCustomerPhone"),
-    profileJoined: document.getElementById("profileCustomerJoined"),
-    profileLastSignIn: document.getElementById("profileCustomerLastSignIn"),
-    profileAddress: document.getElementById("profileCustomerAddress"),
-    history: document.getElementById("customerOrderHistoryBody"),
-    closeProfile: document.getElementById("closeCustomerProfile")
+    profile: $("customerProfilePanel"),
+    profileName: $("customerProfileName"),
+    profileType: $("customerProfileType"),
+    profileOrders: $("profileCustomerOrders"),
+    profileSpent: $("profileCustomerSpent"),
+    profileEmail: $("profileCustomerEmail"),
+    profilePhone: $("profileCustomerPhone"),
+    profileJoined: $("profileCustomerJoined"),
+    profileLastSignIn: $("profileCustomerLastSignIn"),
+    profileAddress: $("profileCustomerAddress"),
+    history: $("customerOrderHistoryBody"),
+    closeProfile: $("closeCustomerProfile")
 };
 
-function customerDate(value) {
-    if (!value || String(value).trim() === "") {
-        return "Not provided";
-    }
-
-    return formatDate(value);
-}
-
-
 function customerText(value) {
-
     if (
         value === null ||
         value === undefined ||
@@ -3616,6 +3578,9 @@ function customerText(value) {
     return String(value).trim();
 }
 
+function customerDate(value) {
+    return value ? formatDate(value) : "Not provided";
+}
 
 function customerTypeLabel(type) {
     const labels = {
@@ -3650,7 +3615,8 @@ function renderCustomerStatistics() {
     if (customerElements.orders) {
         customerElements.orders.textContent =
             storeCustomers.reduce(
-                (sum, c) => sum + Number(c.order_count || 0),
+                (sum, customer) =>
+                    sum + Number(customer.order_count || 0),
                 0
             );
     }
@@ -3658,6 +3624,7 @@ function renderCustomerStatistics() {
 
 function renderCustomers() {
     const body = customerElements.table;
+
     if (!body) return;
 
     const query = (customerElements.search?.value || "")
@@ -3700,9 +3667,11 @@ function renderCustomers() {
         );
 
         const typeCell = document.createElement("td");
+
         typeCell.appendChild(
             createStatusBadge(customer.type)
         );
+
         row.appendChild(typeCell);
 
         row.append(
@@ -3787,9 +3756,10 @@ async function loadCustomers() {
         );
 
     } catch (error) {
-        console.error("Customer records error:", error);
+        console.error("CUSTOMER RECORDS ERROR:", error);
 
         storeCustomers = [];
+
         renderCustomerStatistics();
 
         if (customerElements.table) {
@@ -3903,44 +3873,30 @@ function openCustomerProfile(customerId) {
     });
 }
 
-if (customerElements.table) {
-    customerElements.table.addEventListener("click", event => {
-        const button = event.target.closest(
-            'button[data-action="view-customer"]'
-        );
+customerElements.table?.addEventListener("click", event => {
+    const button = event.target.closest(
+        'button[data-action="view-customer"]'
+    );
 
-        if (button) {
-            openCustomerProfile(button.dataset.id);
-        }
-    });
-}
+    if (button) openCustomerProfile(button.dataset.id);
+});
 
-if (customerElements.search) {
-    customerElements.search.addEventListener("input", renderCustomers);
-}
+customerElements.search?.addEventListener("input", renderCustomers);
+customerElements.filter?.addEventListener("change", renderCustomers);
+customerElements.refresh?.addEventListener("click", loadCustomers);
 
-if (customerElements.filter) {
-    customerElements.filter.addEventListener("change", renderCustomers);
-}
-
-if (customerElements.refresh) {
-    customerElements.refresh.addEventListener("click", loadCustomers);
-}
-
-if (customerElements.closeProfile) {
-    customerElements.closeProfile.addEventListener("click", () => {
+customerElements.closeProfile?.addEventListener("click", () => {
+    if (customerElements.profile) {
         customerElements.profile.hidden = true;
-    });
-}
-
-
+    }
+});
 
 
 /* =========================================================
-   12. REFRESH BUTTONS
+   19. REFRESH BUTTONS
 ========================================================= */
 
-refreshDashboardButton.addEventListener("click", async () => {
+refreshDashboardButton?.addEventListener("click", async () => {
     setButtonLoading(
         refreshDashboardButton,
         true,
@@ -3955,8 +3911,7 @@ refreshDashboardButton.addEventListener("click", async () => {
     }
 });
 
-
-refreshOrdersButton.addEventListener("click", async () => {
+refreshOrdersButton?.addEventListener("click", async () => {
     setButtonLoading(
         refreshOrdersButton,
         true,
@@ -3965,6 +3920,7 @@ refreshOrdersButton.addEventListener("click", async () => {
 
     try {
         await loadOrders();
+        updateDashboardStatistics();
 
     } catch (error) {
         showGlobalMessage(error.message);
@@ -3976,10 +3932,9 @@ refreshOrdersButton.addEventListener("click", async () => {
 
 
 /* =========================================================
-   13. START APPLICATION
+   20. START APPLICATION
 ========================================================= */
 
 restoreAdminSession();
-
 
 })();
