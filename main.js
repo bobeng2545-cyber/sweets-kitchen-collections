@@ -3338,7 +3338,6 @@ client.auth.onAuthStateChange((event, session) => {
 
 })();
 
-
    
 /* =================================================
    14. PAYSTACK CHECKOUT + NOTIFICATION TOKEN
@@ -3419,6 +3418,107 @@ client.auth.onAuthStateChange((event, session) => {
 
 
     /* =========================================
+       CHECKOUT MONEY FORMAT
+    ========================================= */
+
+    function formatCheckoutMoney(amount) {
+
+        return new Intl.NumberFormat("en-GH", {
+            style: "currency",
+            currency: "GHS",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(amount);
+
+    }
+
+
+    /* =========================================
+       UPDATE CHECKOUT TOTAL
+
+       Product subtotal
+       Service charge: 0.5%
+       Delivery fee: FREE
+    ========================================= */
+
+    function updateCheckoutTotal() {
+
+        if (!Array.isArray(cart)) {
+            return;
+        }
+
+        const subtotal = cart.reduce(
+            function (sum, item) {
+
+                const price = Number(item.price) || 0;
+                const quantity = Number(item.quantity) || 0;
+
+                return sum + (price * quantity);
+
+            },
+            0
+        );
+
+        const serviceCharge =
+            Math.round(subtotal * 0.005 * 100) / 100;
+
+        const deliveryFee = 0;
+
+        const total =
+            subtotal + serviceCharge + deliveryFee;
+
+
+        // Update checkout breakdown elements if present.
+
+        const subtotalElement =
+            document.getElementById("checkoutSubtotal");
+
+        const serviceChargeElement =
+            document.getElementById("checkoutServiceCharge");
+
+        const deliveryFeeElement =
+            document.getElementById("checkoutDeliveryFee");
+
+
+        if (subtotalElement) {
+
+            subtotalElement.textContent =
+                formatCheckoutMoney(subtotal);
+
+        }
+
+        if (serviceChargeElement) {
+
+            serviceChargeElement.textContent =
+                formatCheckoutMoney(serviceCharge);
+
+        }
+
+        if (deliveryFeeElement) {
+
+            deliveryFeeElement.textContent =
+                formatCheckoutMoney(deliveryFee);
+
+        }
+
+
+        // Update the final payment amount.
+
+        paymentTotal.textContent =
+            formatCheckoutMoney(total);
+
+
+        return {
+            subtotal: subtotal,
+            serviceCharge: serviceCharge,
+            deliveryFee: deliveryFee,
+            total: total
+        };
+
+    }
+
+
+    /* =========================================
        CLOSE CHECKOUT
     ========================================= */
 
@@ -3454,8 +3554,9 @@ client.auth.onAuthStateChange((event, session) => {
             return;
         }
 
-        // Delivery is currently free.
-        // No region or delivery-pricing selection is required.
+        // Recalculate the checkout amount before displaying it.
+
+        updateCheckoutTotal();
 
         paymentReference.textContent =
             "Generated securely when checkout starts.";
@@ -3466,8 +3567,6 @@ client.auth.onAuthStateChange((event, session) => {
 
         confirmButton.textContent =
             "Pay Securely with Paystack";
-
-        updateCheckoutTotal();
 
         paymentOverlay.hidden = false;
         paymentOverlay.style.display = "flex";
@@ -3634,8 +3733,7 @@ client.auth.onAuthStateChange((event, session) => {
                                 customerPhone:
                                     customerPhone.value.trim(),
 
-                                // Region has been removed.
-                                // Customers now enter their town/city directly.
+                                // Customers enter their town/city directly.
 
                                 deliveryTown:
                                     customerCity.value.trim(),
@@ -3867,14 +3965,13 @@ client.auth.onAuthStateChange((event, session) => {
     closePaymentWindow();
 
     console.log(
-        "Checkout interface initialized without region-based delivery pricing."
+        "Checkout initialized: 0.5% service charge and free delivery."
     );
 
 })();
 
 
-
-    
+           
     /* =================================================
        15. MY ORDERS + NOTIFICATION SYSTEM
        SINGLE CONSOLIDATED VERSION
