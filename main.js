@@ -1324,10 +1324,7 @@ function updateCart() {
 
 }
 
-
-
-    
-
+   
 /* =========================================================
    9. ADD PRODUCTS TO CART
 ========================================================= */
@@ -1335,13 +1332,10 @@ function updateCart() {
 function addProductToCart(button, quantity = 1) {
 
     // Prevent purchases when the storefront is hidden.
-
     if (storefrontProductsHidden) {
-
         alert(
             "Our store is temporarily updating its products. Please check back shortly."
         );
-
         return;
     }
 
@@ -1358,9 +1352,7 @@ function addProductToCart(button, quantity = 1) {
         !Number.isInteger(requestedQuantity) ||
         requestedQuantity < 1
     ) {
-
         alert("Please select a valid product quantity.");
-
         return;
     }
 
@@ -1369,26 +1361,21 @@ function addProductToCart(button, quantity = 1) {
        GET PRODUCT INFORMATION
     ================================================ */
 
-    const name =
-        (button.dataset.name || "").trim();
+    const name = (button.dataset.name || "").trim();
 
-    const price =
-        Number(button.dataset.price);
+    const price = Number(button.dataset.price);
 
     const productId =
         button.dataset.productId ||
         button.dataset.id ||
         null;
 
-
     if (
         !name ||
         !Number.isFinite(price) ||
         price <= 0
     ) {
-
         alert("This product has invalid information.");
-
         return;
     }
 
@@ -1405,7 +1392,6 @@ function addProductToCart(button, quantity = 1) {
         ? Number(button.dataset.stock)
         : null;
 
-
     if (
         hasStockLimit &&
         (
@@ -1413,9 +1399,7 @@ function addProductToCart(button, quantity = 1) {
             stockLimit < 0
         )
     ) {
-
         alert("This product has invalid stock information.");
-
         return;
     }
 
@@ -1433,13 +1417,11 @@ function addProductToCart(button, quantity = 1) {
     let selectedOptions = {};
 
     try {
-
         selectedOptions = button.dataset.options
             ? JSON.parse(button.dataset.options)
             : {};
 
     } catch (error) {
-
         console.error(
             "Invalid product variation options:",
             error
@@ -1452,25 +1434,17 @@ function addProductToCart(button, quantity = 1) {
         return;
     }
 
-
-    /*
-       A variable product must have a selected
-       variation before it can enter the cart.
-    */
-
+    // A variable product must have a selected variation.
     if (requiresVariation && !variationId) {
 
         if (
             !button.classList.contains("product-details-add")
         ) {
-
             const productCard =
                 button.closest(".product-card");
 
             if (productCard) {
-
                 openProductDetails(productCard);
-
                 return;
             }
         }
@@ -1498,7 +1472,6 @@ function addProductToCart(button, quantity = 1) {
             String(variationId || "");
 
         if (productId) {
-
             return sameProduct && sameVariation;
         }
 
@@ -1522,7 +1495,6 @@ function addProductToCart(button, quantity = 1) {
         hasStockLimit &&
         alreadyInCart + requestedQuantity > stockLimit
     ) {
-
         alert(
             `Only ${Math.max(0, stockLimit - alreadyInCart)} more units are available.`
         );
@@ -1601,11 +1573,9 @@ function addProductToCart(button, quantity = 1) {
 
     button.textContent = "Added to Cart";
 
-
     window.setTimeout(function () {
 
         if (!button.disabled) {
-
             button.textContent = originalText;
         }
 
@@ -1628,291 +1598,12 @@ document.addEventListener("click", function (event) {
 
     if (!button) return;
 
-
     const quantity =
         Number(button.dataset.quantity) || 1;
-
 
     addProductToCart(button, quantity);
 
 });
-
-
-
-    /* ================================================
-       VALIDATE QUANTITY
-    ================================================ */
-
-    const requestedQuantity = Number(quantity);
-
-    if (
-        !Number.isInteger(requestedQuantity) ||
-        requestedQuantity < 1
-    ) {
-
-        alert("Please select a valid product quantity.");
-
-        return;
-    }
-
-
-    /* ================================================
-       GET PRODUCT INFORMATION
-    ================================================ */
-
-    const name =
-        (button.dataset.name || "").trim();
-
-    const price =
-        Number(button.dataset.price);
-
-    const productId =
-        button.dataset.productId ||
-        button.dataset.id ||
-        null;
-
-
-    if (
-        !name ||
-        !Number.isFinite(price) ||
-        price <= 0
-    ) {
-
-        alert("This product has invalid information.");
-
-        return;
-    }
-
-
-    /* ================================================
-       GET SELECTED PRODUCT VARIATION
-    ================================================ */
-
-    const requiresVariation =
-        button.dataset.requiresVariation === "true";
-
-    const variationId =
-        button.dataset.variationId || null;
-
-    let selectedOptions = {};
-
-    try {
-
-        selectedOptions = button.dataset.options
-            ? JSON.parse(button.dataset.options)
-            : {};
-
-    } catch (error) {
-
-        console.error(
-            "Invalid product variation options:",
-            error
-        );
-
-        alert(
-            "The selected product options are invalid. Please try again."
-        );
-
-        return;
-    }
-
-
-    /*
-       A variable product must have a selected
-       variation before it can enter the cart.
-    */
-
-    if (requiresVariation && !variationId) {
-
-        // Open the product details popup when the
-        // customer clicks the original product card.
-
-        if (
-            !button.classList.contains("product-details-add")
-        ) {
-
-            const productCard =
-                button.closest(".product-card");
-
-            if (productCard) {
-
-                openProductDetails(productCard);
-
-                return;
-            }
-        }
-
-        alert(
-            "Please select all required product options before adding this product to your cart."
-        );
-
-        return;
-    }
-
-
-    /* ================================================
-       FIND THE SAME PRODUCT AND VARIATION IN CART
-    ================================================ */
-
-    const existingProduct = cart.find(function (item) {
-
-        const sameProduct =
-            String(item.productId || "") ===
-            String(productId || "");
-
-        const sameVariation =
-            String(item.variationId || "") ===
-            String(variationId || "");
-
-        if (productId) {
-
-            return sameProduct && sameVariation;
-        }
-
-        return (
-            !item.productId &&
-            !productId &&
-            sameVariation &&
-            item.name === name
-        );
-    });
-
-
-    /* ================================================
-       VALIDATE AVAILABLE STOCK
-    ================================================ */
-
-    const hasStockLimit =
-        button.dataset.stock !== undefined &&
-        button.dataset.stock !== "";
-
-    const stockLimit =
-        Number(button.dataset.stock);
-
-    const alreadyInCart =
-        existingProduct?.quantity || 0;
-
-
-    if (
-        hasStockLimit &&
-        (
-            !Number.isFinite(stockLimit) ||
-            stockLimit < 0 ||
-            alreadyInCart + requestedQuantity > stockLimit
-        )
-    ) {
-
-        alert(
-            `Only ${Math.max(0, stockLimit - alreadyInCart)} more units are available.`
-        );
-
-        return;
-    }
-
-
-    /* ================================================
-       UPDATE EXISTING CART ITEM
-    ================================================ */
-
-    if (existingProduct) {
-
-        existingProduct.price = price;
-
-        existingProduct.quantity += requestedQuantity;
-
-        existingProduct.options = selectedOptions;
-
-        existingProduct.flashSaleId =
-            button.dataset.flashSaleId || null;
-
-        existingProduct.originalPrice =
-            Number(button.dataset.originalPrice) || price;
-
-    } else {
-
-        /* ============================================
-           ADD NEW CART ITEM
-        ============================================ */
-
-        cart.push({
-
-            productId: productId,
-
-            variationId: variationId,
-
-            options: selectedOptions,
-
-            name: name,
-
-            price: price,
-
-            quantity: requestedQuantity,
-
-            flashSaleId:
-                button.dataset.flashSaleId || null,
-
-            originalPrice:
-                Number(button.dataset.originalPrice) || price
-
-        });
-    }
-
-
-    /* ================================================
-       REFRESH CART DISPLAY
-    ================================================ */
-
-    updateCart();
-
-
-    /* ================================================
-       SHOW ADD-TO-CART CONFIRMATION
-    ================================================ */
-
-    const originalText =
-        button.dataset.originalText || "Add to Cart";
-
-    button.dataset.originalText = originalText;
-
-    button.textContent = "Added to Cart";
-
-
-    window.setTimeout(function () {
-
-        if (!button.disabled) {
-
-            button.textContent = originalText;
-        }
-
-    }, 1000);
-}
-
-
-/* ================================================
-   ADD-TO-CART BUTTON EVENT LISTENER
-================================================ */
-
-document.addEventListener("click", function (event) {
-
-    const target = event.target;
-
-    if (!target.closest) return;
-
-    const button =
-        target.closest(".add-to-cart");
-
-    if (!button) return;
-
-
-    const quantity =
-        Number(button.dataset.quantity) || 1;
-
-
-    addProductToCart(button, quantity);
-
-});
-
-
 
     
 /* =================================================
