@@ -268,6 +268,42 @@ const saveProductButton =
     document.getElementById("saveProductButton");
 
 
+/* =========================================================
+   PRODUCT VARIATIONS – DOM ELEMENTS
+========================================================= */
+
+const productHasVariations =
+    document.getElementById("productHasVariations");
+
+const productVariationSettings =
+    document.getElementById("productVariationSettings");
+
+const addVariationOptionButton =
+    document.getElementById("addVariationOptionButton");
+
+const variationOptionsContainer =
+    document.getElementById("variationOptionsContainer");
+
+const generateVariationsButton =
+    document.getElementById("generateVariationsButton");
+
+const variationGenerationMessage =
+    document.getElementById("variationGenerationMessage");
+
+const variationInventorySection =
+    document.getElementById("variationInventorySection");
+
+const productVariationsTableBody =
+    document.getElementById("productVariationsTableBody");
+
+/* Variation editing state */
+
+let productOptionGroups = [];
+let productVariations = [];
+let editingVariationProduct = false;
+
+
+
 /* Flash sales */
 
 const addFlashSaleButton =
