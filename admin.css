@@ -2038,3 +2038,283 @@ td {
     }
 
 }
+
+
+/* =====================================================
+   PRODUCT VARIATIONS
+   SWEET'S KITCHEN & COLLECTIONS
+===================================================== */
+
+/* Variation settings container */
+
+.variation-settings {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+}
+
+.variation-settings h3 {
+    margin: 0 0 8px;
+    color: #172b4d;
+    font-size: 16px;
+}
+
+.variation-description {
+    margin-bottom: 17px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Variation option groups */
+
+.variation-options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.variation-option-group {
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.variation-option-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.variation-option-header strong {
+    color: #1f2937;
+    font-size: 13px;
+}
+
+.variation-option-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.variation-option-fields label {
+    margin: 5px 0 7px;
+    font-size: 11px;
+}
+
+.variation-option-fields input {
+    font-size: 12px;
+}
+
+.variation-option-hint {
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Variation action buttons */
+
+.variation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.variation-actions button {
+    flex: 1;
+    min-width: 140px;
+}
+
+.variation-button {
+    padding: 11px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.variation-button:hover {
+    background: #f3f4f6;
+}
+
+.variation-button.generate {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+}
+
+.variation-button.generate:hover {
+    background: #374151;
+}
+
+/* Variation inventory */
+
+.variation-inventory {
+    margin-top: 22px;
+}
+
+.variation-inventory h3 {
+    margin-bottom: 7px;
+    font-size: 15px;
+}
+
+.variation-inventory-description {
+    margin-bottom: 13px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.variation-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.variation-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.variation-table th {
+    padding: 12px 10px;
+    background: #f3f4f6;
+    color: #64748b;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.variation-table td {
+    padding: 10px;
+    font-size: 12px;
+}
+
+.variation-table td input {
+    min-width: 90px;
+    padding: 9px;
+    font-size: 12px;
+}
+
+.variation-table .variation-name {
+    min-width: 150px;
+    color: #1f2937;
+    font-weight: 650;
+}
+
+.variation-table .variation-stock {
+    width: 100px;
+}
+
+.variation-table .variation-price {
+    width: 120px;
+}
+
+/* Variation availability checkbox */
+
+.variation-availability {
+    width: 18px !important;
+    height: 18px;
+    accent-color: #16a34a;
+    cursor: pointer;
+}
+
+/* Variation messages */
+
+.variation-message {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.variation-message.info {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.variation-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.variation-message.error {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Product variation checkbox */
+
+.variation-toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 18px;
+    padding: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+}
+
+.variation-toggle-row input {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: #d97706;
+    flex-shrink: 0;
+}
+
+.variation-toggle-row label {
+    margin: 0;
+    color: #78350f;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Variation information notice */
+
+.variation-notice {
+    margin-top: 13px;
+    padding: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    color: #1e40af;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Responsive variation layout */
+
+@media (max-width: 600px) {
+
+    .variation-settings {
+        padding: 13px;
+    }
+
+    .variation-option-fields {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .variation-actions {
+        flex-direction: column;
+    }
+
+    .variation-actions button {
+        width: 100%;
+    }
+
+}
