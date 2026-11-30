@@ -1623,57 +1623,80 @@ document.addEventListener("click", function (event) {
 
 
 
-    /* =================================================
-       10. CART QUANTITY AND REMOVE BUTTONS
-    ================================================= */
+    
+/* =================================================
+   10. CART QUANTITY AND REMOVE BUTTONS
+================================================= */
 
-    if (cartItem) {
+if (cartItem) {
 
-        cartItem.addEventListener("click", function (event) {
+    cartItem.addEventListener("click", function (event) {
 
-            const target = event.target;
+        const target = event.target;
 
-            if (!target.closest) return;
+        if (!target.closest) return;
 
-            const button = target.closest(
-                ".increase, .decrease, .remove-item"
-            );
+        const button = target.closest(
+            ".increase, .decrease, .remove-item"
+        );
 
-            if (!button || !cartItem.contains(button)) {
-                return;
-            }
+        if (!button || !cartItem.contains(button)) {
+            return;
+        }
 
-            const index = Number(button.dataset.index);
+        const index = Number(button.dataset.index);
+
+        if (
+            !Number.isInteger(index) ||
+            !cart[index]
+        ) {
+            return;
+        }
+
+        const item = cart[index];
+
+        if (button.classList.contains("increase")) {
+
+            const availableStock = Number(item.stock);
 
             if (
-                !Number.isInteger(index) ||
-                !cart[index]
+                !Number.isFinite(availableStock) ||
+                availableStock < 0
             ) {
+                alert(
+                    "Stock information is unavailable. Please refresh the product and try again."
+                );
                 return;
             }
 
-            if (button.classList.contains("increase")) {
+            if (item.quantity >= availableStock) {
+                alert(
+                    `Only ${availableStock} item(s) are available in stock.`
+                );
+                return;
+            }
 
-                cart[index].quantity++;
+            item.quantity++;
 
-            } else if (button.classList.contains("decrease")) {
+        } else if (button.classList.contains("decrease")) {
 
-                cart[index].quantity--;
+            item.quantity--;
 
-                if (cart[index].quantity <= 0) {
-                    cart.splice(index, 1);
-                }
-
-            } else if (button.classList.contains("remove-item")) {
-
+            if (item.quantity <= 0) {
                 cart.splice(index, 1);
             }
 
-            updateCart();
-        });
-    }
+        } else if (button.classList.contains("remove-item")) {
 
-    updateCart();
+            cart.splice(index, 1);
+        }
+
+        updateCart();
+    });
+}
+
+updateCart();
+
 
 
     
