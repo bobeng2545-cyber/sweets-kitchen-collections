@@ -3229,6 +3229,16 @@ const printWindow = printFrame.contentWindow;
         order.payment_status || "Unknown"
     );
 
+    const paymentStatusValue = String(
+        order.payment_status || "unknown"
+    ).trim().toLowerCase();
+   
+   const paymentStampClass =
+       paymentStatusValue === "paid" ? "paid" : "unpaid";
+   
+   const paymentStampLabel =
+       paymentStatusValue.toUpperCase();
+
     const orderStatus = escapeReceiptHTML(
         order.order_status || "Unknown"
     );
@@ -3352,6 +3362,28 @@ const printWindow = printFrame.contentWindow;
                     font-size: 12px;
                     color: #555;
                 }
+
+                .payment-stamp {
+                   display: block;
+                   width: fit-content;
+                   margin: 15px auto;
+                   padding: 10px 28px;
+                   border: 2px solid;
+                   border-radius: 6px;
+                   font-size: 20px;
+                   font-weight: bold;
+                   letter-spacing: 2px;
+               }
+               
+               .payment-stamp.paid {
+                  color: #087443;
+                  border-color: #087443;
+               }
+               
+               .payment-stamp.unpaid {
+                  color: #b42318;
+                  border-color: #b42318;
+               }
 
                 @media print {
                     body {
