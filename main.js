@@ -70,6 +70,7 @@ let storefrontVisibilityInitialized = false;
 let storefrontVisibilityCheckPromise = null;
 
 
+
 /* HIDE OR SHOW ALL PRODUCT SECTIONS */
 
 function applyStorefrontVisibility() {
@@ -79,6 +80,9 @@ function applyStorefrontVisibility() {
 
     const newArrivalsSection =
         document.getElementById("newArrivalsSection");
+
+    const newArrivalsGrid =
+        document.getElementById("newArrivalsGrid");
 
     const flashSaleSection =
         document.getElementById("flashSaleSection");
@@ -92,21 +96,36 @@ function applyStorefrontVisibility() {
         !storefrontVisibilityInitialized ||
         storefrontProductsHidden;
 
+    // FEATURED PRODUCTS
     if (productsSection) {
         productsSection.hidden = shouldHideProducts;
     }
 
+    // NEW ARRIVALS
+    // Show only when at least one New Arrival
+    // product card exists.
+
+    const hasNewArrivalProducts =
+        newArrivalsGrid &&
+        newArrivalsGrid.querySelector(
+            ".new-arrival-product-card"
+        ) !== null;
+
     if (newArrivalsSection) {
-        newArrivalsSection.hidden = shouldHideProducts;
+        newArrivalsSection.hidden =
+            shouldHideProducts ||
+            !hasNewArrivalProducts;
     }
 
-    // Maintenance mode must always hide Flash Sales.
-   // When products are visible, let the Flash Sale loader
-   // decide whether a valid sale exists.
-   if (flashSaleSection && shouldHideProducts) {
-      flashSaleSection.hidden = true;
-   }
+    // FLASH SALES
+    // Let the Flash Sale loader control visibility
+    // when the storefront is active.
+
+    if (flashSaleSection && shouldHideProducts) {
+        flashSaleSection.hidden = true;
+    }
 }
+
 
 
 /* LOAD THE SAVED SETTING FROM SUPABASE */
