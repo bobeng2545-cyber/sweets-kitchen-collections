@@ -6483,3 +6483,22 @@ body.dark-mode #newArrivalsGrid .product-buttom strong,
 body.dark-mode .new-arrivals-grid .product-buttom strong {
     color: #f3f4f6 !important;
 }
+
+
+/* MATCH NEW ARRIVALS CATEGORY DISPLAY WITH FEATURED PRODUCTS */
+
+.new-arrivals-grid .products-category {
+    margin: 0 0 8px !important;
+    color: #2563eb !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+}
+
+/* MOBILE CATEGORY DISPLAY */
+@media (max-width: 600px) {
+    .new-arrivals-grid .products-category {
+        margin: 0 0 5px !important;
+        font-size: 10px !important;
+    }
+}
