@@ -114,6 +114,11 @@ const totalProducts = $("totalProducts");
 const navPendingCount = $("navPendingCount");
 const recentOrdersBody = $("recentOrdersBody");
 
+
+/* =================================================
+   ORDERS AND RECEIPTS REFERENCES
+================================================= */
+
 /* Orders */
 
 const ordersTableBody = $("ordersTableBody");
@@ -121,6 +126,21 @@ const ordersMessage = $("ordersMessage");
 const searchOrders = $("searchOrders");
 const orderStatusFilter = $("orderStatusFilter");
 const refreshOrdersButton = $("refreshOrdersButton");
+
+/* Order receipts */
+
+const receiptTotalOrders = $("receiptTotalOrders");
+const receiptPaidOrders = $("receiptPaidOrders");
+const receiptUnpaidOrders = $("receiptUnpaidOrders");
+
+const searchReceipts = $("searchReceipts");
+const receiptPaymentFilter = $("receiptPaymentFilter");
+
+const receiptsMessage = $("receiptsMessage");
+const receiptsTableBody = $("receiptsTableBody");
+
+const refreshReceiptsButton = $("refreshReceiptsButton");
+
 
 /* Products */
 
@@ -711,6 +731,7 @@ storefrontVisibilityToggle?.addEventListener(
 const sectionTitles = {
     overview: "Dashboard Overview",
     orders: "Order Management",
+    receipts: "Print Receipts",
     products: "Product Management",
     categories: "Category Management",
     "flash-sales": "Flash Sales",
@@ -2772,6 +2793,7 @@ async function loadOrders() {
 
     renderOrders();
     renderRecentOrders();
+    renderReceipts();
 }
 
 function renderOrders() {
@@ -2913,7 +2935,502 @@ function renderRecentOrders() {
     });
 }
 
+
+/* =========================================================
+   16. ORDER RECEIPTS
+========================================================= */
+
+/* Safely format text before placing it inside printable HTML. */
+
+function escapeReceiptHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+    });
+}
+
+
+/* Render the receipts table and summary figures. */
+
+function renderReceipts() {
+    if (!receiptsTableBody) return;
+
+    const search = (searchReceipts?.value || "")
+        .trim()
+        .toLowerCase();
+
+    const paymentFilter =
+        (receiptPaymentFilter?.value || "").toLowerCase();
+
+    const paidOrders = allOrders.filter(order =>
+        String(order.payment_status || "").toLowerCase() === "paid"
+    );
+
+    const unpaidOrders = allOrders.filter(order =>
+        String(order.payment_status || "").toLowerCase() !== "paid"
+    );
+
+    if (receiptTotalOrders) {
+        receiptTotalOrders.textContent = allOrders.length;
+    }
+
+    if (receiptPaidOrders) {
+        receiptPaidOrders.textContent = paidOrders.length;
+    }
+
+    if (receiptUnpaidOrders) {
+        receiptUnpaidOrders.textContent = unpaidOrders.length;
+    }
+
+    const filteredOrders = allOrders.filter(order => {
+        const reference = String(
+            order.order_reference || order.id || ""
+        ).toLowerCase();
+
+        const customer = String(
+            order.customer_name || ""
+        ).toLowerCase();
+
+        const email = String(
+            order.customer_email || ""
+        ).toLowerCase();
+
+        const phone = String(
+            order.customer_phone || ""
+        ).toLowerCase();
+
+        const matchesSearch =
+            reference.includes(search) ||
+            customer.includes(search) ||
+            email.includes(search) ||
+            phone.includes(search);
+
+        const status = String(
+            order.payment_status || ""
+        ).toLowerCase();
+
+        const matchesPayment =
+            !paymentFilter ||
+            paymentFilter === "all" ||
+            (
+                paymentFilter === "paid" &&
+                status === "paid"
+            ) ||
+            (
+                paymentFilter === "unpaid" &&
+                status !== "paid"
+            );
+
+        return matchesSearch && matchesPayment;
+    });
+
+    receiptsTableBody.replaceChildren();
+
+    if (!filteredOrders.length) {
+        showEmptyRow(
+            receiptsTableBody,
+            allOrders.length
+                ? "No receipts match your search."
+                : "No order receipts available yet.",
+            6
+        );
+
+        return;
+    }
+
+    filteredOrders.forEach(order => {
+        const row = document.createElement("tr");
+
+        row.append(
+            createCell(
+                order.order_reference || order.id
+            ),
+            createCell(
+                order.customer_name || "Guest Customer"
+            ),
+            createCell(
+                formatDate(order.created_at)
+            ),
+            createCell(
+                formatMoney(order.total_amount)
+            )
+        );
+
+        const paymentCell = document.createElement("td");
+
+        paymentCell.appendChild(
+            createStatusBadge(order.payment_status)
+        );
+
+        row.appendChild(paymentCell);
+
+        const actionCell = document.createElement("td");
+
+        const printButton = document.createElement("button");
+
+        printButton.type = "button";
+        printButton.className = "action-button";
+        printButton.textContent = "Print Receipt";
+
+        printButton.addEventListener("click", () => {
+            printOrderReceipt(order);
+        });
+
+        actionCell.appendChild(printButton);
+        row.appendChild(actionCell);
+
+        receiptsTableBody.appendChild(row);
+    });
+}
+
+
+/* Generate and print an individual customer receipt. */
+
+function printOrderReceipt(order) {
+    if (!order) return;
+
+    const printWindow = window.open(
+        "",
+        "_blank",
+        "width=900,height=750"
+    );
+
+    if (!printWindow) {
+        showGlobalMessage(
+            "Please allow pop-ups to print receipts."
+        );
+
+        return;
+    }
+
+    const items = Array.isArray(order.items)
+        ? order.items
+        : [];
+
+    const itemRows = items.length
+        ? items.map(item => {
+            const quantity = Number(item.quantity) || 0;
+
+            const unitPrice = Number(
+                item.unitPrice ??
+                item.originalUnitPrice ??
+                0
+            );
+
+            const lineTotal = Number(
+                item.lineTotal ??
+                unitPrice * quantity
+            );
+
+            const options =
+                item.options &&
+                typeof item.options === "object"
+                    ? Object.entries(item.options)
+                        .map(([key, value]) =>
+                            `${key}: ${value}`
+                        )
+                        .join(" / ")
+                    : "";
+
+            return `
+                <tr>
+                    <td>
+                        ${escapeReceiptHTML(
+                            item.name || "Unnamed product"
+                        )}
+                        ${
+                            options
+                                ? `<br><small>${escapeReceiptHTML(options)}</small>`
+                                : ""
+                        }
+                    </td>
+
+                    <td>${quantity}</td>
+
+                    <td>
+                        ${escapeReceiptHTML(
+                            formatMoney(unitPrice)
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeReceiptHTML(
+                            formatMoney(lineTotal)
+                        )}
+                    </td>
+                </tr>
+            `;
+        }).join("")
+        : `
+            <tr>
+                <td colspan="4">
+                    Product details are not available.
+                </td>
+            </tr>
+        `;
+
+    const reference = escapeReceiptHTML(
+        order.order_reference || order.id
+    );
+
+    const customerName = escapeReceiptHTML(
+        order.customer_name || "Guest Customer"
+    );
+
+    const customerEmail = escapeReceiptHTML(
+        order.customer_email || "Not provided"
+    );
+
+    const customerPhone = escapeReceiptHTML(
+        order.customer_phone || "Not provided"
+    );
+
+    const deliveryAddress = escapeReceiptHTML(
+        order.delivery_address || "Not provided"
+    );
+
+    const deliveryRegion = escapeReceiptHTML(
+        order.delivery_region || "Not provided"
+    );
+
+    const deliveryTown = escapeReceiptHTML(
+        order.delivery_town || "Not provided"
+    );
+
+    const paymentStatus = escapeReceiptHTML(
+        order.payment_status || "Unknown"
+    );
+
+    const orderStatus = escapeReceiptHTML(
+        order.order_status || "Unknown"
+    );
+
+    const orderDate = escapeReceiptHTML(
+        formatDate(order.created_at)
+    );
+
+    const totalAmount = escapeReceiptHTML(
+        formatMoney(order.total_amount)
+    );
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
+
+            <title>Receipt - ${reference}</title>
+
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: Arial, sans-serif;
+                    color: #222;
+                    margin: 0;
+                    padding: 30px;
+                }
+
+                .receipt {
+                    max-width: 750px;
+                    margin: auto;
+                }
+
+                .receipt-header {
+                    text-align: center;
+                    border-bottom: 2px solid #222;
+                    padding-bottom: 20px;
+                    margin-bottom: 20px;
+                }
+
+                .receipt-header h1 {
+                    margin: 0 0 8px;
+                    font-size: 25px;
+                }
+
+                .receipt-header p {
+                    margin: 4px 0;
+                    color: #555;
+                }
+
+                .receipt-title {
+                    text-align: center;
+                    margin: 25px 0;
+                    font-size: 20px;
+                    letter-spacing: 2px;
+                }
+
+                .details {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 18px;
+                    margin-bottom: 25px;
+                }
+
+                .details h3 {
+                    margin-bottom: 10px;
+                    font-size: 14px;
+                }
+
+                .details p {
+                    margin: 6px 0;
+                    font-size: 13px;
+                    line-height: 1.5;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 20px 0;
+                }
+
+                th, td {
+                    border: 1px solid #ddd;
+                    padding: 11px 9px;
+                    text-align: left;
+                    font-size: 12px;
+                }
+
+                th {
+                    background: #f2f2f2;
+                }
+
+                .total {
+                    text-align: right;
+                    font-size: 20px;
+                    font-weight: bold;
+                    margin-top: 20px;
+                }
+
+                .status {
+                    margin-top: 20px;
+                    padding: 12px;
+                    background: #f5f5f5;
+                    line-height: 1.8;
+                    font-size: 13px;
+                }
+
+                .footer {
+                    text-align: center;
+                    margin-top: 40px;
+                    border-top: 1px solid #ddd;
+                    padding-top: 18px;
+                    font-size: 12px;
+                    color: #555;
+                }
+
+                @media print {
+                    body {
+                        padding: 10px;
+                    }
+
+                    .receipt {
+                        max-width: 100%;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <div class="receipt">
+
+                <div class="receipt-header">
+                    <h1>SWEET's KITCHEN & COLLECTIONS</h1>
+                    <p>Order Payment Receipt</p>
+                    <p>Thank you for shopping with us.</p>
+                </div>
+
+                <h2 class="receipt-title">CUSTOMER RECEIPT</h2>
+
+                <div class="details">
+
+                    <div>
+                        <h3>Customer Information</h3>
+
+                        <p><strong>Name:</strong> ${customerName}</p>
+                        <p><strong>Email:</strong> ${customerEmail}</p>
+                        <p><strong>Phone:</strong> ${customerPhone}</p>
+                    </div>
+
+                    <div>
+                        <h3>Order Information</h3>
+
+                        <p><strong>Reference:</strong> ${reference}</p>
+                        <p><strong>Date:</strong> ${orderDate}</p>
+                        <p><strong>Region:</strong> ${deliveryRegion}</p>
+                        <p><strong>Town:</strong> ${deliveryTown}</p>
+                        <p><strong>Address:</strong> ${deliveryAddress}</p>
+                    </div>
+
+                </div>
+
+                <h3>Items Purchased</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${itemRows}
+                    </tbody>
+                </table>
+
+                <div class="total">
+                    Total: ${totalAmount}
+                </div>
+
+                <div class="status">
+                    <strong>Payment Status:</strong> ${paymentStatus}<br>
+                    <strong>Order Status:</strong> ${orderStatus}
+                </div>
+
+                <div class="footer">
+                    <p>Thank you for choosing SWEET's KITCHEN & COLLECTIONS.</p>
+                    <p>We appreciate your business!</p>
+                </div>
+
+            </div>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    printWindow.print();
+}
+
+
 searchOrders?.addEventListener("input", renderOrders);
+
+/* Receipt search and payment filter */
+
+searchReceipts?.addEventListener("input", renderReceipts);
+
+receiptPaymentFilter?.addEventListener(
+    "change",
+    renderReceipts
+);
+   
 orderStatusFilter?.addEventListener("change", renderOrders);
 
 ordersTableBody?.addEventListener("change", async event => {
@@ -4205,6 +4722,28 @@ refreshOrdersButton?.addEventListener("click", async () => {
     }
 });
 
+/* =================================================
+   REFRESH ORDER RECEIPTS
+================================================= */
+
+refreshReceiptsButton?.addEventListener("click", async () => {
+    setButtonLoading(
+        refreshReceiptsButton,
+        true,
+        "Loading..."
+    );
+
+    try {
+        await loadOrders();
+        renderReceipts();
+
+    } catch (error) {
+        showGlobalMessage(error.message);
+
+    } finally {
+        setButtonLoading(refreshReceiptsButton, false);
+    }
+});
 
 /* =========================================================
    20. START APPLICATION
