@@ -3408,6 +3408,10 @@ const printWindow = printFrame.contentWindow;
 
                 <h2 class="receipt-title">CUSTOMER RECEIPT</h2>
 
+                <div class="payment-stamp ${paymentStampClass}">
+                   ${paymentStampLabel}
+                </div>
+
                 <div class="details">
 
                     <div>
