@@ -3217,6 +3217,10 @@ const printWindow = printFrame.contentWindow;
         order.delivery_address || "Not provided"
     );
 
+    const deliveryRegion = escapeReceiptHTML(
+        order.delivery_region || "Not provided"
+    );
+
     const deliveryTown = escapeReceiptHTML(
         order.delivery_town || "Not provided"
     );
