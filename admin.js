@@ -2768,24 +2768,31 @@ async function loadOrders() {
     hideTableMessage(ordersMessage);
 
     const { data, error } = await supabase
-        .from("orders")
-        .select(`
-            id,
-            order_reference,
-            user_id,
-            total_amount,
-            payment_status,
-            order_status,
-            customer_name,
-            customer_email,
-            customer_phone,
-            delivery_address,
-            delivery_region,
-            delivery_town,
-            items,
-            created_at
-        `)
-        .order("created_at", { ascending: false });
+    .from("orders")
+    .select(`
+        id,
+        order_reference,
+        user_id,
+        total_amount,
+        payment_status,
+        order_status,
+        customer_name,
+        customer_email,
+        customer_phone,
+        delivery_address,
+        delivery_region,
+        delivery_town,
+        items,
+        created_at,
+        payment_method,
+        momo_network,
+        momo_transaction_id,
+        momo_sender_name,
+        payment_verified_at,
+        payment_verified_by,
+        payment_rejection_reason
+    `)
+    .order("created_at", { ascending: false });
 
     if (error) throw error;
 
@@ -4001,6 +4008,229 @@ function renderAdminOrderProducts(order) {
     });
 }
 
+
+/* =========================================================
+   MANUAL MOBILE MONEY PAYMENT VERIFICATION
+========================================================= */
+
+function renderAdminMomoVerification(order, container) {
+    const hasMomoDetails =
+        Boolean(order.momo_transaction_id) ||
+        ["momo", "mobile_money", "mobile money"].includes(
+            String(order.payment_method || "").toLowerCase()
+        );
+
+    if (!hasMomoDetails) return;
+
+    const section = document.createElement("div");
+
+    section.className = "admin-order-info-grid";
+    section.style.marginTop = "20px";
+    section.style.padding = "16px";
+    section.style.border = "1px solid #e2e8f0";
+    section.style.borderRadius = "12px";
+    section.style.display = "block";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Mobile Money Payment Verification";
+    heading.style.marginBottom = "14px";
+
+    const details = document.createElement("div");
+    details.className = "admin-order-info-grid";
+
+    details.append(
+        createOrderInfoItem(
+            "Payment Network",
+            order.momo_network || "Not provided"
+        ),
+        createOrderInfoItem(
+            "Sender Name",
+            order.momo_sender_name || "Not provided"
+        ),
+        createOrderInfoItem(
+            "Transaction ID",
+            order.momo_transaction_id || "Not provided"
+        ),
+        createOrderInfoItem(
+            "Verification Status",
+            order.payment_status || "pending"
+        ),
+        createOrderInfoItem(
+            "Verified At",
+            order.payment_verified_at
+                ? formatDate(order.payment_verified_at)
+                : "Not verified"
+        ),
+        createOrderInfoItem(
+            "Rejection Reason",
+            order.payment_rejection_reason || "None"
+        )
+    );
+
+    section.append(heading, details);
+
+    if (
+        order.payment_status === "pending" &&
+        order.momo_transaction_id
+    ) {
+        const instruction = document.createElement("p");
+
+        instruction.textContent =
+            "Check the transaction in your Mobile Money account before approving.";
+
+        instruction.style.margin = "14px 0";
+        instruction.style.color = "#64748b";
+
+        const actions = document.createElement("div");
+
+        actions.className = "button-group";
+        actions.style.marginTop = "12px";
+
+        const approveButton = document.createElement("button");
+
+        approveButton.type = "button";
+        approveButton.className = "action-button";
+        approveButton.textContent = "Approve Payment";
+        approveButton.style.background = "#087443";
+        approveButton.style.color = "#ffffff";
+
+        const rejectButton = document.createElement("button");
+
+        rejectButton.type = "button";
+        rejectButton.className = "action-button danger-button";
+        rejectButton.textContent = "Reject Payment";
+
+        approveButton.addEventListener("click", async () => {
+            const confirmed = window.confirm(
+                "Have you personally confirmed that this transaction was received in your Mobile Money account?"
+            );
+
+            if (!confirmed) return;
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            try {
+                const {
+                    data: { user },
+                    error: authError
+                } = await supabase.auth.getUser();
+
+                if (authError) throw authError;
+                if (!user) throw new Error("Admin session not found.");
+
+                const { error } = await supabase
+                    .from("orders")
+                    .update({
+                        payment_status: "paid",
+                        payment_verified_at: new Date().toISOString(),
+                        payment_verified_by: user.id,
+                        payment_rejection_reason: null
+                    })
+                    .eq("id", order.id)
+                    .eq("payment_status", "pending");
+
+                if (error) throw error;
+
+                await loadOrders();
+
+                showGlobalMessage(
+                    "Mobile Money payment approved successfully."
+                );
+
+                const updatedOrder = allOrders.find(
+                    item => item.id === order.id
+                );
+
+                if (updatedOrder) {
+                    openAdminOrderDetails(updatedOrder);
+                }
+
+            } catch (error) {
+                console.error("Payment approval error:", error);
+
+                showGlobalMessage(
+                    error.message || "Could not approve payment."
+                );
+
+                approveButton.disabled = false;
+                rejectButton.disabled = false;
+            }
+        });
+
+        rejectButton.addEventListener("click", async () => {
+            const reason = window.prompt(
+                "Enter the reason for rejecting this payment:"
+            );
+
+            if (!reason || !reason.trim()) return;
+
+            const confirmed = window.confirm(
+                "Are you sure you want to reject this Mobile Money payment?"
+            );
+
+            if (!confirmed) return;
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            try {
+                const {
+                    data: { user },
+                    error: authError
+                } = await supabase.auth.getUser();
+
+                if (authError) throw authError;
+                if (!user) throw new Error("Admin session not found.");
+
+                const { error } = await supabase
+                    .from("orders")
+                    .update({
+                        payment_status: "failed",
+                        payment_verified_at: new Date().toISOString(),
+                        payment_verified_by: user.id,
+                        payment_rejection_reason: reason.trim()
+                    })
+                    .eq("id", order.id)
+                    .eq("payment_status", "pending");
+
+                if (error) throw error;
+
+                await loadOrders();
+
+                showGlobalMessage(
+                    "Mobile Money payment rejected."
+                );
+
+                const updatedOrder = allOrders.find(
+                    item => item.id === order.id
+                );
+
+                if (updatedOrder) {
+                    openAdminOrderDetails(updatedOrder);
+                }
+
+            } catch (error) {
+                console.error("Payment rejection error:", error);
+
+                showGlobalMessage(
+                    error.message || "Could not reject payment."
+                );
+
+                approveButton.disabled = false;
+                rejectButton.disabled = false;
+            }
+        });
+
+        actions.append(approveButton, rejectButton);
+
+        section.append(instruction, actions);
+    }
+
+    container.appendChild(section);
+}
+
+
 function openAdminOrderDetails(order) {
     addAdminOrderStyles();
 
@@ -4049,6 +4279,10 @@ function openAdminOrderDetails(order) {
     );
 
     information.appendChild(infoGrid);
+
+    
+    renderAdminMomoVerification(order, information);
+
 
     $("adminOrderTotal").textContent =
         formatMoney(order.total_amount);
