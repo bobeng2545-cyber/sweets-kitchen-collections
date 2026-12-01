@@ -2962,6 +2962,11 @@ function escapeReceiptHTML(value) {
 function renderReceipts() {
     if (!receiptsTableBody) return;
 
+    if (receiptsMessage) {
+        receiptsMessage.hidden = true;
+        receiptsMessage.textContent = "";
+    }
+
     const search = (searchReceipts?.value || "")
         .trim()
         .toLowerCase();
