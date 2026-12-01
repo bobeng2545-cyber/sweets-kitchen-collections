@@ -6366,3 +6366,120 @@ body.dark-mode .product-details-quantity-controls span {
     }
 
 }
+
+
+/* =====================================================
+   FINAL NEW ARRIVALS CARD LAYOUT
+   Match Featured Products card and button positioning
+===================================================== */
+
+/* Product card structure */
+#newArrivalsGrid .product-card,
+.new-arrivals-grid .product-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    overflow: hidden !important;
+}
+
+/* Product information fills the available card space */
+#newArrivalsGrid .product-info,
+.new-arrivals-grid .product-info {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 14px !important;
+}
+
+/* Price and Add to Cart area stays at the bottom */
+#newArrivalsGrid .product-buttom,
+.new-arrivals-grid .product-buttom {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin-top: auto !important;
+    padding: 14px !important;
+    border-top: 1px solid #eeeeee !important;
+}
+
+/* Price styling */
+#newArrivalsGrid .product-buttom strong,
+.new-arrivals-grid .product-buttom strong {
+    display: block !important;
+    color: #222222 !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+}
+
+/* Add to Cart button */
+#newArrivalsGrid .add-to-cart,
+.new-arrivals-grid .add-to-cart {
+    display: block !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    padding: 11px 14px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+/* Button hover */
+#newArrivalsGrid .add-to-cart:hover:not(:disabled),
+.new-arrivals-grid .add-to-cart:hover:not(:disabled) {
+    background: #0f45b9 !important;
+}
+
+/* Out-of-stock button */
+#newArrivalsGrid .add-to-cart:disabled,
+.new-arrivals-grid .add-to-cart:disabled {
+    background: #9ca3af !important;
+    color: #ffffff !important;
+    cursor: not-allowed !important;
+}
+
+/* MOBILE — same compact layout as Featured Products */
+@media (max-width: 600px) {
+
+    #newArrivalsGrid .product-info,
+    .new-arrivals-grid .product-info {
+        padding: 7px !important;
+    }
+
+    #newArrivalsGrid .product-buttom,
+    .new-arrivals-grid .product-buttom {
+        gap: 6px !important;
+        margin-top: auto !important;
+        padding: 7px !important;
+    }
+
+    #newArrivalsGrid .product-buttom strong,
+    .new-arrivals-grid .product-buttom strong {
+        font-size: 11px !important;
+    }
+
+    #newArrivalsGrid .add-to-cart,
+    .new-arrivals-grid .add-to-cart {
+        min-height: 30px !important;
+        padding: 6px 3px !important;
+        font-size: 9px !important;
+    }
+}
+
+/* DARK MODE */
+body.dark-mode #newArrivalsGrid .product-buttom,
+body.dark-mode .new-arrivals-grid .product-buttom {
+    border-top-color: #374151 !important;
+}
+
+body.dark-mode #newArrivalsGrid .product-buttom strong,
+body.dark-mode .new-arrivals-grid .product-buttom strong {
+    color: #f3f4f6 !important;
+}
