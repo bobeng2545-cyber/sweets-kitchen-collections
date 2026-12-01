@@ -6607,88 +6607,61 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
 }
 
 
+
 /* =====================================================
-   CLARITA'S COLLECTION EDIT — PREMIUM SECTION HEADING
+   THE CLARITA'S COLLECTION EDIT
+   LUXURY EDITORIAL HEADING
 ===================================================== */
 
-.product-section .section-heading {
+.section-heading {
+    width: 100%;
     text-align: center;
-    position: relative;
-    margin: 0 auto 38px;
-    padding: 30px 15px 24px;
+    margin: 0 auto 35px;
+    padding: 25px 15px;
 }
 
-/* BRAND LABEL */
+/* EDITORIAL BRAND LABEL */
 
-.product-section .section-heading p {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin: 0 0 13px;
+.section-heading p {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 8px 16px;
+    background: rgba(169, 0, 72, 0.07);
     color: #a90048;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 4px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
     text-transform: uppercase;
 }
 
-/* DECORATIVE LINES */
+/* FEATURED PRODUCTS HEADING */
 
-.product-section .section-heading p::before,
-.product-section .section-heading p::after {
-    content: "";
-    display: block;
-    width: 32px;
-    height: 1px;
-    background: #a90048;
-    opacity: 0.65;
-}
-
-/* MAIN HEADING */
-
-.product-section .section-heading h2 {
+.section-heading h2 {
     margin: 0;
-    color: var(--text, #222);
-    font-size: clamp(27px, 4vw, 42px);
-    font-weight: 800;
-    letter-spacing: -1.2px;
+    color: #202020;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 500;
+    letter-spacing: -1px;
     line-height: 1.2;
 }
 
-/* UNDERLINE ACCENT */
-
-.product-section .section-heading::after {
-    content: "";
-    display: block;
-    width: 55px;
-    height: 3px;
-    margin: 18px auto 0;
-    background: #a90048;
-    border-radius: 10px;
-}
-
-/* MOBILE */
+/* MOBILE DESIGN */
 
 @media (max-width: 600px) {
-    .product-section .section-heading {
+    .section-heading {
         margin-bottom: 25px;
-        padding: 24px 10px 18px;
+        padding: 18px 10px;
     }
 
-    .product-section .section-heading p {
+    .section-heading p {
         font-size: 9px;
-        letter-spacing: 2.5px;
-        gap: 8px;
+        letter-spacing: 2px;
+        padding: 7px 12px;
     }
 
-    .product-section .section-heading p::before,
-    .product-section .section-heading p::after {
-        width: 20px;
-    }
-
-    .product-section .section-heading h2 {
-        font-size: 27px;
-        letter-spacing: -0.7px;
+    .section-heading h2 {
+        font-size: 29px;
     }
 }
