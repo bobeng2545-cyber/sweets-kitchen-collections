@@ -459,6 +459,7 @@ function showDashboard(user) {
 
     navigateToSection("overview");
     loadDashboardData();
+    loadMomoSettings();
 }
 
 async function verifyAdministrator(user) {
@@ -4968,6 +4969,132 @@ customerElements.refresh?.addEventListener("click", loadCustomers);
 customerElements.closeProfile?.addEventListener("click", () => {
     if (customerElements.profile) {
         customerElements.profile.hidden = true;
+    }
+});
+
+
+/* =========================================================
+   MOBILE MONEY SETTINGS
+========================================================= */
+
+async function loadMomoSettings() {
+    const form = $("momoSettingsForm");
+    if (!form) return;
+
+    const message = $("momoSettingsMessage");
+
+    try {
+        showMessage(message, "Loading Mobile Money settings...", "info");
+
+        const { data, error } = await supabase
+            .from("store_payment_settings")
+            .select(`
+                id,
+                momo_enabled,
+                momo_network,
+                momo_account_name,
+                momo_number,
+                is_enabled
+            `)
+            .eq("id", true)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error("Mobile Money settings record was not found.");
+        }
+
+        $("momoEnabled").checked =
+            data.momo_enabled === true &&
+            data.is_enabled === true;
+
+        $("momoNetwork").value = data.momo_network || "";
+        $("momoAccountName").value = data.momo_account_name || "";
+        $("momoNumber").value = data.momo_number || "";
+
+        showMessage(message, "Mobile Money settings loaded.", "success");
+
+    } catch (error) {
+        console.error("MOBILE MONEY SETTINGS LOAD ERROR:", error);
+
+        showMessage(
+            message,
+            error.message || "Unable to load Mobile Money settings.",
+            "error"
+        );
+    }
+}
+
+
+$("momoSettingsForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const enabled = $("momoEnabled").checked;
+    const network = $("momoNetwork").value;
+    const accountName = $("momoAccountName").value.trim();
+    const momoNumber = $("momoNumber").value.trim();
+
+    const message = $("momoSettingsMessage");
+    const saveButton = $("saveMomoSettingsButton");
+
+    if (enabled && (!network || !accountName || !momoNumber)) {
+        showMessage(
+            message,
+            "Enter the network, account name and receiving number before enabling Mobile Money.",
+            "error"
+        );
+        return;
+    }
+
+    setButtonLoading(saveButton, true, "Saving settings...");
+
+    try {
+        const { data: { user }, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error("Please sign in again.");
+
+        const { data, error } = await supabase
+            .from("store_payment_settings")
+            .update({
+                momo_enabled: enabled,
+                is_enabled: enabled,
+                momo_network: enabled ? network : null,
+                momo_account_name: enabled ? accountName : null,
+                momo_number: enabled ? momoNumber : null,
+                updated_at: new Date().toISOString(),
+                updated_by: user.id
+            })
+            .eq("id", true)
+            .select()
+            .single();
+
+        if (error) throw error;
+        if (!data) {
+            throw new Error("Settings were not saved.");
+        }
+
+        showMessage(
+            message,
+            enabled
+                ? "Manual Mobile Money payments have been enabled successfully."
+                : "Manual Mobile Money payments have been disabled.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("MOBILE MONEY SETTINGS SAVE ERROR:", error);
+
+        showMessage(
+            message,
+            error.message || "Unable to save Mobile Money settings.",
+            "error"
+        );
+
+    } finally {
+        setButtonLoading(saveButton, false);
     }
 });
 
