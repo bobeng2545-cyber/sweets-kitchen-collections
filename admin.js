@@ -3217,10 +3217,6 @@ const printWindow = printFrame.contentWindow;
         order.delivery_address || "Not provided"
     );
 
-    const deliveryRegion = escapeReceiptHTML(
-        order.delivery_region || "Not provided"
-    );
-
     const deliveryTown = escapeReceiptHTML(
         order.delivery_town || "Not provided"
     );
@@ -3427,7 +3423,6 @@ const printWindow = printFrame.contentWindow;
 
                         <p><strong>Reference:</strong> ${reference}</p>
                         <p><strong>Date:</strong> ${orderDate}</p>
-                        <p><strong>Region:</strong> ${deliveryRegion}</p>
                         <p><strong>Town:</strong> ${deliveryTown}</p>
                         <p><strong>Address:</strong> ${deliveryAddress}</p>
                     </div>
