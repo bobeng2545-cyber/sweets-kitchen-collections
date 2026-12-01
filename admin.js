@@ -3096,19 +3096,40 @@ function renderReceipts() {
 function printOrderReceipt(order) {
     if (!order) return;
 
-    const printWindow = window.open(
-        "",
-        "_blank",
-        "width=900,height=750"
-    );
+    /* Create a hidden frame for printing without pop-ups. */
 
-    if (!printWindow) {
-        showGlobalMessage(
-            "Please allow pop-ups to print receipts."
-        );
+const printFrame = document.createElement("iframe");
 
-        return;
-    }
+printFrame.style.position = "fixed";
+printFrame.style.right = "0";
+printFrame.style.bottom = "0";
+printFrame.style.width = "1px";
+printFrame.style.height = "1px";
+printFrame.style.border = "0";
+printFrame.style.opacity = "0";
+
+document.body.appendChild(printFrame);
+
+const printWindow = printFrame.contentWindow;
+   
+   if (!printWindow) {
+      printFrame.remove();
+      
+      showGlobalMessage(
+         "Unable to prepare the receipt for printing."
+      );
+      
+      return;
+   }
+   
+   printFrame.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      
+      setTimeout(() => {
+         printFrame.remove();
+      }, 1500);
+   };
 
     const items = Array.isArray(order.items)
         ? order.items
@@ -3414,9 +3435,6 @@ function printOrderReceipt(order) {
     `);
 
     printWindow.document.close();
-    printWindow.focus();
-
-    printWindow.print();
 }
 
 
