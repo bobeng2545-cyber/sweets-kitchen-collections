@@ -2586,3 +2586,137 @@ body.dark-mode #momoSettingsForm .checkbox-row {
 body.dark-mode #momoSettingsMessage {
     color: #26364b;
 }
+
+
+/* =========================================================
+   MANUAL MOBILE MONEY PAYMENT VERIFICATION
+========================================================= */
+
+.admin-momo-verification {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+/* Verification heading */
+
+.admin-momo-verification-title {
+    margin: 0 0 18px;
+    padding-bottom: 13px;
+    color: #102b50;
+    font-size: 17px;
+    font-weight: 700;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Verification warning */
+
+.admin-momo-verification-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0 15px;
+    padding: 14px 16px;
+    color: #854d0e;
+    background: #fefce8;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #eab308;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+/* Verification action buttons */
+
+.admin-momo-verification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+/* Approve payment button */
+
+.admin-momo-approve-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 11px 20px;
+    color: #ffffff;
+    background: #087443;
+    border: 1px solid #087443;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-momo-approve-button:hover {
+    background: #065f36;
+    transform: translateY(-1px);
+}
+
+/* Reject payment button */
+
+.admin-momo-reject-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 11px 20px;
+    color: #ffffff;
+    background: #dc2626;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-momo-reject-button:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+
+/* Disabled button state */
+
+.admin-momo-approve-button:disabled,
+.admin-momo-reject-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+
+    .admin-momo-verification {
+        padding: 15px;
+        margin-top: 18px;
+    }
+
+    .admin-momo-verification-title {
+        font-size: 15px;
+    }
+
+    .admin-momo-verification-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-momo-approve-button,
+    .admin-momo-reject-button {
+        width: 100%;
+    }
+}
