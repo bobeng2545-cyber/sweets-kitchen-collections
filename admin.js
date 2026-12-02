@@ -4011,11 +4011,13 @@ function renderAdminOrderProducts(order) {
 }
 
 
+
 /* =========================================================
    MANUAL MOBILE MONEY PAYMENT VERIFICATION
 ========================================================= */
 
 function renderAdminMomoVerification(order, container) {
+
     const hasMomoDetails =
         Boolean(order.momo_transaction_id) ||
         ["momo", "mobile_money", "mobile money"].includes(
@@ -4024,20 +4026,29 @@ function renderAdminMomoVerification(order, container) {
 
     if (!hasMomoDetails) return;
 
+    /* =========================================
+       VERIFICATION CONTAINER
+    ========================================= */
+
     const section = document.createElement("div");
 
-    section.className = "admin-order-info-grid";
-    section.style.marginTop = "20px";
-    section.style.padding = "16px";
-    section.style.border = "1px solid #e2e8f0";
-    section.style.borderRadius = "12px";
-    section.style.display = "block";
+    section.className = "admin-momo-verification";
+
+    /* =========================================
+       HEADING
+    ========================================= */
 
     const heading = document.createElement("h3");
+
+    heading.className = "admin-momo-verification-title";
     heading.textContent = "Mobile Money Payment Verification";
-    heading.style.marginBottom = "14px";
+
+    /* =========================================
+       PAYMENT DETAILS
+    ========================================= */
 
     const details = document.createElement("div");
+
     details.className = "admin-order-info-grid";
 
     details.append(
@@ -4045,24 +4056,29 @@ function renderAdminMomoVerification(order, container) {
             "Payment Network",
             order.momo_network || "Not provided"
         ),
+
         createOrderInfoItem(
             "Sender Name",
             order.momo_sender_name || "Not provided"
         ),
+
         createOrderInfoItem(
             "Transaction ID",
             order.momo_transaction_id || "Not provided"
         ),
+
         createOrderInfoItem(
             "Verification Status",
             order.payment_status || "pending"
         ),
+
         createOrderInfoItem(
             "Verified At",
             order.payment_verified_at
                 ? formatDate(order.payment_verified_at)
                 : "Not verified"
         ),
+
         createOrderInfoItem(
             "Rejection Reason",
             order.payment_rejection_reason || "None"
@@ -4071,38 +4087,52 @@ function renderAdminMomoVerification(order, container) {
 
     section.append(heading, details);
 
+    /* =========================================
+       APPROVAL AND REJECTION ACTIONS
+    ========================================= */
+
     if (
         order.payment_status === "pending" &&
         order.momo_transaction_id
     ) {
+
+        /* Verification warning */
+
         const instruction = document.createElement("p");
+
+        instruction.className = "admin-momo-verification-warning";
 
         instruction.textContent =
             "Check the transaction in your Mobile Money account before approving.";
 
-        instruction.style.margin = "14px 0";
-        instruction.style.color = "#64748b";
+        /* Action buttons container */
 
         const actions = document.createElement("div");
 
-        actions.className = "button-group";
-        actions.style.marginTop = "12px";
+        actions.className = "admin-momo-verification-actions";
+
+        /* Approve button */
 
         const approveButton = document.createElement("button");
 
         approveButton.type = "button";
-        approveButton.className = "action-button";
+        approveButton.className = "admin-momo-approve-button";
         approveButton.textContent = "Approve Payment";
-        approveButton.style.background = "#087443";
-        approveButton.style.color = "#ffffff";
+
+        /* Reject button */
 
         const rejectButton = document.createElement("button");
 
         rejectButton.type = "button";
-        rejectButton.className = "action-button danger-button";
+        rejectButton.className = "admin-momo-reject-button";
         rejectButton.textContent = "Reject Payment";
 
+        /* =========================================
+           APPROVE MOBILE MONEY PAYMENT
+        ========================================= */
+
         approveButton.addEventListener("click", async () => {
+
             const confirmed = window.confirm(
                 "Have you personally confirmed that this transaction was received in your Mobile Money account?"
             );
@@ -4112,16 +4142,22 @@ function renderAdminMomoVerification(order, container) {
             approveButton.disabled = true;
             rejectButton.disabled = true;
 
+            approveButton.textContent = "Approving...";
+
             try {
+
                 const {
                     data: { user },
                     error: authError
                 } = await supabase.auth.getUser();
 
                 if (authError) throw authError;
-                if (!user) throw new Error("Admin session not found.");
 
-                const { error } = await supabase
+                if (!user) {
+                    throw new Error("Admin session not found.");
+                }
+
+                const { data, error } = await supabase
                     .from("orders")
                     .update({
                         payment_status: "paid",
@@ -4130,9 +4166,16 @@ function renderAdminMomoVerification(order, container) {
                         payment_rejection_reason: null
                     })
                     .eq("id", order.id)
-                    .eq("payment_status", "pending");
+                    .eq("payment_status", "pending")
+                    .select("id");
 
                 if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    throw new Error(
+                        "This payment has already been processed or is no longer pending."
+                    );
+                }
 
                 await loadOrders();
 
@@ -4149,7 +4192,11 @@ function renderAdminMomoVerification(order, container) {
                 }
 
             } catch (error) {
-                console.error("Payment approval error:", error);
+
+                console.error(
+                    "Payment approval error:",
+                    error
+                );
 
                 showGlobalMessage(
                     error.message || "Could not approve payment."
@@ -4157,10 +4204,17 @@ function renderAdminMomoVerification(order, container) {
 
                 approveButton.disabled = false;
                 rejectButton.disabled = false;
+
+                approveButton.textContent = "Approve Payment";
             }
         });
 
+        /* =========================================
+           REJECT MOBILE MONEY PAYMENT
+        ========================================= */
+
         rejectButton.addEventListener("click", async () => {
+
             const reason = window.prompt(
                 "Enter the reason for rejecting this payment:"
             );
@@ -4176,16 +4230,22 @@ function renderAdminMomoVerification(order, container) {
             approveButton.disabled = true;
             rejectButton.disabled = true;
 
+            rejectButton.textContent = "Rejecting...";
+
             try {
+
                 const {
                     data: { user },
                     error: authError
                 } = await supabase.auth.getUser();
 
                 if (authError) throw authError;
-                if (!user) throw new Error("Admin session not found.");
 
-                const { error } = await supabase
+                if (!user) {
+                    throw new Error("Admin session not found.");
+                }
+
+                const { data, error } = await supabase
                     .from("orders")
                     .update({
                         payment_status: "failed",
@@ -4194,9 +4254,16 @@ function renderAdminMomoVerification(order, container) {
                         payment_rejection_reason: reason.trim()
                     })
                     .eq("id", order.id)
-                    .eq("payment_status", "pending");
+                    .eq("payment_status", "pending")
+                    .select("id");
 
                 if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    throw new Error(
+                        "This payment has already been processed or is no longer pending."
+                    );
+                }
 
                 await loadOrders();
 
@@ -4213,7 +4280,11 @@ function renderAdminMomoVerification(order, container) {
                 }
 
             } catch (error) {
-                console.error("Payment rejection error:", error);
+
+                console.error(
+                    "Payment rejection error:",
+                    error
+                );
 
                 showGlobalMessage(
                     error.message || "Could not reject payment."
@@ -4221,27 +4292,54 @@ function renderAdminMomoVerification(order, container) {
 
                 approveButton.disabled = false;
                 rejectButton.disabled = false;
+
+                rejectButton.textContent = "Reject Payment";
             }
         });
 
-        actions.append(approveButton, rejectButton);
+        /* Add buttons */
 
-        section.append(instruction, actions);
+        actions.append(
+            approveButton,
+            rejectButton
+        );
+
+        section.append(
+            instruction,
+            actions
+        );
     }
 
     container.appendChild(section);
 }
 
 
+/* =========================================================
+   OPEN ADMIN ORDER DETAILS
+========================================================= */
+
 function openAdminOrderDetails(order) {
+
     addAdminOrderStyles();
 
     const modal = createAdminOrderModal();
 
+    /* =========================================
+       ORDER REFERENCE
+    ========================================= */
+
     $("adminOrderReference").textContent =
         order.order_reference || order.id;
 
+    /* =========================================
+       ORDER PRODUCTS
+    ========================================= */
+
     renderAdminOrderProducts(order);
+
+    /* =========================================
+       CUSTOMER INFORMATION
+    ========================================= */
 
     const customer = $("adminOrderCustomer");
 
@@ -4252,15 +4350,42 @@ function openAdminOrderDetails(order) {
     customerGrid.className = "admin-order-info-grid";
 
     customerGrid.append(
-        createOrderInfoItem("Customer Name", order.customer_name),
-        createOrderInfoItem("Email Address", order.customer_email),
-        createOrderInfoItem("Phone Number", order.customer_phone),
-        createOrderInfoItem("Delivery Region", order.delivery_region),
-        createOrderInfoItem("Delivery Town", order.delivery_town),
-        createOrderInfoItem("Delivery Address", order.delivery_address)
+        createOrderInfoItem(
+            "Customer Name",
+            order.customer_name
+        ),
+
+        createOrderInfoItem(
+            "Email Address",
+            order.customer_email
+        ),
+
+        createOrderInfoItem(
+            "Phone Number",
+            order.customer_phone
+        ),
+
+        createOrderInfoItem(
+            "Delivery Region",
+            order.delivery_region
+        ),
+
+        createOrderInfoItem(
+            "Delivery Town",
+            order.delivery_town
+        ),
+
+        createOrderInfoItem(
+            "Delivery Address",
+            order.delivery_address
+        )
     );
 
     customer.appendChild(customerGrid);
+
+    /* =========================================
+       ORDER INFORMATION
+    ========================================= */
 
     const information = $("adminOrderInformation");
 
@@ -4275,23 +4400,50 @@ function openAdminOrderDetails(order) {
             "Order Reference",
             order.order_reference || order.id
         ),
-        createOrderInfoItem("Payment Status", order.payment_status),
-        createOrderInfoItem("Order Status", order.order_status),
-        createOrderInfoItem("Order Date", formatDate(order.created_at))
+
+        createOrderInfoItem(
+            "Payment Status",
+            order.payment_status
+        ),
+
+        createOrderInfoItem(
+            "Order Status",
+            order.order_status
+        ),
+
+        createOrderInfoItem(
+            "Order Date",
+            formatDate(order.created_at)
+        )
     );
 
     information.appendChild(infoGrid);
 
-    
-    renderAdminMomoVerification(order, information);
+    /* =========================================
+       MOBILE MONEY VERIFICATION
+    ========================================= */
 
+    renderAdminMomoVerification(
+        order,
+        information
+    );
+
+    /* =========================================
+       ORDER TOTAL
+    ========================================= */
 
     $("adminOrderTotal").textContent =
         formatMoney(order.total_amount);
 
+    /* =========================================
+       DISPLAY MODAL
+    ========================================= */
+
     modal.hidden = false;
+
     document.body.style.overflow = "hidden";
 }
+
 
 
 /* =========================================================
