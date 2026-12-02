@@ -6673,83 +6673,116 @@ if (accountError) {
     }
 }
 
-        // ==========================================
-        // 2. RETRIEVE GUEST CUSTOMER ORDERS
-        // ==========================================
+        
+// ==========================================
+// 2. RETRIEVE GUEST CUSTOMER ORDERS
+// ==========================================
 
-        const savedOrders = getSavedOrderNotifications();
+const savedOrders = getSavedOrderNotifications();
 
-        for (const savedOrder of savedOrders) {
+for (const savedOrder of savedOrders) {
 
-            try {
+    try {
 
-                const {
-                    data,
-                    error
-                } = await supabaseClient.functions.invoke(
-                    "get-order-notifications",
-                    {
-                        body: {
-                            reference: savedOrder.reference,
-                            notification_token: savedOrder.token
-                        }
-                    }
-                );
-
-                if (error) {
-
-                    console.warn(
-                        "Guest order retrieval failed:",
-                        savedOrder.reference,
-                        error.message
-                    );
-
-                    continue;
+        const {
+            data,
+            error
+        } = await supabaseClient.functions.invoke(
+            "get-order-notifications",
+            {
+                body: {
+                    reference: savedOrder.reference,
+                    notification_token: savedOrder.token
                 }
-
-                if (
-                    !data ||
-                    data.success !== true ||
-                    !data.order
-                ) {
-                    continue;
-                }
-
-                // Collect this guest order's notifications.
-                if (Array.isArray(data.notifications)) {
-                    allDatabaseNotifications.push(
-                        ...data.notifications
-                    );
-                }
-
-                const order = data.order;
-                const notification = data.notification;
-
-                // Display the latest payment and delivery status.
-                if (notification) {
-                    displayOrderNotification(
-                        order,
-                        notification
-                    );
-                }
-
-                // Add the guest order without duplicating it.
-                if (!orderReferences.has(order.reference)) {
-
-                    retrievedOrders.push(order);
-
-                    orderReferences.add(order.reference);
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Could not retrieve guest order:",
-                    savedOrder.reference,
-                    error
-                );
             }
+        );
+
+        // Handle rejected guest verification.
+        if (error) {
+
+            console.warn(
+                "Guest order retrieval failed:",
+                savedOrder.reference,
+                error.message
+            );
+
+            const status = error.context?.status;
+
+            if (status === 403 || status === 400 || status === 404) {
+
+                if (savedOrder.storageKey) {
+
+                    localStorage.removeItem(
+                        savedOrder.storageKey
+                    );
+
+                    console.info(
+                        "Removed invalid guest-order reference:",
+                        savedOrder.reference
+                    );
+                }
+            }
+
+            continue;
         }
+
+        // Validate the returned response.
+        if (
+            !data ||
+            data.success !== true ||
+            !data.order
+        ) {
+
+            console.warn(
+                "Guest order response was invalid:",
+                savedOrder.reference
+            );
+
+            continue;
+        }
+
+        // Collect guest-order notifications.
+        if (Array.isArray(data.notifications)) {
+
+            allDatabaseNotifications.push(
+                ...data.notifications
+            );
+        }
+
+        const order = data.order;
+
+        const notification = data.notification;
+
+        // Display the latest payment and delivery status.
+        if (notification) {
+
+            displayOrderNotification(
+                order,
+                notification
+            );
+        }
+
+        // Add the guest order without duplicates.
+        if (
+            order.reference &&
+            !orderReferences.has(order.reference)
+        ) {
+
+            retrievedOrders.push(order);
+
+            orderReferences.add(order.reference);
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not retrieve guest order:",
+            savedOrder.reference,
+            error
+        );
+    }
+}
+
 
         // ==========================================
         // 3. MERGE ALL DATABASE NOTIFICATIONS ONCE
