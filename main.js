@@ -4495,11 +4495,13 @@ if (
 
 
     
+
 /* =========================================
    UPDATE CHECKOUT TOTAL
 
    Product subtotal
-   Service charge: 0.5%
+   Paystack service charge: 0.5%
+   Manual Mobile Money service charge: FREE
    Delivery fee: FREE
 ========================================= */
 
@@ -4509,6 +4511,7 @@ function updateCheckoutTotal() {
         return;
     }
 
+    // Calculate product subtotal.
     const subtotal = cart.reduce(
         function (sum, item) {
 
@@ -4521,16 +4524,29 @@ function updateCheckoutTotal() {
         0
     );
 
-    const serviceCharge =
-        Math.round(subtotal * 0.005 * 100) / 100;
+    // Get selected payment method.
+    const paymentMethodElement =
+        document.getElementById("paymentMethod");
 
+    const selectedPaymentMethod =
+        paymentMethodElement
+            ? paymentMethodElement.value
+            : "paystack";
+
+    // Apply 0.5% service charge to Paystack only.
+    const serviceCharge =
+        selectedPaymentMethod === "paystack"
+            ? Math.round(subtotal * 0.005 * 100) / 100
+            : 0;
+
+    // Delivery is free.
     const deliveryFee = 0;
 
+    // Calculate final total.
     const total =
         subtotal + serviceCharge + deliveryFee;
 
     // Update checkout breakdown elements.
-
     const subtotalElement =
         document.getElementById("checkoutSubtotal");
 
@@ -4555,13 +4571,14 @@ function updateCheckoutTotal() {
             formatCheckoutMoney(deliveryFee);
     }
 
-    // Update the final payment amount.
+    // Update final payment amount.
+    if (paymentTotal) {
+        paymentTotal.textContent =
+            formatCheckoutMoney(total);
+    }
 
-    paymentTotal.textContent =
-        formatCheckoutMoney(total);
-
-    // Update the manual Mobile Money amount if available.
-
+    // Update manual Mobile Money receiving amount.
+    // This amount has no service charge.
     if (manualMomoReceivingAmount) {
         manualMomoReceivingAmount.textContent =
             formatCheckoutMoney(total);
@@ -4574,6 +4591,7 @@ function updateCheckoutTotal() {
         total: total
     };
 }
+
 
 
 
