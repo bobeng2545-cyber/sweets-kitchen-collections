@@ -6969,3 +6969,69 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
         font-size: 13px;
     }
 }
+
+/* =========================================
+   MANUAL MOBILE MONEY - DARK MODE FIX
+========================================= */
+
+body.dark-mode #manualMomoFields .manual-momo-panel,
+body.dark-mode .manual-momo-panel {
+    background: #ffffff !important;
+    color: #26364b !important;
+}
+
+body.dark-mode .manual-momo-panel-heading h3 {
+    color: #102b50 !important;
+}
+
+body.dark-mode .manual-momo-panel-heading p {
+    color: #68778b !important;
+}
+
+body.dark-mode .manual-momo-detail-row span {
+    color: #68778b !important;
+}
+
+body.dark-mode .manual-momo-detail-row strong {
+    color: #102b50 !important;
+}
+
+body.dark-mode #manualMomoReceivingAmount {
+    color: #176b45 !important;
+}
+
+body.dark-mode .manual-momo-instructions {
+    background: #f8fafc !important;
+}
+
+body.dark-mode .manual-momo-instructions > strong {
+    color: #102b50 !important;
+}
+
+body.dark-mode .manual-momo-instructions li {
+    color: #526174 !important;
+}
+
+body.dark-mode #manualMomoFields > label {
+    color: #26364b !important;
+}
+
+body.dark-mode #manualMomoFields > input {
+    background: #ffffff !important;
+    color: #26364b !important;
+    border-color: #d5deea !important;
+}
+
+body.dark-mode #manualMomoFields > input::placeholder {
+    color: #9aa6b5 !important;
+}
+
+body.dark-mode .manual-momo-loading {
+    background: #f3f6fa !important;
+    color: #102b50 !important;
+}
+
+body.dark-mode .payment-warning {
+    background: #fff8e9 !important;
+    color: #795b25 !important;
+}
