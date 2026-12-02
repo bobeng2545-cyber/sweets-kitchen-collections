@@ -7035,3 +7035,18 @@ body.dark-mode .payment-warning {
     background: #fff8e9 !important;
     color: #795b25 !important;
 }
+
+/* =========================================
+   MANUAL MOMO UNAVAILABLE MESSAGE - DARK MODE
+========================================= */
+
+body.dark-mode #manualMomoUnavailable {
+    background: #fff3f2 !important;
+    color: #a12c27 !important;
+    border: 1px solid #f0d0cd !important;
+    opacity: 1 !important;
+}
+
+body.dark-mode #manualMomoUnavailable * {
+    color: #a12c27 !important;
+}
