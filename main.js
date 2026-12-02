@@ -4423,7 +4423,7 @@ const confirmPaymentIcon =
         !customerPhone ||
         !customerCity ||
         !deliveryAddress ||
-        !confirmButton
+        !confirmButton ||
         !paymentMethod ||
         !paystackNetworkGroup ||
         !manualMomoFields ||
