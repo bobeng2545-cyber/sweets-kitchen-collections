@@ -2368,3 +2368,221 @@ td {
 #variationOptionsContainer .remove-option-button:active {
     transform: scale(0.97);
 }
+
+
+/* =====================================================
+   MOBILE MONEY SETTINGS
+   PROFESSIONAL NAVY BLUE, WHITE & SILVER DESIGN
+===================================================== */
+
+#section-payment-settings > .content-card {
+    max-width: 850px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e1e7ef;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(16, 43, 80, 0.06);
+}
+
+/* Section heading */
+
+#section-payment-settings .section-heading h2 {
+    color: #102b50;
+    font-weight: 800;
+}
+
+#section-payment-settings .section-heading p {
+    color: #68778b;
+    line-height: 1.7;
+}
+
+#section-payment-settings > .content-card > h3 {
+    color: #102b50;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+#section-payment-settings > .content-card > p {
+    color: #68778b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+/* Form layout */
+
+#momoSettingsForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Labels */
+
+#momoSettingsForm > label:not(.checkbox-row) {
+    display: block;
+    margin-top: 13px;
+    margin-bottom: 3px;
+    color: #26364b;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* Input fields and dropdown */
+
+#momoSettingsForm > input:not([type="checkbox"]),
+#momoSettingsForm > select {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    color: #26364b;
+    border: 1px solid #d5deea;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+#momoSettingsForm > input:focus,
+#momoSettingsForm > select:focus {
+    background: #ffffff;
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.12);
+}
+
+/* Enable Mobile Money checkbox row */
+
+#momoSettingsForm .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    margin: 8px 0 15px;
+    background: #f2f6fb;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    color: #102b50;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#momoSettingsForm .checkbox-row input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    accent-color: #176b45;
+    cursor: pointer;
+}
+
+/* Save button */
+
+#momoSettingsForm #saveMomoSettingsButton {
+    width: 100%;
+    min-height: 51px;
+    margin-top: 10px;
+    background: #102b50;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+#momoSettingsForm #saveMomoSettingsButton:hover {
+    background: #1b477c;
+    transform: translateY(-2px);
+}
+
+#momoSettingsForm #saveMomoSettingsButton:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Settings feedback message */
+
+#momoSettingsMessage {
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+#momoSettingsMessage:empty {
+    display: none;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+    #section-payment-settings > .content-card {
+        padding: 19px;
+        border-radius: 13px;
+    }
+
+    #section-payment-settings > .content-card > h3 {
+        font-size: 19px;
+    }
+
+    #momoSettingsForm .checkbox-row {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    #momoSettingsForm > input:not([type="checkbox"]),
+    #momoSettingsForm > select {
+        min-height: 47px;
+    }
+}
+
+/* =====================================================
+   MOBILE MONEY SETTINGS - DARK MODE READABILITY
+===================================================== */
+
+body.dark-mode #section-payment-settings > .content-card {
+    background: #ffffff !important;
+    border-color: #dce3ed !important;
+}
+
+body.dark-mode #section-payment-settings > .content-card > h3,
+body.dark-mode #section-payment-settings .section-heading h2 {
+    color: #102b50 !important;
+}
+
+body.dark-mode #section-payment-settings > .content-card > p,
+body.dark-mode #section-payment-settings .section-heading p {
+    color: #68778b !important;
+}
+
+body.dark-mode #momoSettingsForm > label:not(.checkbox-row) {
+    color: #26364b !important;
+}
+
+body.dark-mode #momoSettingsForm > input:not([type="checkbox"]),
+body.dark-mode #momoSettingsForm > select {
+    background: #f8fafc !important;
+    color: #26364b !important;
+    border-color: #d5deea !important;
+}
+
+body.dark-mode #momoSettingsForm > input::placeholder {
+    color: #9aa6b5 !important;
+}
+
+body.dark-mode #momoSettingsForm .checkbox-row {
+    background: #f2f6fb !important;
+    color: #102b50 !important;
+    border-color: #dce5f0 !important;
+}
+
+body.dark-mode #momoSettingsMessage {
+    color: #26364b;
+}
