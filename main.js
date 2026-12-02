@@ -4577,6 +4577,7 @@ function updateCheckoutTotal() {
 
 
 
+
 /* =========================================================
    PAYMENT SETTINGS — LOAD ADMIN PAYMENT DETAILS
 ========================================================= */
@@ -4586,11 +4587,21 @@ let paystackEnabled = true;
 let paymentSettingsLoaded = false;
 let manualMomoAvailable = false;
 
+
+/* =========================================================
+   LOAD PAYMENT SETTINGS FROM SUPABASE
+========================================================= */
+
 async function loadManualMomoReceivingDetails() {
 
     manualMomoLoading.hidden = false;
     manualMomoAccountDetails.hidden = true;
     manualMomoUnavailable.hidden = true;
+
+    // Reset the loading status before fetching.
+    paymentSettingsLoaded = false;
+    manualMomoSettingsLoaded = false;
+    manualMomoAvailable = false;
 
     try {
 
@@ -4612,43 +4623,60 @@ async function loadManualMomoReceivingDetails() {
         }
 
         if (!data) {
-            throw new Error("Payment settings were not found.");
+            throw new Error(
+                "Payment settings were not found. Check Supabase permissions and the settings record."
+            );
         }
 
-        // PAYSTACK AVAILABILITY
+        // PAYMENT SETTINGS HAVE BEEN SUCCESSFULLY LOADED.
+        paymentSettingsLoaded = true;
 
-        paystackEnabled = data.paystack_enabled !== false;
+
+        /* =========================================
+           PAYSTACK AVAILABILITY
+        ========================================= */
+
+        paystackEnabled = data.paystack_enabled === true;
 
         const paystackOption =
-            paymentMethod.querySelector('option[value="paystack"]');
+            paymentMethod.querySelector(
+                'option[value="paystack"]'
+            );
 
         if (paystackOption) {
+
             paystackOption.disabled = !paystackEnabled;
             paystackOption.hidden = !paystackEnabled;
+
         }
 
+
+        /* =========================================
+           MANUAL MOBILE MONEY AVAILABILITY
+        ========================================= */
+
         manualMomoAvailable =
-           data.momo_enabled === true &&
-           data.is_enabled === true &&
-           Boolean(data.momo_network) &&
-           Boolean(data.momo_account_name) &&
-           Boolean(data.momo_number);
+            data.momo_enabled === true &&
+            data.is_enabled === true &&
+            Boolean(data.momo_network) &&
+            Boolean(data.momo_account_name) &&
+            Boolean(data.momo_number);
 
-        // MANUAL MOBILE MONEY AVAILABILITY
 
-        if (
-            data.momo_enabled !== true ||
-            data.is_enabled !== true ||
-            !data.momo_network ||
-            !data.momo_account_name ||
-            !data.momo_number
-        ) {
+        // If Manual Mobile Money is disabled or incomplete.
+        if (!manualMomoAvailable) {
 
             manualMomoSettingsLoaded = false;
+
             manualMomoUnavailable.hidden = false;
 
             return;
         }
+
+
+        /* =========================================
+           DISPLAY MOBILE MONEY RECEIVING DETAILS
+        ========================================= */
 
         const networkNames = {
             mtn: "MTN Mobile Money",
@@ -4656,15 +4684,22 @@ async function loadManualMomoReceivingDetails() {
             at: "AT Money"
         };
 
+        const network =
+            String(data.momo_network).toLowerCase();
+
         manualMomoReceivingNetwork.textContent =
-            networkNames[data.momo_network.toLowerCase()] ||
-            data.momo_network;
+            networkNames[network] || data.momo_network;
 
         manualMomoReceivingName.textContent =
             data.momo_account_name;
 
         manualMomoReceivingNumber.textContent =
             data.momo_number;
+
+
+        /* =========================================
+           UPDATE PAYMENT AMOUNT
+        ========================================= */
 
         const checkoutAmount = updateCheckoutTotal();
 
@@ -4673,9 +4708,26 @@ async function loadManualMomoReceivingDetails() {
                 checkoutAmount ? checkoutAmount.total : 0
             );
 
+
+        /* =========================================
+           MARK MANUAL MOMO SETTINGS AS LOADED
+        ========================================= */
+
         manualMomoSettingsLoaded = true;
 
         manualMomoAccountDetails.hidden = false;
+
+        manualMomoUnavailable.hidden = true;
+
+
+        console.log(
+            "PAYMENT SETTINGS LOADED:",
+            {
+                paystackEnabled: paystackEnabled,
+                manualMomoAvailable: manualMomoAvailable
+            }
+        );
+
 
     } catch (error) {
 
@@ -4684,15 +4736,21 @@ async function loadManualMomoReceivingDetails() {
             error
         );
 
+        paymentSettingsLoaded = false;
         manualMomoSettingsLoaded = false;
+        manualMomoAvailable = false;
+
         manualMomoUnavailable.hidden = false;
+
 
     } finally {
 
         manualMomoLoading.hidden = true;
 
     }
+
 }
+
 
 
 
