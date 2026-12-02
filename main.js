@@ -5419,53 +5419,85 @@ if (selectedPaymentMethod === "manual_momo") {
     }
 
 
-    /* =================================================
-       15C. GET SAVED ORDER REFERENCES AND TOKENS
-    ================================================= */
+    
+/* =================================================
+   15C. GET SAVED ORDER REFERENCES AND TOKENS
+================================================= */
 
-    function getSavedOrderNotifications() {
-        const savedOrders = [];
+function getSavedOrderNotifications() {
 
-        try {
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
+    const savedOrders = [];
 
-                if (
-                    !key ||
-                    !key.startsWith("sweet_order_notification_")
-                ) {
-                    continue;
-                }
+    try {
 
-                try {
-                    const savedData = JSON.parse(
-                        localStorage.getItem(key)
-                    );
+        const keysToCheck = [];
 
-                    if (
-                        savedData &&
-                        savedData.reference &&
-                        savedData.token
-                    ) {
-                        savedOrders.push(savedData);
-                    }
-                } catch (error) {
-                    console.warn(
-                        "Invalid saved order notification:",
-                        key,
-                        error
-                    );
-                }
+        // Collect matching keys first to avoid changing
+        // localStorage while looping through it.
+        for (let i = 0; i < localStorage.length; i++) {
+
+            const key = localStorage.key(i);
+
+            if (
+                key &&
+                key.startsWith("sweet_order_notification_")
+            ) {
+                keysToCheck.push(key);
             }
-        } catch (error) {
-            console.error(
-                "Could not read saved order notifications:",
-                error
-            );
         }
 
-        return savedOrders;
+        keysToCheck.forEach(function (key) {
+
+            try {
+
+                const savedData = JSON.parse(
+                    localStorage.getItem(key)
+                );
+
+                if (
+                    savedData &&
+                    savedData.reference &&
+                    savedData.token
+                ) {
+
+                    savedOrders.push({
+                        reference: String(savedData.reference).trim(),
+                        token: String(savedData.token).trim(),
+                        storageKey: key
+                    });
+
+                } else {
+
+                    localStorage.removeItem(key);
+
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Removing invalid saved order notification:",
+                    key,
+                    error
+                );
+
+                localStorage.removeItem(key);
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Could not read saved order notifications:",
+            error
+        );
+
     }
+
+    return savedOrders;
+}
+
 
 
     /* =================================================
