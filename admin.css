@@ -3010,3 +3010,65 @@ body.dark-mode #momoSettingsMessage {
     }
 
 }
+
+
+/* =========================================
+   PRINT RECEIPT BUTTON
+========================================= */
+
+#receiptsTableBody .action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 17px;
+
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+
+    border: none;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+
+    transition: all 0.25s ease;
+}
+
+#receiptsTableBody .action-button::before {
+    content: "print";
+    font-family: "Material Symbols Outlined";
+    font-size: 19px;
+    font-weight: normal;
+    line-height: 1;
+}
+
+#receiptsTableBody .action-button:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+}
+
+#receiptsTableBody .action-button:active {
+    transform: scale(0.96);
+}
+
+#receiptsTableBody .action-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    #receiptsTableBody .action-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
