@@ -28,7 +28,9 @@
 
 <body>
 
-    <!-- ADMIN LOGIN -->
+    <!-- =========================================
+         ADMIN LOGIN
+    ========================================== -->
 
     <section class="login-screen" id="loginPanel">
 
@@ -74,7 +76,7 @@
 
             </form>
 
-            <p id="loginMessage" class="message" role="status"></p>
+            <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
 
             <a href="./index.html" class="back-link">
                 ← Back to Store
@@ -85,7 +87,9 @@
     </section>
 
 
-    <!-- ADMIN DASHBOARD -->
+    <!-- =========================================
+         ADMIN DASHBOARD
+    ========================================== -->
 
     <div class="admin-layout" id="dashboard" hidden>
 
@@ -229,7 +233,9 @@
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
-        <!-- MAIN CONTENT -->
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
 
         <main class="main-content">
 
@@ -284,7 +290,9 @@
             ></div>
 
 
-            <!-- 1. OVERVIEW -->
+            <!-- =====================================
+                 1. OVERVIEW
+            ====================================== -->
 
             <section
                 class="dashboard-section active-section"
@@ -416,7 +424,9 @@
             </section>
 
 
-            <!-- 2. ORDER MANAGEMENT -->
+            <!-- =====================================
+                 2. ORDER MANAGEMENT
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -502,7 +512,9 @@
             </section>
 
 
-            <!-- 3. PAYMENT SETTINGS -->
+            <!-- =====================================
+                 3. PAYMENT SETTINGS
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -524,46 +536,74 @@
 
                 <!-- PAYSTACK SETTINGS -->
 
-                <div class="content-card">
+                <div class="content-card paystack-settings-card">
 
-                    <h3>Paystack Payment Settings</h3>
+                    <div class="paystack-settings-header">
 
-                    <p>
-                        Control whether customers can pay using Paystack
-                        (Card and Mobile Money) during checkout.
-                    </p>
+                        <div class="paystack-settings-icon">
+                            <span class="material-symbols-outlined">payments</span>
+                        </div>
+
+                        <div>
+                            <h3>Paystack Payment Settings</h3>
+
+                            <p class="paystack-settings-description">
+                                Control whether customers can pay using Paystack
+                                (Card and Mobile Money) during checkout.
+                            </p>
+                        </div>
+
+                    </div>
+
 
                     <form id="paystackSettingsForm">
 
-                        <label class="checkbox-row">
+                        <div class="paystack-enable-option">
 
-                            <input
-                                type="checkbox"
-                                id="paystackEnabled"
-                                checked
+                            <div class="paystack-enable-information">
+
+                                <strong>Enable Paystack Payments</strong>
+
+                                <span>
+                                    When disabled, Paystack will be hidden from the
+                                    customer's checkout payment options.
+                                </span>
+
+                            </div>
+
+                            <label
+                                class="paystack-switch"
+                                for="paystackEnabled"
                             >
 
-                            Enable Paystack Payments
+                                <input
+                                    type="checkbox"
+                                    id="paystackEnabled"
+                                >
 
-                        </label>
+                                <span class="paystack-switch-slider"></span>
 
-                        <p class="table-message">
-                            When disabled, Paystack will be hidden from the
-                            customer's checkout payment options.
-                        </p>
+                            </label>
+
+                        </div>
+
 
                         <p
                             id="paystackSettingsMessage"
-                            class="message"
+                            class="message paystack-settings-message"
                             role="status"
                             aria-live="polite"
-                        ></p>
+                        >
+                            Paystack settings will appear here.
+                        </p>
+
 
                         <button
                             type="submit"
-                            class="primary-button"
+                            class="primary-button paystack-save-button"
                             id="savePaystackSettingsButton"
                         >
+                            <span class="material-symbols-outlined">save</span>
                             Save Paystack Settings
                         </button>
 
@@ -660,7 +700,9 @@
             </section>
 
 
-            <!-- 4. PRODUCT MANAGEMENT -->
+            <!-- =====================================
+                 4. PRODUCT MANAGEMENT
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -819,6 +861,7 @@
                         id="productsMessage"
                         class="table-message"
                         role="status"
+                        aria-live="polite"
                     ></p>
 
 
@@ -854,7 +897,9 @@
             </section>
 
 
-            <!-- 5. CATEGORY MANAGEMENT -->
+            <!-- =====================================
+                 5. CATEGORY MANAGEMENT
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -888,6 +933,7 @@
                         id="categoriesMessage"
                         class="table-message"
                         role="status"
+                        aria-live="polite"
                     ></p>
 
 
@@ -921,7 +967,9 @@
             </section>
 
 
-            <!-- 6. FLASH SALES -->
+            <!-- =====================================
+                 6. FLASH SALES
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -955,6 +1003,7 @@
                         id="salesMessage"
                         class="table-message"
                         role="status"
+                        aria-live="polite"
                     ></p>
 
 
@@ -990,7 +1039,9 @@
             </section>
 
 
-            <!-- 7. CUSTOMER MANAGEMENT -->
+            <!-- =====================================
+                 7. CUSTOMER MANAGEMENT
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -1273,7 +1324,9 @@
             </section>
 
 
-            <!-- 8. PRINT RECEIPTS -->
+            <!-- =====================================
+                 8. PRINT RECEIPTS
+            ====================================== -->
 
             <section
                 class="dashboard-section"
@@ -1427,13 +1480,14 @@
 
             </section>
 
-
         </main>
 
     </div>
 
 
-    <!-- PRODUCT MODAL -->
+    <!-- =========================================
+         PRODUCT MODAL
+    ========================================== -->
 
     <div
         class="modal-backdrop"
@@ -1765,7 +1819,9 @@
     </div>
 
 
-    <!-- CATEGORY MODAL -->
+    <!-- =========================================
+         CATEGORY MODAL
+    ========================================== -->
 
     <div
         class="modal-backdrop"
@@ -1830,6 +1886,7 @@
                     id="categoryFormMessage"
                     class="message"
                     role="status"
+                    aria-live="polite"
                 ></p>
 
 
@@ -1848,7 +1905,9 @@
     </div>
 
 
-    <!-- FLASH SALE MODAL -->
+    <!-- =========================================
+         FLASH SALE MODAL
+    ========================================== -->
 
     <div
         class="modal-backdrop"
@@ -1923,6 +1982,7 @@
                     id="saleFormMessage"
                     class="message"
                     role="status"
+                    aria-live="polite"
                 ></p>
 
 
@@ -1941,17 +2001,23 @@
     </div>
 
 
-    <!-- SUPABASE -->
+    <!-- =========================================
+         SUPABASE
+    ========================================== -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
-    <!-- ADMIN JAVASCRIPT -->
+    <!-- =========================================
+         ADMIN JAVASCRIPT
+    ========================================== -->
 
     <script src="./admin.js"></script>
 
 
-    <!-- ADMIN AI ASSISTANT -->
+    <!-- =========================================
+         ADMIN AI ASSISTANT
+    ========================================== -->
 
     <div class="admin-ai-widget" id="adminAIWidget">
 
@@ -2104,7 +2170,9 @@
     </div>
 
 
-    <!-- ADMIN AI JAVASCRIPT -->
+    <!-- =========================================
+         ADMIN AI JAVASCRIPT
+    ========================================== -->
 
     <script src="./admin-ai.js" defer></script>
 
