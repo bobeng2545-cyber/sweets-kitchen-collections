@@ -7050,3 +7050,242 @@ body.dark-mode #manualMomoUnavailable {
 body.dark-mode #manualMomoUnavailable * {
     color: #a12c27 !important;
 }
+
+
+/* =========================================
+   CLARITA'S COLLECTION - 5 SECOND WELCOME POPUP
+========================================= */
+
+.welcome-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 20, 40, 0.72);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    animation: welcomeOverlayFade 0.4s ease;
+}
+
+.welcome-popup-overlay[hidden] {
+    display: none !important;
+}
+
+.welcome-popup {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    padding: 42px 32px 30px;
+    overflow: hidden;
+    text-align: center;
+    color: #26364b;
+    background: #ffffff;
+    border: 1px solid #e3e9f1;
+    border-radius: 22px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.28);
+    animation: welcomePopupAppear 0.55s cubic-bezier(.2, .8, .2, 1);
+}
+
+.welcome-popup::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #102b50, #3478d4, #a9bfdc);
+}
+
+.welcome-popup-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #f0f3f8;
+    color: #33445b;
+    font-size: 27px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.welcome-popup-close:hover {
+    background: #102b50;
+    color: #ffffff;
+    transform: rotate(90deg);
+}
+
+.welcome-popup-icon {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    border-radius: 22px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #102b50, #3478d4);
+    box-shadow: 0 10px 25px rgba(16, 43, 80, 0.2);
+}
+
+.welcome-popup-icon .material-symbols-outlined {
+    font-size: 39px;
+}
+
+.welcome-popup-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #3478d4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.welcome-popup h2 {
+    margin: 0 0 10px;
+    color: #102b50;
+    font-size: clamp(25px, 6vw, 32px);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.welcome-popup-subtitle {
+    margin: 0 0 17px;
+    color: #526783;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.welcome-popup-message {
+    margin: 0 auto 22px;
+    max-width: 360px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.welcome-popup-offer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-bottom: 23px;
+    padding: 13px;
+    border: 1px solid #dce6f3;
+    border-radius: 12px;
+    background: #f3f7fc;
+    color: #234b78;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.welcome-popup-offer .material-symbols-outlined {
+    font-size: 20px;
+    color: #3478d4;
+}
+
+.welcome-popup-shop {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: #102b50;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: 0.25s ease;
+}
+
+.welcome-popup-shop:hover {
+    background: #3478d4;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(52, 120, 212, 0.22);
+}
+
+.welcome-popup-footer {
+    margin: 19px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* POPUP ANIMATIONS */
+
+@keyframes welcomeOverlayFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes welcomePopupAppear {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+    .welcome-popup {
+        max-width: 100%;
+        padding: 38px 22px 25px;
+        border-radius: 18px;
+    }
+
+    .welcome-popup-icon {
+        width: 65px;
+        height: 65px;
+    }
+
+    .welcome-popup-message {
+        font-size: 13px;
+    }
+
+    .welcome-popup-offer {
+        font-size: 11px;
+    }
+}
+
+/* DARK MODE READABILITY */
+
+body.dark-mode .welcome-popup {
+    background: #ffffff;
+    color: #26364b;
+}
+
+body.dark-mode .welcome-popup h2 {
+    color: #102b50;
+}
+
+body.dark-mode .welcome-popup-subtitle {
+    color: #526783;
+}
+
+body.dark-mode .welcome-popup-message {
+    color: #64748b;
+}
+
+body.dark-mode .welcome-popup-footer {
+    color: #94a3b8;
+}
