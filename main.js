@@ -6924,3 +6924,54 @@ if (document.readyState === "loading") {
 
     initializeSweetWebsite();
 }
+
+
+/* =========================================
+   CLARITA'S COLLECTION - 5 SECOND WELCOME POPUP
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const welcomePopupOverlay = document.getElementById("welcomePopupOverlay");
+    const welcomePopupClose = document.getElementById("welcomePopupClose");
+    const welcomePopupShop = document.getElementById("welcomePopupShop");
+
+    if (!welcomePopupOverlay || !welcomePopupClose || !welcomePopupShop) {
+        console.warn("Welcome popup elements could not be found.");
+        return;
+    }
+
+    // Display the popup after 5 seconds.
+    const welcomePopupTimer = setTimeout(function () {
+        welcomePopupOverlay.hidden = false;
+        document.body.style.overflow = "hidden";
+    }, 5000);
+
+    // Close the popup.
+    function closeWelcomePopup() {
+        clearTimeout(welcomePopupTimer);
+        welcomePopupOverlay.hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    // Close button.
+    welcomePopupClose.addEventListener("click", closeWelcomePopup);
+
+    // Close when the customer clicks Start Shopping.
+    welcomePopupShop.addEventListener("click", closeWelcomePopup);
+
+    // Close when the customer clicks outside the popup card.
+    welcomePopupOverlay.addEventListener("click", function (event) {
+        if (event.target === welcomePopupOverlay) {
+            closeWelcomePopup();
+        }
+    });
+
+    // Close when the customer presses Escape.
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !welcomePopupOverlay.hidden) {
+            closeWelcomePopup();
+        }
+    });
+
+});
