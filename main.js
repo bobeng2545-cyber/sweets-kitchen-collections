@@ -4323,6 +4323,57 @@ client.auth.onAuthStateChange((event, session) => {
     const paymentNetwork =
         document.getElementById("paymentNetwork");
 
+   /* =========================================
+   PAYMENT METHOD ELEMENTS
+========================================= */
+
+const paymentMethod =
+    document.getElementById("paymentMethod");
+
+const paystackNetworkGroup =
+    document.getElementById("paystackNetworkGroup");
+
+const manualMomoFields =
+    document.getElementById("manualMomoFields");
+
+const momoSenderName =
+    document.getElementById("momoSenderName");
+
+const momoTransactionId =
+    document.getElementById("momoTransactionId");
+
+
+/* =========================================
+   MANUAL MOMO RECEIVING ACCOUNT ELEMENTS
+========================================= */
+
+const manualMomoLoading =
+    document.getElementById("manualMomoLoading");
+
+const manualMomoAccountDetails =
+    document.getElementById("manualMomoAccountDetails");
+
+const manualMomoUnavailable =
+    document.getElementById("manualMomoUnavailable");
+
+const manualMomoReceivingNetwork =
+    document.getElementById("manualMomoReceivingNetwork");
+
+const manualMomoReceivingName =
+    document.getElementById("manualMomoReceivingName");
+
+const manualMomoReceivingNumber =
+    document.getElementById("manualMomoReceivingNumber");
+
+const manualMomoReceivingAmount =
+    document.getElementById("manualMomoReceivingAmount");
+
+const confirmPaymentButtonText =
+    document.getElementById("confirmPaymentButtonText");
+
+const confirmPaymentIcon =
+    document.getElementById("confirmPaymentIcon");
+
     const paymentTotal =
         document.getElementById("paymentTotal");
 
@@ -4373,6 +4424,20 @@ client.auth.onAuthStateChange((event, session) => {
         !customerCity ||
         !deliveryAddress ||
         !confirmButton
+        !paymentMethod ||
+        !paystackNetworkGroup ||
+        !manualMomoFields ||
+        !momoSenderName ||
+        !momoTransactionId ||
+        !manualMomoLoading ||
+        !manualMomoAccountDetails ||
+        !manualMomoUnavailable ||
+        !manualMomoReceivingNetwork ||
+        !manualMomoReceivingName ||
+        !manualMomoReceivingNumber ||
+        !manualMomoReceivingAmount ||
+        !confirmPaymentButtonText ||
+        !confirmPaymentIcon ||
     ) {
 
         console.warn(
@@ -4399,290 +4464,587 @@ client.auth.onAuthStateChange((event, session) => {
     }
 
 
-    /* =========================================
-       UPDATE CHECKOUT TOTAL
+    
+/* =========================================
+   UPDATE CHECKOUT TOTAL
 
-       Product subtotal
-       Service charge: 0.5%
-       Delivery fee: FREE
-    ========================================= */
+   Product subtotal
+   Service charge: 0.5%
+   Delivery fee: FREE
+========================================= */
 
-    function updateCheckoutTotal() {
+function updateCheckoutTotal() {
 
-        if (!Array.isArray(cart)) {
+    if (!Array.isArray(cart)) {
+        return;
+    }
+
+    const subtotal = cart.reduce(
+        function (sum, item) {
+
+            const price = Number(item.price) || 0;
+            const quantity = Number(item.quantity) || 0;
+
+            return sum + (price * quantity);
+
+        },
+        0
+    );
+
+    const serviceCharge =
+        Math.round(subtotal * 0.005 * 100) / 100;
+
+    const deliveryFee = 0;
+
+    const total =
+        subtotal + serviceCharge + deliveryFee;
+
+    // Update checkout breakdown elements.
+
+    const subtotalElement =
+        document.getElementById("checkoutSubtotal");
+
+    const serviceChargeElement =
+        document.getElementById("checkoutServiceCharge");
+
+    const deliveryFeeElement =
+        document.getElementById("checkoutDeliveryFee");
+
+    if (subtotalElement) {
+        subtotalElement.textContent =
+            formatCheckoutMoney(subtotal);
+    }
+
+    if (serviceChargeElement) {
+        serviceChargeElement.textContent =
+            formatCheckoutMoney(serviceCharge);
+    }
+
+    if (deliveryFeeElement) {
+        deliveryFeeElement.textContent =
+            formatCheckoutMoney(deliveryFee);
+    }
+
+    // Update the final payment amount.
+
+    paymentTotal.textContent =
+        formatCheckoutMoney(total);
+
+    // Update the manual Mobile Money amount if available.
+
+    if (manualMomoReceivingAmount) {
+        manualMomoReceivingAmount.textContent =
+            formatCheckoutMoney(total);
+    }
+
+    return {
+        subtotal: subtotal,
+        serviceCharge: serviceCharge,
+        deliveryFee: deliveryFee,
+        total: total
+    };
+}
+
+
+/* =========================================================
+   MANUAL MOBILE MONEY — LOAD ADMIN RECEIVING DETAILS
+========================================================= */
+
+let manualMomoSettingsLoaded = false;
+
+async function loadManualMomoReceivingDetails() {
+
+    manualMomoLoading.hidden = false;
+    manualMomoAccountDetails.hidden = true;
+    manualMomoUnavailable.hidden = true;
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("store_payment_settings")
+            .select(`
+                momo_enabled,
+                is_enabled,
+                momo_network,
+                momo_account_name,
+                momo_number
+            `)
+            .eq("id", true)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        if (
+            !data ||
+            data.momo_enabled !== true ||
+            data.is_enabled !== true ||
+            !data.momo_network ||
+            !data.momo_account_name ||
+            !data.momo_number
+        ) {
+
+            manualMomoSettingsLoaded = false;
+            manualMomoUnavailable.hidden = false;
+
             return;
         }
 
-        const subtotal = cart.reduce(
-            function (sum, item) {
-
-                const price = Number(item.price) || 0;
-                const quantity = Number(item.quantity) || 0;
-
-                return sum + (price * quantity);
-
-            },
-            0
-        );
-
-        const serviceCharge =
-            Math.round(subtotal * 0.005 * 100) / 100;
-
-        const deliveryFee = 0;
-
-        const total =
-            subtotal + serviceCharge + deliveryFee;
-
-
-        // Update checkout breakdown elements if present.
-
-        const subtotalElement =
-            document.getElementById("checkoutSubtotal");
-
-        const serviceChargeElement =
-            document.getElementById("checkoutServiceCharge");
-
-        const deliveryFeeElement =
-            document.getElementById("checkoutDeliveryFee");
-
-
-        if (subtotalElement) {
-
-            subtotalElement.textContent =
-                formatCheckoutMoney(subtotal);
-
-        }
-
-        if (serviceChargeElement) {
-
-            serviceChargeElement.textContent =
-                formatCheckoutMoney(serviceCharge);
-
-        }
-
-        if (deliveryFeeElement) {
-
-            deliveryFeeElement.textContent =
-                formatCheckoutMoney(deliveryFee);
-
-        }
-
-
-        // Update the final payment amount.
-
-        paymentTotal.textContent =
-            formatCheckoutMoney(total);
-
-
-        return {
-            subtotal: subtotal,
-            serviceCharge: serviceCharge,
-            deliveryFee: deliveryFee,
-            total: total
+        const networkNames = {
+            mtn: "MTN Mobile Money",
+            telecel: "Telecel Cash",
+            at: "AT Money"
         };
 
+        manualMomoReceivingNetwork.textContent =
+            networkNames[data.momo_network.toLowerCase()] ||
+            data.momo_network;
+
+        manualMomoReceivingName.textContent =
+            data.momo_account_name;
+
+        manualMomoReceivingNumber.textContent =
+            data.momo_number;
+
+        const checkoutAmount = updateCheckoutTotal();
+
+        manualMomoReceivingAmount.textContent =
+            formatCheckoutMoney(
+                checkoutAmount ? checkoutAmount.total : 0
+            );
+
+        manualMomoSettingsLoaded = true;
+
+        manualMomoAccountDetails.hidden = false;
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load Mobile Money receiving details:",
+            error
+        );
+
+        manualMomoSettingsLoaded = false;
+        manualMomoUnavailable.hidden = false;
+
+    } finally {
+
+        manualMomoLoading.hidden = true;
+
+    }
+}
+
+
+/* =========================================================
+   PAYMENT METHOD SWITCHING
+========================================================= */
+
+async function updatePaymentMethodDisplay() {
+
+    const selectedMethod = paymentMethod.value;
+
+    const isManualMomo = selectedMethod === "manual_momo";
+
+    // Show or hide the Paystack network selector.
+    paystackNetworkGroup.hidden = isManualMomo;
+
+    // Show or hide the manual Mobile Money section.
+    manualMomoFields.hidden = !isManualMomo;
+
+    // Require the correct fields for the selected method.
+    paymentNetwork.required = !isManualMomo;
+
+    momoSenderName.required = isManualMomo;
+    momoTransactionId.required = isManualMomo;
+
+    if (isManualMomo) {
+
+        confirmPaymentButtonText.textContent =
+            "Submit Mobile Money Payment";
+
+        confirmPaymentIcon.hidden = true;
+
+        if (!manualMomoSettingsLoaded) {
+            await loadManualMomoReceivingDetails();
+        }
+
+    } else {
+
+        confirmPaymentButtonText.textContent =
+            "Pay Securely with Paystack";
+
+        confirmPaymentIcon.hidden = false;
+
+    }
+}
+
+
+// Listen for payment method changes.
+paymentMethod.addEventListener(
+    "change",
+    updatePaymentMethodDisplay
+);
+
+
+// Set the initial checkout payment method.
+paymentMethod.value = "paystack";
+
+updatePaymentMethodDisplay();
+
+
+/* =========================================
+   CLOSE CHECKOUT
+========================================= */
+
+function closePaymentWindow() {
+
+    paymentOverlay.style.display = "none";
+    paymentOverlay.hidden = true;
+
+}
+
+
+/* =========================================
+   OPEN CHECKOUT
+========================================= */
+
+function openPaymentWindow() {
+
+    if (storefrontProductsHidden) {
+
+        alert(
+            "Checkout is temporarily unavailable while our store updates its products."
+        );
+
+        return;
     }
 
+    if (!cart || cart.length === 0) {
 
-    /* =========================================
-       CLOSE CHECKOUT
-    ========================================= */
+        alert(
+            "Your cart is empty. Add products before checkout."
+        );
 
-    function closePaymentWindow() {
-
-        paymentOverlay.style.display = "none";
-        paymentOverlay.hidden = true;
-
+        return;
     }
 
+    // Recalculate checkout amount.
 
-    /* =========================================
-       OPEN CHECKOUT
-    ========================================= */
+    updateCheckoutTotal();
 
-    function openPaymentWindow() {
+    paymentReference.textContent =
+        "Generated securely when checkout starts.";
 
-        if (storefrontProductsHidden) {
+    paymentNetwork.value = "";
+
+    confirmButton.disabled = false;
+
+    confirmButton.textContent =
+        "Pay Securely with Paystack";
+
+    paymentOverlay.hidden = false;
+    paymentOverlay.style.display = "flex";
+
+}
+
+
+/* =========================================
+   OPEN CHECKOUT BUTTON
+========================================= */
+
+checkoutButton.addEventListener(
+    "click",
+    function (event) {
+
+        event.preventDefault();
+
+        openPaymentWindow();
+
+    }
+);
+
+
+/* =========================================
+   CONFIRM PAYMENT
+========================================= */
+
+confirmButton.addEventListener(
+    "click",
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!supabaseClient) {
 
             alert(
-                "Checkout is temporarily unavailable while our store updates its products."
+                "Payment service is unavailable. Please refresh the page."
             );
 
             return;
         }
+
+
+        /* =========================================
+           VALIDATE CUSTOMER INFORMATION
+        ========================================= */
+
+        if (
+            !customerEmail.value.trim() ||
+            !customerEmail.checkValidity() ||
+            !customerName.value.trim() ||
+            !customerPhone.value.trim() ||
+            !customerCity.value.trim() ||
+            !deliveryAddress.value.trim()
+        ) {
+
+            alert(
+                "Please complete your name, valid email, phone number, town/city and exact delivery address."
+            );
+
+            return;
+        }
+
+
+        
+/* =========================================
+   VALIDATE SELECTED PAYMENT METHOD
+========================================= */
+
+const selectedPaymentMethod = paymentMethod.value;
+
+const network = paymentNetwork.value;
+
+if (selectedPaymentMethod === "manual_momo") {
+
+    if (!manualMomoSettingsLoaded) {
+
+        alert(
+            "The store's Mobile Money receiving details are unavailable. Please contact the store administrator."
+        );
+
+        await loadManualMomoReceivingDetails();
+
+        return;
+    }
+
+    if (!momoSenderName.value.trim()) {
+
+        alert(
+            "Please enter the name registered to the Mobile Money account you are paying from."
+        );
+
+        momoSenderName.focus();
+
+        return;
+    }
+
+    if (!momoTransactionId.value.trim()) {
+
+        alert(
+            "Please enter your Mobile Money transaction ID."
+        );
+
+        momoTransactionId.focus();
+
+        return;
+    }
+
+} else if (selectedPaymentMethod === "paystack") {
+
+    if (!["mtn", "telecel", "at"].includes(network)) {
+
+        alert(
+            "Please select your Mobile Money network."
+        );
+
+        return;
+    }
+
+} else {
+
+    alert(
+        "Please select a valid payment method."
+    );
+
+    return;
+}
+
+
+
+        /* =========================================
+           VALIDATE CART
+        ========================================= */
 
         if (!cart || cart.length === 0) {
 
             alert(
-                "Your cart is empty. Add products before checkout."
+                "Your cart is empty."
             );
 
             return;
         }
 
-        // Recalculate the checkout amount before displaying it.
+        const missingProductId = cart.some(
+            function (item) {
+                return !item.productId;
+            }
+        );
 
-        updateCheckoutTotal();
+        if (missingProductId) {
 
-        paymentReference.textContent =
-            "Generated securely when checkout starts.";
+            alert(
+                "Checkout is not ready yet. Some products are not connected to the Supabase product database. Please contact the store administrator."
+            );
 
-        paymentNetwork.value = "";
+            console.error(
+                "Checkout blocked: one or more cart products have no Supabase product ID."
+            );
 
-        confirmButton.disabled = false;
+            return;
+        }
+
+
+        /* =========================================
+           PREPARE PAYMENT BUTTON
+        ========================================= */
+
+        const originalButtonText =
+            confirmButton.textContent;
+
+        confirmButton.disabled = true;
 
         confirmButton.textContent =
-            "Pay Securely with Paystack";
-
-        paymentOverlay.hidden = false;
-        paymentOverlay.style.display = "flex";
-
-    }
+            "Connecting to Paystack...";
 
 
-    /* =========================================
-       OPEN CHECKOUT BUTTON
-    ========================================= */
-
-    checkoutButton.addEventListener(
-        "click",
-        function (event) {
-
-            event.preventDefault();
-
-            openPaymentWindow();
-
-        }
-    );
-
-
-    /* =========================================
-       CONFIRM PAYMENT
-    ========================================= */
-
-    confirmButton.addEventListener(
-        "click",
-        async function (event) {
-
-            event.preventDefault();
-
-            if (!supabaseClient) {
-
-                alert(
-                    "Payment service is unavailable. Please refresh the page."
-                );
-
-                return;
-            }
-
+        try {
 
             /* =========================================
-               VALIDATE CUSTOMER INFORMATION
+               PREPARE PRODUCT ITEMS
             ========================================= */
 
-            if (
-                !customerEmail.value.trim() ||
-                !customerEmail.checkValidity() ||
-                !customerName.value.trim() ||
-                !customerPhone.value.trim() ||
-                !customerCity.value.trim() ||
-                !deliveryAddress.value.trim()
-            ) {
+            const items = cart.map(function (item) {
 
-                alert(
-                    "Please complete your name, valid email, phone number, town/city and exact delivery address."
-                );
+                return {
 
-                return;
-            }
+                    productId: item.productId,
 
+                    variationId: item.variationId || null,
 
-            /* =========================================
-               VALIDATE MOBILE MONEY NETWORK
-            ========================================= */
+                    quantity: Number(item.quantity),
 
-            const network = paymentNetwork.value;
+                    options: item.options || {}
 
-            if (!["mtn", "telecel", "at"].includes(network)) {
+                };
 
-                alert(
-                    "Please select your Mobile Money network."
-                );
+            });
 
-                return;
-            }
+           /* =========================================
+   MANUAL MOBILE MONEY SUBMISSION
+========================================= */
 
+if (selectedPaymentMethod === "manual_momo") {
 
-            /* =========================================
-               VALIDATE CART
-            ========================================= */
+    const originalButtonText = confirmButton.innerHTML;
 
-            if (!cart || cart.length === 0) {
+    confirmButton.disabled = true;
+    confirmButton.textContent = "Submitting payment details...";
 
-                alert(
-                    "Your cart is empty."
-                );
+    try {
 
-                return;
-            }
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "initialize-manual-momo",
+                {
+                    body: {
+                        action: "initialize",
 
+                        senderName: momoSenderName.value.trim(),
 
-            const missingProductId = cart.some(
-                function (item) {
-                    return !item.productId;
+                        transactionId: momoTransactionId.value.trim(),
+
+                        email: customerEmail.value.trim(),
+
+                        customerName: customerName.value.trim(),
+
+                        customerPhone: customerPhone.value.trim(),
+
+                        deliveryTown: customerCity.value.trim(),
+
+                        ghanaPostGPS: customerDigitalAddress
+                            ? customerDigitalAddress.value.trim()
+                            : "",
+
+                        deliveryAddress: deliveryAddress.value.trim(),
+
+                        deliveryLandmark: deliveryLandmark
+                            ? deliveryLandmark.value.trim()
+                            : "",
+
+                        deliveryInstructions: deliveryInstructions
+                            ? deliveryInstructions.value.trim()
+                            : "",
+
+                        items: items
+                    }
                 }
             );
 
-            if (missingProductId) {
+        if (error) {
+            throw error;
+        }
 
-                alert(
-                    "Checkout is not ready yet. Some products are not connected to the Supabase product database. Please contact the store administrator."
-                );
+        if (!data || !data.reference || !data.notification_token) {
+            throw new Error(
+                "The order was submitted, but the confirmation details could not be retrieved. Please contact the store."
+            );
+        }
 
-                console.error(
-                    "Checkout blocked: one or more cart products have no Supabase product ID."
-                );
+        localStorage.setItem(
+            "sweet_order_notification_" + data.reference,
+            JSON.stringify({
+                reference: data.reference,
+                token: data.notification_token,
+                savedAt: Date.now()
+            })
+        );
 
-                return;
-            }
+        alert(
+            "Your order has been submitted successfully!\n\n" +
+            "Order Reference: " + data.reference +
+            "\n\nPayment Status: PENDING VERIFICATION\n\n" +
+            "Your payment will be verified by the store administrator. Your order will only be marked as paid after confirmation."
+        );
 
+        paymentOverlay.classList.remove("active");
 
-            /* =========================================
-               PREPARE PAYMENT BUTTON
-            ========================================= */
+        momoSenderName.value = "";
+        momoTransactionId.value = "";
 
-            const originalButtonText =
-                confirmButton.textContent;
+    } catch (error) {
 
-            confirmButton.disabled = true;
+        console.error(
+            "Manual Mobile Money submission failed:",
+            error
+        );
 
-            confirmButton.textContent =
-                "Connecting to Paystack...";
+        const errorMessage =
+            error?.context?.message ||
+            error?.message ||
+            "Unable to submit your Mobile Money payment details.";
 
+        alert(errorMessage);
 
-            try {
+    } finally {
 
-                
-/* =========================================
-   PREPARE PRODUCT ITEMS
-========================================= */
+        confirmButton.disabled = false;
+        confirmButton.innerHTML = originalButtonText;
 
-const items = cart.map(function (item) {
+    }
 
-    return {
-
-        productId: item.productId,
-
-        variationId: item.variationId || null,
-
-        quantity: Number(item.quantity),
-
-        options: item.options || {}
-
-    };
-
-});
-
+    return;
+}
 
                 /* =========================================
                    INITIALIZE PAYSTACK PAYMENT
