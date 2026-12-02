@@ -59,6 +59,7 @@ function initializeSweetWebsite() {
 
     const supabaseClient = window.sweetSupabase;
 
+
 /* =================================================
    MASTER STOREFRONT PRODUCT VISIBILITY
 ================================================= */
@@ -70,8 +71,9 @@ let storefrontVisibilityInitialized = false;
 let storefrontVisibilityCheckPromise = null;
 
 
-
-/* HIDE OR SHOW ALL PRODUCT SECTIONS */
+/* =================================================
+   HIDE OR SHOW ALL PRODUCT SECTIONS
+================================================= */
 
 function applyStorefrontVisibility() {
 
@@ -87,6 +89,7 @@ function applyStorefrontVisibility() {
     const flashSaleSection =
         document.getElementById("flashSaleSection");
 
+
     /*
        Keep product sections hidden until
        Supabase confirms the saved setting.
@@ -96,14 +99,15 @@ function applyStorefrontVisibility() {
         !storefrontVisibilityInitialized ||
         storefrontProductsHidden;
 
+
     // FEATURED PRODUCTS
+
     if (productsSection) {
         productsSection.hidden = shouldHideProducts;
     }
 
+
     // NEW ARRIVALS
-    // Show only when at least one New Arrival
-    // product card exists.
 
     const hasNewArrivalProducts =
         newArrivalsGrid &&
@@ -112,23 +116,26 @@ function applyStorefrontVisibility() {
         ) !== null;
 
     if (newArrivalsSection) {
+
         newArrivalsSection.hidden =
             shouldHideProducts ||
             !hasNewArrivalProducts;
+
     }
 
+
     // FLASH SALES
-    // Let the Flash Sale loader control visibility
-    // when the storefront is active.
 
     if (flashSaleSection && shouldHideProducts) {
         flashSaleSection.hidden = true;
     }
+
 }
 
 
-
-/* LOAD THE SAVED SETTING FROM SUPABASE */
+/* =================================================
+   LOAD THE SAVED SETTING FROM SUPABASE
+================================================= */
 
 function loadStorefrontVisibility() {
 
@@ -139,12 +146,14 @@ function loadStorefrontVisibility() {
         );
 
         storefrontProductsHidden = true;
+
         storefrontVisibilityInitialized = true;
 
         applyStorefrontVisibility();
 
         return Promise.resolve();
     }
+
 
     /*
        If another visibility check is already running,
@@ -156,6 +165,7 @@ function loadStorefrontVisibility() {
         return storefrontVisibilityCheckPromise;
     }
 
+
     storefrontVisibilityCheckPromise = (async function () {
 
         try {
@@ -166,20 +176,20 @@ function loadStorefrontVisibility() {
                 .eq("id", "main")
                 .maybeSingle();
 
+
             if (error) {
-               throw error;
+                throw error;
             }
-           
+
+
             if (!data) {
-               throw new Error("Payment settings were not found.");
-            }
-           
-            paymentSettingsLoaded = true;
 
                 throw new Error(
                     "The storefront visibility setting was not found."
                 );
+
             }
+
 
             const previousStatus =
                 storefrontProductsHidden;
@@ -187,10 +197,12 @@ function loadStorefrontVisibility() {
             const wasAlreadyInitialized =
                 storefrontVisibilityInitialized;
 
+
             storefrontProductsHidden =
                 data.products_hidden === true;
 
             storefrontVisibilityInitialized = true;
+
 
             applyStorefrontVisibility();
 
@@ -222,6 +234,7 @@ function loadStorefrontVisibility() {
                 return;
             }
 
+
             console.log(
                 "Storefront visibility:",
                 storefrontProductsHidden
@@ -229,12 +242,14 @@ function loadStorefrontVisibility() {
                     : "PRODUCTS VISIBLE"
             );
 
+
         } catch (error) {
 
             console.error(
                 "STOREFRONT VISIBILITY ERROR:",
                 error
             );
+
 
             /*
                Fail safely.
@@ -248,23 +263,31 @@ function loadStorefrontVisibility() {
 
             applyStorefrontVisibility();
 
+
         } finally {
 
             storefrontVisibilityCheckPromise = null;
+
         }
 
     })();
 
+
     return storefrontVisibilityCheckPromise;
+
 }
 
 
-/* INITIAL STOREFRONT VISIBILITY CHECK */
+/* =================================================
+   INITIAL STOREFRONT VISIBILITY CHECK
+================================================= */
 
 loadStorefrontVisibility();
 
 
-/* CHECK FOR ADMIN CHANGES EVERY 10 SECONDS */
+/* =================================================
+   CHECK FOR ADMIN CHANGES EVERY 10 SECONDS
+================================================= */
 
 window.setInterval(function () {
 
@@ -275,6 +298,7 @@ window.setInterval(function () {
     }
 
 }, 10000);
+
 
 
     /* =================================================
