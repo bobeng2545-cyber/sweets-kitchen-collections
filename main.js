@@ -4408,44 +4408,46 @@ const confirmPaymentIcon =
         document.getElementById("confirmPaymentInstructions");
 
 
-    /* =========================================
-       CHECKOUT ELEMENT VALIDATION
-    ========================================= */
+    
+/* =========================================
+   CHECKOUT ELEMENT VALIDATION
+========================================= */
 
-    if (
-        !checkoutButton ||
-        !paymentOverlay ||
-        !paymentNetwork ||
-        !paymentTotal ||
-        !paymentReference ||
-        !customerEmail ||
-        !customerName ||
-        !customerPhone ||
-        !customerCity ||
-        !deliveryAddress ||
-        !confirmButton ||
-        !paymentMethod ||
-        !paystackNetworkGroup ||
-        !manualMomoFields ||
-        !momoSenderName ||
-        !momoTransactionId ||
-        !manualMomoLoading ||
-        !manualMomoAccountDetails ||
-        !manualMomoUnavailable ||
-        !manualMomoReceivingNetwork ||
-        !manualMomoReceivingName ||
-        !manualMomoReceivingNumber ||
-        !manualMomoReceivingAmount ||
-        !confirmPaymentButtonText ||
-        !confirmPaymentIcon ||
-    ) {
+if (
+    !checkoutButton ||
+    !paymentOverlay ||
+    !paymentNetwork ||
+    !paymentTotal ||
+    !paymentReference ||
+    !customerEmail ||
+    !customerName ||
+    !customerPhone ||
+    !customerCity ||
+    !deliveryAddress ||
+    !confirmButton ||
+    !paymentMethod ||
+    !paystackNetworkGroup ||
+    !manualMomoFields ||
+    !momoSenderName ||
+    !momoTransactionId ||
+    !manualMomoLoading ||
+    !manualMomoAccountDetails ||
+    !manualMomoUnavailable ||
+    !manualMomoReceivingNetwork ||
+    !manualMomoReceivingName ||
+    !manualMomoReceivingNumber ||
+    !manualMomoReceivingAmount ||
+    !confirmPaymentButtonText ||
+    !confirmPaymentIcon
+) {
 
-        console.warn(
-            "Checkout is unavailable because some payment HTML elements are missing."
-        );
+    console.warn(
+        "Checkout is unavailable because some payment HTML elements are missing."
+    );
 
-        return;
-    }
+    return;
+}
+
 
 
     /* =========================================
