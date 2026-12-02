@@ -459,6 +459,7 @@ function showDashboard(user) {
 
     navigateToSection("overview");
     loadDashboardData();
+    loadPaystackSettings();
     loadMomoSettings();
 }
 
