@@ -42,106 +42,73 @@
 
     <div class="header-actions">
 
-        <!-- DARK / LIGHT MODE -->
-        <button
-            type="button"
-            class="theme-toggle"
-            id="themeToggle"
-            aria-label="Switch theme"
-            title="Switch theme">
-
-            <span class="material-symbols-outlined" id="themeIcon">
-                dark_mode
-            </span>
+        <button type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-label="Switch theme"
+                title="Switch theme">
+            <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
         </button>
 
-        <!-- SHOPPING CART -->
-        <button
-            type="button"
-            class="cart-button"
-            id="cartButton"
-            aria-label="Open shopping cart"
-            title="Shopping cart">
-
-            <span class="material-symbols-outlined cart-icon">
-                shopping_cart
-            </span>
-
-            <span class="cart-count"
-                  id="cartCount"
-                  aria-live="polite">0</span>
+        <button type="button"
+                class="cart-button"
+                id="cartButton"
+                aria-label="Open shopping cart"
+                title="Shopping cart">
+            <span class="material-symbols-outlined cart-icon">shopping_cart</span>
+            <span class="cart-count" id="cartCount" aria-live="polite">0</span>
         </button>
 
-        <!-- NOTIFICATIONS -->
         <div class="notification-area" id="notificationArea">
 
-            <button
-                type="button"
-                class="notification-button"
-                id="notificationButton"
-                aria-label="Open notifications"
-                aria-expanded="false"
-                aria-controls="notificationMenu"
-                title="Notifications">
+            <button type="button"
+                    class="notification-button"
+                    id="notificationButton"
+                    aria-label="Open notifications"
+                    aria-expanded="false"
+                    aria-controls="notificationMenu"
+                    title="Notifications">
 
-                <span class="material-symbols-outlined">
-                    notifications
-                </span>
-
+                <span class="material-symbols-outlined">notifications</span>
                 <span class="notification-count"
                       id="notificationCount"
                       aria-live="polite"
                       hidden>0</span>
             </button>
 
-            <div class="notification-menu"
-                 id="notificationMenu"
-                 hidden>
+            <div class="notification-menu" id="notificationMenu" hidden>
 
                 <div class="notification-header">
-
                     <h3>Notifications</h3>
-
-                    <button type="button"
-                            id="markAllNotificationsRead">
+                    <button type="button" id="markAllNotificationsRead">
                         Mark all as read
                     </button>
-
                 </div>
 
                 <div class="notification-list"
                      id="notificationList"
                      aria-live="polite">
-
-                    <p class="empty-notifications">
-                        No notifications yet.
-                    </p>
-
+                    <p class="empty-notifications">No notifications yet.</p>
                 </div>
 
                 <div class="notification-footer">
-
-                    <button type="button"
-                            id="clearNotifications">
+                    <button type="button" id="clearNotifications">
                         Clear all notifications
                     </button>
-
                 </div>
 
             </div>
 
         </div>
 
-        <!-- CUSTOMER PROFILE -->
         <div class="profile-area" id="profileArea">
 
-            <button
-                type="button"
-                class="profile-button"
-                id="profileButton"
-                aria-label="Customer profile"
-                aria-expanded="false"
-                aria-controls="profileMenu">
+            <button type="button"
+                    class="profile-button"
+                    id="profileButton"
+                    aria-label="Customer profile"
+                    aria-expanded="false"
+                    aria-controls="profileMenu">
 
                 <img src=""
                      alt="Customer profile picture"
@@ -150,24 +117,16 @@
                      hidden>
 
                 <span class="profile-icon" id="profileIcon">♙</span>
-
-                <span class="profile-name" id="profileName">
-                    Sign in
-                </span>
-
+                <span class="profile-name" id="profileName">Sign in</span>
             </button>
 
             <div class="profile-menu" id="profileMenu" hidden>
 
-                <!-- GUEST VIEW -->
                 <div id="guestProfileContent">
 
                     <div class="guest-profile-message">
                         <p class="profile-menu-title">Welcome!</p>
-                        <p>
-                            Please sign in to access your account
-                            and orders.
-                        </p>
+                        <p>Please sign in to access your account and orders.</p>
                     </div>
 
                     <a href="./login.html" id="profileSignInLink">
@@ -176,7 +135,6 @@
 
                 </div>
 
-                <!-- AUTHENTICATED CUSTOMER VIEW -->
                 <div id="authenticatedProfileContent" hidden>
 
                     <div class="profile-picture-section">
@@ -194,19 +152,14 @@
 
                         <label for="profilePictureInput"
                                class="upload-picture-button">
-
-                            <span class="material-symbols-outlined">
-                                photo_camera
-                            </span>
-
+                            <span class="material-symbols-outlined">photo_camera</span>
                             Upload Profile Picture
                         </label>
 
-                        <input
-                            type="file"
-                            id="profilePictureInput"
-                            accept="image/png, image/jpeg, image/webp"
-                            hidden>
+                        <input type="file"
+                               id="profilePictureInput"
+                               accept="image/png, image/jpeg, image/webp"
+                               hidden>
 
                         <button type="button"
                                 id="removeProfilePicture"
@@ -222,39 +175,28 @@
 
                     <p class="profile-email" id="profileEmail"></p>
 
-                    <a href="./account.html" id="accountLink">
-                        My Account
-                    </a>
+                    <a href="./account.html" id="accountLink">My Account</a>
 
                     <a href="#myOrders" id="myOrdersLink">
                         <span aria-hidden="true">📦</span>
                         My Orders
                     </a>
 
-                    <button type="button" id="logoutButton">
-                        Log out
-                    </button>
+                    <button type="button" id="logoutButton">Log out</button>
 
                 </div>
 
             </div>
 
         </div>
-        <!-- END CUSTOMER PROFILE -->
 
-        <!-- MOBILE MENU -->
-        <button
-            type="button"
-            class="menu-button"
-            id="menuButton"
-            aria-label="Toggle navigation menu"
-            aria-controls="nav"
-            aria-expanded="false">
-
-            <span class="material-symbols-outlined">
-                menu
-            </span>
-
+        <button type="button"
+                class="menu-button"
+                id="menuButton"
+                aria-label="Toggle navigation menu"
+                aria-controls="nav"
+                aria-expanded="false">
+            <span class="material-symbols-outlined">menu</span>
         </button>
 
     </div>
@@ -272,9 +214,7 @@
 
         <div class="hero-content">
 
-            <span class="hero-eyebrow">
-                WELCOME TO
-            </span>
+            <span class="hero-eyebrow">WELCOME TO</span>
 
             <h2>Clarita's Collection</h2>
 
@@ -293,15 +233,8 @@
         </div>
 
         <div class="heroBtn">
-
-            <a href="#products" class="primaryBtn">
-                Shop Products
-            </a>
-
-            <a href="#categories" class="secondaryBtn">
-                Explore Categories
-            </a>
-
+            <a href="#products" class="primaryBtn">Shop Products</a>
+            <a href="#categories" class="secondaryBtn">Explore Categories</a>
         </div>
 
     </section>
@@ -315,15 +248,12 @@
 
         <div class="search-box">
 
-            <input
-                type="search"
-                id="searchInput"
-                placeholder="Search for products"
-                aria-label="Search products">
+            <input type="search"
+                   id="searchInput"
+                   placeholder="Search for products"
+                   aria-label="Search products">
 
-            <button type="button" id="searchButton">
-                Search
-            </button>
+            <button type="button" id="searchButton">Search</button>
 
         </div>
 
@@ -337,49 +267,31 @@
     <section class="categories" id="categories">
 
         <div class="section-heading">
-
             <p>Shop by category</p>
-
             <h2>Explore Categories</h2>
-
         </div>
 
         <div class="category-buttons">
 
-            <button
-                type="button"
-                class="category-btn active"
-                data-category="all">
-                ALL
-            </button>
+            <button type="button"
+                    class="category-btn active"
+                    data-category="all">ALL</button>
 
-            <button
-                type="button"
-                class="category-btn"
-                data-category="fashion">
-                FASHION
-            </button>
+            <button type="button"
+                    class="category-btn"
+                    data-category="fashion">FASHION</button>
 
-            <button
-                type="button"
-                class="category-btn"
-                data-category="electronics">
-                ELECTRONICS
-            </button>
+            <button type="button"
+                    class="category-btn"
+                    data-category="electronics">ELECTRONICS</button>
 
-            <button
-                type="button"
-                class="category-btn"
-                data-category="kitchen tools">
-                KITCHEN TOOLS
-            </button>
+            <button type="button"
+                    class="category-btn"
+                    data-category="kitchen tools">KITCHEN TOOLS</button>
 
-            <button
-                type="button"
-                class="category-btn"
-                data-category="beauty">
-                BEAUTY
-            </button>
+            <button type="button"
+                    class="category-btn"
+                    data-category="beauty">BEAUTY</button>
 
         </div>
 
@@ -397,24 +309,14 @@
         <div class="flash-sale-heading">
 
             <div>
-
-                <span class="flash-sale-label">
-                    LIMITED-TIME OFFERS
-                </span>
-
+                <span class="flash-sale-label">LIMITED-TIME OFFERS</span>
                 <h2>🔥 Flash Sale</h2>
-
-                <p>
-                    Grab these special offers before they end!
-                </p>
-
+                <p>Grab these special offers before they end!</p>
             </div>
 
         </div>
 
-        <div class="flash-sale-grid" id="flashSaleGrid">
-            <!-- Active flash sale products load here -->
-        </div>
+        <div class="flash-sale-grid" id="flashSaleGrid"></div>
 
         <p id="flashSaleMessage"
            class="flash-sale-message"
@@ -434,22 +336,16 @@
              hidden>
 
         <div class="new-arrivals-heading">
-
             <span class="new-arrivals-line"></span>
-
             <h2>NEW ARRIVALS</h2>
-
             <span class="new-arrivals-line"></span>
-
         </div>
 
         <p class="new-arrivals-subtitle">
             Discover our latest products and fresh additions.
         </p>
 
-        <div class="new-arrivals-grid" id="newArrivalsGrid">
-            <!-- New arrival products load automatically from Supabase -->
-        </div>
+        <div class="new-arrivals-grid" id="newArrivalsGrid"></div>
 
     </section>
 
@@ -461,320 +357,203 @@
     <section class="product-section" id="products">
 
         <div class="section-heading">
-
             <p>THE CLARITA'S COLLECTION EDIT</p>
-
             <h2>Featured Products</h2>
-
         </div>
 
         <div class="products-grid" id="productsGrid">
 
-            <!-- PRODUCT 1 -->
             <article class="product-card"
                      data-category="electronics"
                      data-name="Airfryer">
 
                 <div class="product-image">
+                    <img src="./images/Airfryer.jpeg" alt="Air Fryer">
 
-                    <img src="./images/Airfryer.jpeg"
-                         alt="Air Fryer">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Air Fryer">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Air Fryer">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Electronics
-                    </p>
-
+                    <p class="products-category">Electronics</p>
                     <h3>Air Fryer</h3>
-
                     <p class="product-description">
                         Start your morning right! Crispy outside,
                         soft inside. With 6 browning levels and
                         auto shut-off, you get perfect bread every
                         time. Saves time and power.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵750</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Airfryer"
-                        data-price="750">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Airfryer"
+                            data-price="750">Add to cart</button>
                 </div>
 
             </article>
 
 
-            <!-- PRODUCT 2 -->
             <article class="product-card"
                      data-category="electronics"
                      data-name="Blender">
 
                 <div class="product-image">
+                    <img src="./images/Blender.jpeg" alt="Blender">
 
-                    <img src="./images/Blender.jpeg"
-                         alt="Blender">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Favourite Blender">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Favourite Blender">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Electronics
-                    </p>
-
+                    <p class="products-category">Electronics</p>
                     <h3>Blender</h3>
-
                     <p class="product-description">
                         A useful kitchen appliance for blending
                         ingredients and preparing drinks and
                         smoothies.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵400</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Blender"
-                        data-price="400">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Blender"
+                            data-price="400">Add to cart</button>
                 </div>
 
             </article>
 
 
-            <!-- PRODUCT 3 -->
             <article class="product-card"
                      data-category="electronics"
                      data-name="Kettle">
 
                 <div class="product-image">
+                    <img src="./images/Kettle.jpeg" alt="Kettle">
 
-                    <img src="./images/Kettle.jpeg"
-                         alt="Kettle">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Kettle">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Kettle">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Electronics
-                    </p>
-
+                    <p class="products-category">Electronics</p>
                     <h3>Kettle</h3>
-
                     <p class="product-description">
                         A practical electric kettle for quickly
                         heating water for tea, coffee and other
                         everyday needs.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵250</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Kettle"
-                        data-price="250">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Kettle"
+                            data-price="250">Add to cart</button>
                 </div>
 
             </article>
 
 
-            <!-- PRODUCT 4 -->
             <article class="product-card"
                      data-category="kitchen tools"
                      data-name="Cutlery Set">
 
                 <div class="product-image">
+                    <img src="./Cutlery Set.jpeg" alt="Cutlery Set">
 
-                    <img src="./Cutlery Set.jpeg"
-                         alt="Cutlery Set">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Favourite Cutlery Set">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Favourite Cutlery Set">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Kitchen Tools
-                    </p>
-
+                    <p class="products-category">Kitchen Tools</p>
                     <h3>Cutlery Set</h3>
-
                     <p class="product-description">
                         A useful cutlery set for serving and
                         enjoying meals.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵300</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Cutlery Set"
-                        data-price="300">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Cutlery Set"
+                            data-price="300">Add to cart</button>
                 </div>
 
             </article>
 
 
-            <!-- PRODUCT 5 -->
             <article class="product-card"
                      data-category="kitchen tools"
                      data-name="Bowls">
 
                 <div class="product-image">
+                    <img src="./Bowls.jpeg" alt="Bowls">
 
-                    <img src="./Bowls.jpeg"
-                         alt="Bowls">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Bowls">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Bowls">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Kitchen Tools
-                    </p>
-
+                    <p class="products-category">Kitchen Tools</p>
                     <h3>Bowl</h3>
-
                     <p class="product-description">
                         Beautiful bowls for serving food and
                         complementing your kitchen and dining table.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵1200</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Bowls"
-                        data-price="1200">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Bowls"
+                            data-price="1200">Add to cart</button>
                 </div>
 
             </article>
 
 
-            <!-- PRODUCT 6 -->
             <article class="product-card"
                      data-category="electronics"
                      data-name="Juicer Mixer">
 
                 <div class="product-image">
+                    <img src="./Juicer.jpeg" alt="Juicer">
 
-                    <img src="./Juicer.jpeg"
-                         alt="Juicer">
-
-                    <button
-                        type="button"
-                        class="favourite-button"
-                        aria-label="Juicer">
-                        💖
-                    </button>
-
+                    <button type="button"
+                            class="favourite-button"
+                            aria-label="Juicer">💖</button>
                 </div>
 
                 <div class="product-info">
-
-                    <p class="products-category">
-                        Electronics
-                    </p>
-
+                    <p class="products-category">Electronics</p>
                     <h3>Juicer Mixer</h3>
-
                     <p class="product-description">
                         Prepare juice, smoothies and blended
                         ingredients conveniently at home.
                     </p>
-
                 </div>
 
                 <div class="product-buttom">
-
                     <strong>GH₵400</strong>
-
-                    <button
-                        type="button"
-                        class="add-to-cart"
-                        data-name="Juicer Mixer"
-                        data-price="400">
-                        Add to cart
-                    </button>
-
+                    <button type="button"
+                            class="add-to-cart"
+                            data-name="Juicer Mixer"
+                            data-price="400">Add to cart</button>
                 </div>
 
             </article>
@@ -796,44 +575,26 @@
              aria-labelledby="cartTitle">
 
             <div class="cart-header">
-
                 <h2 id="cartTitle">Your Cart</h2>
-
-                <button
-                    type="button"
-                    id="closeCart"
-                    aria-label="Close cart">
-                    &times;
-                </button>
-
+                <button type="button"
+                        id="closeCart"
+                        aria-label="Close cart">&times;</button>
             </div>
 
             <div class="cart-items" id="cartItem">
-
-                <p class="empty-cart">
-                    Your cart is empty.
-                </p>
-
+                <p class="empty-cart">Your cart is empty.</p>
             </div>
 
             <div class="cart-footer">
 
                 <div class="cart-total">
-
                     <span>Total:</span>
-
-                    <strong id="cartTotal">
-                        GH₵0
-                    </strong>
-
+                    <strong id="cartTotal">GH₵0</strong>
                 </div>
 
-                <button
-                    type="button"
-                    class="checkout-button"
-                    id="checkoutButton">
-                    Checkout
-                </button>
+                <button type="button"
+                        class="checkout-button"
+                        id="checkoutButton">Checkout</button>
 
             </div>
 
@@ -843,7 +604,7 @@
 
 
     <!-- =========================================
-         PAYSTACK CHECKOUT
+         CHECKOUT / PAYMENT
     ========================================= -->
 
     <div class="payment-overlay" id="paymentOverlay" hidden>
@@ -856,68 +617,50 @@
             <div class="payment-header">
 
                 <div>
-
                     <span class="checkout-subtitle">
                         CLARITA'S SECURE CHECKOUT
                     </span>
 
-                    <h2 id="paymentTitle">
-                        Complete Your Order
-                    </h2>
-
+                    <h2 id="paymentTitle">Complete Your Order</h2>
                 </div>
 
-                <button
-                    type="button"
-                    id="closePayment"
-                    aria-label="Close checkout">
-                    &times;
-                </button>
+                <button type="button"
+                        id="closePayment"
+                        aria-label="Close checkout">&times;</button>
 
             </div>
 
 
             <!-- ORDER SUMMARY -->
+
             <div class="payment-order">
 
                 <div>
-
                     <p>Order Total</p>
-
-                    <strong id="paymentTotal">
-                        GH₵0.00
-                    </strong>
-
+                    <strong id="paymentTotal">GH₵0.00</strong>
                 </div>
 
                 <div>
-
                     <p>Order Reference</p>
-
                     <span id="paymentReference">
                         Generated during checkout
                     </span>
-
                 </div>
 
             </div>
 
 
             <!-- CUSTOMER INFORMATION -->
+
             <div class="customer-details">
 
                 <div class="checkout-section-heading">
 
-                    <span class="material-symbols-outlined">
-                        person
-                    </span>
+                    <span class="material-symbols-outlined">person</span>
 
                     <div>
-
                         <h3>Customer Information</h3>
-
                         <p>Enter your contact details.</p>
-
                     </div>
 
                 </div>
@@ -927,39 +670,37 @@
                     Full Name <span>*</span>
                 </label>
 
-                <input
-                    type="text"
-                    id="customerName"
-                    placeholder="e.g. John Mensah"
-                    autocomplete="name"
-                    required>
+                <input type="text"
+                       id="customerName"
+                       placeholder="e.g. John Mensah"
+                       autocomplete="name"
+                       required>
 
 
                 <label for="customerEmail">
                     Email Address <span>*</span>
                 </label>
 
-                <input
-                    type="email"
-                    id="customerEmail"
-                    placeholder="e.g. john@gmail.com"
-                    autocomplete="email"
-                    required>
+                <input type="email"
+                       id="customerEmail"
+                       placeholder="e.g. john@gmail.com"
+                       autocomplete="email"
+                       required>
 
 
                 <label for="customerPhone">
                     Phone Number <span>*</span>
                 </label>
 
-                <input
-                    type="tel"
-                    id="customerPhone"
-                    placeholder="e.g. 0241234567"
-                    autocomplete="tel"
-                    required>
+                <input type="tel"
+                       id="customerPhone"
+                       placeholder="e.g. 0241234567"
+                       autocomplete="tel"
+                       required>
 
 
                 <!-- DELIVERY INFORMATION -->
+
                 <div class="checkout-section-heading delivery-heading">
 
                     <span class="material-symbols-outlined">
@@ -967,117 +708,247 @@
                     </span>
 
                     <div>
-
                         <h3>Delivery Information</h3>
-
-                        <p>
-                            Where should we deliver your order?
-                        </p>
-
+                        <p>Where should we deliver your order?</p>
                     </div>
 
                 </div>
 
 
-                <!-- TOWN / CITY: REGION SELECTOR REMOVED -->
                 <label for="customerCity">
                     Town / City <span>*</span>
                 </label>
 
-                <input
-                    type="text"
-                    id="customerCity"
-                    placeholder="Enter your town or city"
-                    autocomplete="address-level2"
-                    required>
+                <input type="text"
+                       id="customerCity"
+                       placeholder="Enter your town or city"
+                       autocomplete="address-level2"
+                       required>
 
 
                 <label for="customerDigitalAddress">
                     GhanaPost GPS Address
                 </label>
 
-                <input
-                    type="text"
-                    id="customerDigitalAddress"
-                    placeholder="e.g. GA-123-4567">
+                <input type="text"
+                       id="customerDigitalAddress"
+                       placeholder="e.g. GA-123-4567">
 
 
                 <label for="deliveryAddress">
                     House Address / Street <span>*</span>
                 </label>
 
-                <textarea
-                    id="deliveryAddress"
-                    placeholder="Enter your house number, street name or residential area"
-                    rows="3"
-                    autocomplete="street-address"
-                    required></textarea>
+                <textarea id="deliveryAddress"
+                          placeholder="Enter your house number, street name or residential area"
+                          rows="3"
+                          autocomplete="street-address"
+                          required></textarea>
 
 
-                <label for="deliveryLandmark">
-                    Nearby Landmark
-                </label>
+                <label for="deliveryLandmark">Nearby Landmark</label>
 
-                <input
-                    type="text"
-                    id="deliveryLandmark"
-                    placeholder="e.g. Near the community hospital">
+                <input type="text"
+                       id="deliveryLandmark"
+                       placeholder="e.g. Near the community hospital">
 
 
                 <label for="deliveryInstructions">
                     Additional Delivery Instructions
                 </label>
 
-                <textarea
-                    id="deliveryInstructions"
-                    placeholder="Any special directions for finding your location?"
-                    rows="2"></textarea>
+                <textarea id="deliveryInstructions"
+                          placeholder="Any special directions for finding your location?"
+                          rows="2"></textarea>
 
             </div>
 
 
-            <!-- PAYMENT INFORMATION -->
+            <!-- =====================================
+                 PAYMENT METHOD SELECTION
+            ====================================== -->
+
             <div class="checkout-section-heading payment-heading">
 
-                <span class="material-symbols-outlined">
-                    payments
-                </span>
+                <span class="material-symbols-outlined">payments</span>
 
                 <div>
-
                     <h3>Payment Information</h3>
-
-                    <p>
-                        Select your preferred payment network.
-                    </p>
-
+                    <p>Select your preferred payment method.</p>
                 </div>
 
             </div>
 
 
-            <label for="paymentNetwork">
-                Mobile Money Network <span>*</span>
+            <label for="paymentMethod">
+                Choose Payment Method <span>*</span>
             </label>
 
-            <select id="paymentNetwork" required>
+            <select id="paymentMethod" required>
 
-                <option value="">Select your network</option>
+                <option value="paystack">
+                    Paystack (Card / Mobile Money)
+                </option>
 
-                <option value="mtn">MTN MoMo</option>
-                <option value="telecel">Telecel Cash</option>
-                <option value="at">AT Money</option>
+                <option value="manual_momo">
+                    Manual Mobile Money
+                </option>
 
             </select>
 
 
+            <!-- =====================================
+                 PAYSTACK PAYMENT OPTION
+            ====================================== -->
+
+            <div id="paystackNetworkGroup">
+
+                <label for="paymentNetwork">
+                    Mobile Money Network <span>*</span>
+                </label>
+
+                <select id="paymentNetwork" required>
+
+                    <option value="">Select your network</option>
+                    <option value="mtn">MTN MoMo</option>
+                    <option value="telecel">Telecel Cash</option>
+                    <option value="at">AT Money</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =====================================
+                 MANUAL MOBILE MONEY OPTION
+            ====================================== -->
+
+            <div id="manualMomoFields" hidden>
+
+                <div class="manual-momo-panel">
+
+                    <div class="manual-momo-panel-heading">
+                        <span class="material-symbols-outlined">
+                            account_balance_wallet
+                        </span>
+
+                        <div>
+                            <h3>Manual Mobile Money Payment</h3>
+                            <p>
+                                Send the exact order amount to the
+                                receiving account below.
+                            </p>
+                        </div>
+                    </div>
+
+
+                    <!-- RECEIVING ACCOUNT DETAILS -->
+
+                    <div id="manualMomoReceivingDetails">
+
+                        <p class="manual-momo-loading"
+                           id="manualMomoLoading">
+                            Loading payment account details...
+                        </p>
+
+                        <div id="manualMomoAccountDetails" hidden>
+
+                            <div class="manual-momo-detail-row">
+                                <span>Network</span>
+                                <strong id="manualMomoReceivingNetwork">—</strong>
+                            </div>
+
+                            <div class="manual-momo-detail-row">
+                                <span>Account Name</span>
+                                <strong id="manualMomoReceivingName">—</strong>
+                            </div>
+
+                            <div class="manual-momo-detail-row">
+                                <span>MoMo Number</span>
+                                <strong id="manualMomoReceivingNumber">—</strong>
+                            </div>
+
+                            <div class="manual-momo-detail-row">
+                                <span>Amount to Send</span>
+                                <strong id="manualMomoReceivingAmount">GH₵0.00</strong>
+                            </div>
+
+                        </div>
+
+                        <p id="manualMomoUnavailable"
+                           class="manual-momo-error"
+                           role="status"
+                           hidden>
+                            Manual Mobile Money is currently unavailable.
+                            Please choose Paystack or contact the store.
+                        </p>
+
+                    </div>
+
+
+                    <div class="manual-momo-instructions">
+
+                        <strong>Important payment instructions</strong>
+
+                        <ol>
+                            <li>Send the exact amount shown above.</li>
+                            <li>Use the receiving account displayed above.</li>
+                            <li>Complete the transfer on your MoMo phone.</li>
+                            <li>Enter the transaction details below.</li>
+                            <li>Your order will remain pending until the administrator verifies payment.</li>
+                        </ol>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SENDER NAME -->
+
+                <label for="momoSenderName">
+                    Name of MoMo Account Holder <span>*</span>
+                </label>
+
+                <input type="text"
+                       id="momoSenderName"
+                       placeholder="Enter the name used to send payment"
+                       maxlength="150"
+                       autocomplete="name">
+
+
+                <!-- TRANSACTION ID -->
+
+                <label for="momoTransactionId">
+                    MoMo Transaction ID <span>*</span>
+                </label>
+
+                <input type="text"
+                       id="momoTransactionId"
+                       placeholder="Enter your MoMo transaction ID"
+                       maxlength="100"
+                       autocomplete="off">
+
+
+                <p class="payment-warning">
+                    Submitting a transaction ID does not automatically
+                    confirm payment. Your payment must be checked and
+                    approved by the administrator.
+                </p>
+
+            </div>
+
+
+            <!-- PAYMENT SUBMISSION BUTTON -->
+
             <button type="button" id="confirmPaymentInstructions">
 
-                <span class="material-symbols-outlined">
+                <span class="material-symbols-outlined" id="confirmPaymentIcon">
                     lock
                 </span>
 
-                Pay Securely with Paystack
+                <span id="confirmPaymentButtonText">
+                    Pay Securely with Paystack
+                </span>
 
             </button>
 
@@ -1100,9 +971,7 @@
          CUSTOMER ORDERS POPUP
     ========================================= -->
 
-    <div class="orders-overlay"
-         id="myOrders"
-         hidden>
+    <div class="orders-overlay" id="myOrders" hidden>
 
         <section class="orders-modal"
                  role="dialog"
@@ -1118,13 +987,8 @@
                     </span>
 
                     <div>
-
                         <h2 id="ordersTitle">My Orders</h2>
-
-                        <p>
-                            View and track your purchases.
-                        </p>
-
+                        <p>View and track your purchases.</p>
                     </div>
 
                 </div>
@@ -1132,28 +996,21 @@
 
                 <div class="orders-header-actions">
 
-                    <button
-                        type="button"
-                        id="refreshOrdersBtn"
-                        class="refresh-orders-btn"
-                        title="Refresh orders">
+                    <button type="button"
+                            id="refreshOrdersBtn"
+                            class="refresh-orders-btn"
+                            title="Refresh orders">
 
-                        <span class="material-symbols-outlined">
-                            refresh
-                        </span>
-
+                        <span class="material-symbols-outlined">refresh</span>
                         <span>Refresh</span>
 
                     </button>
 
 
-                    <button
-                        type="button"
-                        id="closeOrdersBtn"
-                        class="close-orders-btn"
-                        aria-label="Close My Orders">
-                        &times;
-                    </button>
+                    <button type="button"
+                            id="closeOrdersBtn"
+                            class="close-orders-btn"
+                            aria-label="Close My Orders">&times;</button>
 
                 </div>
 
@@ -1164,26 +1021,18 @@
                class="orders-message"
                role="status"
                aria-live="polite">
-
                 Loading your orders...
-
             </p>
 
 
-            <div id="myOrdersList"
-                 class="my-orders-list">
-            </div>
+            <div id="myOrdersList" class="my-orders-list"></div>
 
 
             <div class="orders-modal-footer">
 
-                <span class="material-symbols-outlined">
-                    verified_user
-                </span>
+                <span class="material-symbols-outlined">verified_user</span>
 
-                <p>
-                    Your order information is securely retrieved.
-                </p>
+                <p>Your order information is securely retrieved.</p>
 
             </div>
 
@@ -1203,64 +1052,46 @@
     <div class="footer-content">
 
         <div>
-
             <h2>CLARITA'S COLLECTION</h2>
-
             <p>
                 Style, quality and everyday essentials —
                 all in one place.
             </p>
-
         </div>
 
 
         <div>
-
             <h3>Quick Links</h3>
-
             <a href="#home">Home</a>
             <a href="#products">Products</a>
             <a href="#categories">Categories</a>
-
         </div>
 
 
         <div>
-
             <h3>Contact</h3>
 
             <p>
-
                 Email:
-
                 <a href="mailto:bobeng2545@gmail.com">
                     bobeng2545@gmail.com
                 </a>
-
             </p>
 
             <p>
-
                 Phone:
-
-                <a href="tel:+233537358151">
-                    0537358151
-                </a>
-
+                <a href="tel:+233537358151">0537358151</a>
             </p>
-
         </div>
 
     </div>
 
 
     <div class="copyright">
-
         <p>
             &copy; 2026 Clarita's Collection.
             All Rights Reserved.
         </p>
-
     </div>
 
 </footer>
@@ -1274,7 +1105,7 @@
 
 
 <!-- =========================================
-     EXISTING STOREFRONT JAVASCRIPT
+     STOREFRONT JAVASCRIPT
 ========================================= -->
 
 <script src="./main.js"></script>
@@ -1284,18 +1115,16 @@
      FLOATING WHATSAPP BUTTON
 ========================================= -->
 
-<a
-    href="https://wa.me/233592680344?text=Hello%20Clarita%27s%20Collection%2C%20I%20need%20assistance%20with%20an%20order."
-    class="whatsapp-float"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Chat with us on WhatsApp">
+<a href="https://wa.me/233592680344?text=Hello%20Clarita%27s%20Collection%2C%20I%20need%20assistance%20with%20an%20order."
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with us on WhatsApp">
 
     <svg viewBox="0 0 32 32" aria-hidden="true">
 
-        <path
-            fill="currentColor"
-            d="M16.02 3C8.85 3 3.02 8.82 3.02 15.99c0 2.29.6 4.53 1.75 6.5L3 29l6.67-1.75a13 13 0 0 0 6.34 1.62h.01C23.19 28.87 29 23.05 29 15.89A12.9 12.9 0 0 0 16.02 3zm0 23.68h-.01a10.7 10.7 0 0 1-5.46-1.5l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.65 10.65 0 0 1-1.63-5.74c0-5.88 4.78-10.66 10.66-10.66a10.6 10.6 0 0 1 7.54 3.13 10.6 10.6 0 0 1 3.12 7.54c0 5.88-4.79 10.68-10.68 10.68zm5.85-8c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.26-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.61-1.9-1.8-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.4-.26-.62-.52-.53-.73-.54h-.62c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.68 0 1.58 1.16 3.11 1.32 3.32.16.21 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.3-.21-.62-.37z"/>
+        <path fill="currentColor"
+              d="M16.02 3C8.85 3 3.02 8.82 3.02 15.99c0 2.29.6 4.53 1.75 6.5L3 29l6.67-1.75a13 13 0 0 0 6.34 1.62h.01C23.19 28.87 29 23.05 29 15.89A12.9 12.9 0 0 0 16.02 3zm0 23.68h-.01a10.7 10.7 0 0 1-5.46-1.5l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.65 10.65 0 0 1-1.63-5.74c0-5.88 4.78-10.66 10.66-10.66a10.6 10.6 0 0 1 7.54 3.13 10.6 10.6 0 0 1 3.12 7.54c0 5.88-4.79 10.68-10.68 10.68zm5.85-8c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.26-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.61-1.9-1.8-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.4-.26-.62-.52-.53-.73-.54h-.62c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.68 0 1.58 1.16 3.11 1.32 3.32.16.21 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.3-.21-.62-.37z"/>
 
     </svg>
 
@@ -1308,64 +1137,47 @@
 
 <div class="customer-ai-widget" id="customerAIWidget">
 
-    <button
-        type="button"
-        class="customer-ai-launcher"
-        id="customerAILauncher"
-        aria-label="Open AI shopping assistant"
-        aria-expanded="false">
+    <button type="button"
+            class="customer-ai-launcher"
+            id="customerAILauncher"
+            aria-label="Open AI shopping assistant"
+            aria-expanded="false">
 
-        <span class="material-symbols-outlined">
-            smart_toy
-        </span>
-
-        <span class="customer-ai-launcher-text">
-            Ask AI
-        </span>
+        <span class="material-symbols-outlined">smart_toy</span>
+        <span class="customer-ai-launcher-text">Ask AI</span>
 
     </button>
 
 
-    <section
-        class="customer-ai-panel"
-        id="customerAIPanel"
-        aria-label="Shopping AI assistant"
-        hidden>
+    <section class="customer-ai-panel"
+             id="customerAIPanel"
+             aria-label="Shopping AI assistant"
+             hidden>
 
         <div class="customer-ai-header">
 
             <div class="customer-ai-avatar">
-
-                <span class="material-symbols-outlined">
-                    smart_toy
-                </span>
-
+                <span class="material-symbols-outlined">smart_toy</span>
             </div>
 
 
             <div class="customer-ai-header-info">
-
                 <h3>Clarita's AI Assistant</h3>
 
                 <p>
-
                     <span class="customer-ai-online-dot"></span>
-
                     Your shopping assistant
-
                 </p>
-
             </div>
 
 
             <div class="customer-ai-header-actions">
 
-                <button
-                    type="button"
-                    class="customer-ai-clear"
-                    id="customerAIClear"
-                    aria-label="Clear conversation"
-                    title="Clear conversation">
+                <button type="button"
+                        class="customer-ai-clear"
+                        id="customerAIClear"
+                        aria-label="Clear conversation"
+                        title="Clear conversation">
 
                     <span class="material-symbols-outlined">
                         delete_sweep
@@ -1374,16 +1186,13 @@
                 </button>
 
 
-                <button
-                    type="button"
-                    class="customer-ai-close"
-                    id="customerAIClose"
-                    aria-label="Close AI assistant"
-                    title="Close assistant">
+                <button type="button"
+                        class="customer-ai-close"
+                        id="customerAIClose"
+                        aria-label="Close AI assistant"
+                        title="Close assistant">
 
-                    <span class="material-symbols-outlined">
-                        close
-                    </span>
+                    <span class="material-symbols-outlined">close</span>
 
                 </button>
 
@@ -1392,22 +1201,16 @@
         </div>
 
 
-        <div
-            class="customer-ai-messages"
-            id="customerAIMessages"
-            aria-live="polite"
-            aria-relevant="additions">
+        <div class="customer-ai-messages"
+             id="customerAIMessages"
+             aria-live="polite"
+             aria-relevant="additions">
 
             <div class="customer-ai-message assistant">
 
                 <div class="customer-ai-message-avatar">
-
-                    <span class="material-symbols-outlined">
-                        smart_toy
-                    </span>
-
+                    <span class="material-symbols-outlined">smart_toy</span>
                 </div>
-
 
                 <div class="customer-ai-message-content">
 
@@ -1419,9 +1222,7 @@
                         and answer your shopping questions.
                     </p>
 
-                    <p>
-                        What would you like help with today?
-                    </p>
+                    <p>What would you like help with today?</p>
 
                 </div>
 
@@ -1432,57 +1233,46 @@
 
         <div class="customer-ai-suggestions">
 
-            <button
-                type="button"
-                data-ai-question="Help me find a product.">
+            <button type="button"
+                    data-ai-question="Help me find a product.">
                 Find a product
             </button>
 
-            <button
-                type="button"
-                data-ai-question="Help me compare products.">
+            <button type="button"
+                    data-ai-question="Help me compare products.">
                 Compare products
             </button>
 
-            <button
-                type="button"
-                data-ai-question="How can I get help with delivery?">
+            <button type="button"
+                    data-ai-question="How can I get help with delivery?">
                 Delivery help
             </button>
 
         </div>
 
 
-        <form class="customer-ai-input-area"
-              id="customerAIForm">
+        <form class="customer-ai-input-area" id="customerAIForm">
 
-            <input
-                type="text"
-                id="customerAIInput"
-                placeholder="Ask me anything..."
-                autocomplete="off"
-                maxlength="1000"
-                aria-label="Type your question"
-                required>
+            <input type="text"
+                   id="customerAIInput"
+                   placeholder="Ask me anything..."
+                   autocomplete="off"
+                   maxlength="1000"
+                   aria-label="Type your question"
+                   required>
 
+            <button type="submit"
+                    id="customerAISend"
+                    aria-label="Send message">
 
-            <button
-                type="submit"
-                id="customerAISend"
-                aria-label="Send message">
-
-                <span class="material-symbols-outlined">
-                    send
-                </span>
+                <span class="material-symbols-outlined">send</span>
 
             </button>
 
         </form>
 
 
-        <p class="customer-ai-footer">
-            Clarita's AI Assistant
-        </p>
+        <p class="customer-ai-footer">Clarita's AI Assistant</p>
 
     </section>
 
