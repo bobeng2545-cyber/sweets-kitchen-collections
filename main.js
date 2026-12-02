@@ -4903,6 +4903,34 @@ confirmButton.addEventListener(
             return;
         }
 
+       
+/* =========================================
+   VERIFY PAYMENT METHOD AVAILABILITY
+========================================= */
+
+if (!paymentSettingsLoaded) {
+
+    await loadManualMomoReceivingDetails();
+
+}
+
+if (!paymentSettingsLoaded) {
+
+    alert(
+        "Payment settings could not be loaded. Please refresh the page and try again."
+    );
+
+    return;
+}
+
+if (!paystackEnabled && !manualMomoAvailable) {
+
+    alert(
+        "The store is currently not accepting online payments. Please contact the store."
+    );
+
+    return;
+}
 
         
 /* =========================================
@@ -5144,6 +5172,17 @@ if (selectedPaymentMethod === "manual_momo") {
     return;
 }
 
+           if (!paystackEnabled) {
+              
+              alert(
+                 "Paystack payments are currently disabled. Please select Manual Mobile Money if it is available."
+              );
+              
+              await updatePaymentMethodDisplay();
+              
+              return;
+           }
+           
                 /* =========================================
                    INITIALIZE PAYSTACK PAYMENT
                 ========================================= */
