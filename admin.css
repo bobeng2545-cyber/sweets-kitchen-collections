@@ -2720,3 +2720,93 @@ body.dark-mode #momoSettingsMessage {
         width: 100%;
     }
 }
+
+
+/* =========================================================
+   PAYSTACK PAYMENT SETTINGS
+========================================================= */
+
+.paystack-settings-card {
+    width: 100%;
+    padding: 22px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+/* Paystack heading */
+
+.paystack-settings-card h3 {
+    margin: 0 0 10px;
+    color: #102b50;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Paystack description */
+
+.paystack-settings-description {
+    margin: 0 0 20px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Enable Paystack option */
+
+.paystack-enable-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Enable Paystack label */
+
+.paystack-enable-option label {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Paystack checkbox */
+
+.paystack-enable-option input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: #087443;
+    cursor: pointer;
+}
+
+/* Paystack information message */
+
+#paystackSettingsMessage {
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+
+    .paystack-settings-card {
+        padding: 16px;
+    }
+
+    .paystack-settings-card h3 {
+        font-size: 16px;
+    }
+
+    .paystack-enable-option {
+        align-items: flex-start;
+    }
+}
