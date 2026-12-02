@@ -4857,7 +4857,14 @@ async function updatePaymentMethodDisplay() {
 // Listen for payment method changes.
 paymentMethod.addEventListener(
     "change",
-    updatePaymentMethodDisplay
+    function () {
+
+        updatePaymentMethodDisplay();
+
+        // Recalculate checkout total using the selected payment method.
+        updateCheckoutTotal();
+
+    }
 );
 
 
