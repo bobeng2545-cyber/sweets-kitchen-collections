@@ -6669,7 +6669,7 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
 
 /* =====================================================
    CLARITA'S COLLECTION
-   PROFESSIONAL MANUAL MOBILE MONEY PAYMENT
+   PREMIUM WHITE, NAVY BLUE & SILVER PAYMENT DESIGN
 ===================================================== */
 
 #manualMomoFields {
@@ -6678,17 +6678,13 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     animation: manualMomoEntrance 0.4s ease both;
 }
 
-/* Main payment panel */
-
 .manual-momo-panel {
     padding: 22px;
-    background: linear-gradient(145deg, #fff8fb, #ffffff);
-    border: 1px solid #f0ccda;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(169, 0, 72, 0.07);
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(16, 43, 80, 0.06);
 }
-
-/* Panel heading */
 
 .manual-momo-panel-heading {
     display: flex;
@@ -6704,36 +6700,33 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #a90048;
+    background: #102b50;
     color: #ffffff;
-    border-radius: 14px;
+    border-radius: 12px;
     font-size: 25px;
 }
 
 .manual-momo-panel-heading h3 {
-    color: #a90048;
+    color: #102b50;
     font-size: 19px;
     font-weight: 800;
     margin: 0 0 7px;
 }
 
 .manual-momo-panel-heading p {
-    color: #78616c;
+    color: #68778b;
     font-size: 13px;
     line-height: 1.7;
     margin: 0;
 }
 
-/* Receiving account card */
-
 #manualMomoAccountDetails {
     display: grid;
     gap: 0;
     padding: 7px 18px;
-    background: linear-gradient(135deg, #a90048, #d52d75);
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(169, 0, 72, 0.18);
-    overflow: hidden;
+    background: #f3f6fa;
+    border: 1px solid #dce4ee;
+    border-radius: 13px;
 }
 
 #manualMomoAccountDetails[hidden] {
@@ -6746,7 +6739,7 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     align-items: center;
     gap: 15px;
     padding: 15px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid #dce4ee;
 }
 
 .manual-momo-detail-row:last-child {
@@ -6754,66 +6747,58 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
 }
 
 .manual-momo-detail-row span {
-    color: rgba(255, 255, 255, 0.78);
+    color: #68778b;
     font-size: 12px;
     font-weight: 600;
 }
 
 .manual-momo-detail-row strong {
-    color: #ffffff;
+    color: #102b50;
     font-size: 14px;
     font-weight: 800;
     text-align: right;
     overflow-wrap: anywhere;
 }
 
-/* Highlight amount */
-
 #manualMomoReceivingAmount {
+    color: #176b45;
     font-size: 21px;
     font-weight: 900;
-    color: #ffffff;
 }
-
-/* Loading message */
 
 .manual-momo-loading {
     padding: 14px;
     margin: 0;
-    background: #fceaf2;
-    border: 1px solid #f3c9da;
+    background: #f3f6fa;
+    border: 1px solid #dce4ee;
     border-radius: 10px;
-    color: #a90048;
+    color: #102b50;
     font-size: 13px;
     text-align: center;
 }
 
-/* Unavailable message */
-
 .manual-momo-error {
     padding: 14px;
     margin: 12px 0 0;
-    background: #fff0f0;
-    border: 1px solid #efcaca;
+    background: #fff3f2;
+    border: 1px solid #f0d0cd;
     border-radius: 10px;
-    color: #a12626;
+    color: #a12c27;
     font-size: 13px;
     line-height: 1.6;
 }
 
-/* Payment instructions */
-
 .manual-momo-instructions {
     margin-top: 20px;
     padding: 17px;
-    background: #ffffff;
-    border: 1px solid #f0dce4;
-    border-radius: 13px;
+    background: #f8fafc;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
 }
 
 .manual-momo-instructions > strong {
     display: block;
-    color: #a90048;
+    color: #102b50;
     font-size: 14px;
     font-weight: 800;
     margin-bottom: 12px;
@@ -6827,7 +6812,7 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
 .manual-momo-instructions li {
     padding-left: 5px;
     margin-bottom: 9px;
-    color: #5f4a54;
+    color: #526174;
     font-size: 13px;
     line-height: 1.65;
 }
@@ -6837,26 +6822,22 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
 }
 
 .manual-momo-instructions li::marker {
-    color: #a90048;
+    color: #3478d4;
     font-weight: 800;
 }
-
-/* Sender name and transaction ID labels */
 
 #manualMomoFields > label {
     display: block;
     margin-top: 20px;
     margin-bottom: 8px;
-    color: #35212b;
+    color: #26364b;
     font-size: 13px;
     font-weight: 750;
 }
 
 #manualMomoFields > label span {
-    color: #c0004f;
+    color: #d32f45;
 }
-
-/* Input fields */
 
 #manualMomoFields > input {
     display: block;
@@ -6864,29 +6845,24 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     min-height: 49px;
     padding: 12px 14px;
     background: #ffffff;
-    border: 1px solid #e7cbd6;
-    border-radius: 11px;
-    color: #30212a;
+    border: 1px solid #d5deea;
+    border-radius: 10px;
+    color: #26364b;
     font-size: 14px;
     outline: none;
     box-sizing: border-box;
-    transition: border-color 0.25s ease,
-                box-shadow 0.25s ease,
-                background 0.25s ease;
+    transition: border-color .25s ease, box-shadow .25s ease;
 }
 
 #manualMomoFields > input:focus {
-    border-color: #a90048;
-    background: #fffafd;
-    box-shadow: 0 0 0 3px rgba(169, 0, 72, 0.10);
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.12);
 }
 
 #manualMomoFields > input::placeholder {
-    color: #ad9ba3;
+    color: #9aa6b5;
     font-size: 13px;
 }
-
-/* Payment verification warning */
 
 .payment-warning {
     display: flex;
@@ -6894,16 +6870,14 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     gap: 10px;
     padding: 14px 15px;
     margin: 18px 0;
-    background: #fff5e6;
-    border: 1px solid #f0d4a8;
-    border-left: 4px solid #e49a24;
+    background: #fff8e9;
+    border: 1px solid #f0dfb9;
+    border-left: 4px solid #d99a28;
     border-radius: 10px;
-    color: #79521e;
+    color: #795b25;
     font-size: 12px;
     line-height: 1.75;
 }
-
-/* Submission button */
 
 #confirmPaymentInstructions {
     width: 100%;
@@ -6914,52 +6888,44 @@ body.dark-mode .new-arrivals-grid .product-buttom strong {
     gap: 10px;
     padding: 14px 18px;
     margin-top: 20px;
-    background: linear-gradient(135deg, #a90048, #d52d75);
+    background: #102b50;
     border: none;
-    border-radius: 12px;
+    border-radius: 11px;
     color: #ffffff;
     font-size: 14px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(169, 0, 72, 0.18);
-    transition: transform 0.2s ease,
-                box-shadow 0.2s ease,
-                opacity 0.2s ease;
+    box-shadow: 0 5px 14px rgba(16, 43, 80, 0.16);
+    transition: background .2s ease, transform .2s ease;
 }
 
 #confirmPaymentInstructions:hover {
+    background: #1b477c;
     transform: translateY(-2px);
-    box-shadow: 0 9px 22px rgba(169, 0, 72, 0.25);
 }
 
 #confirmPaymentInstructions:active {
-    transform: scale(0.98);
+    transform: scale(.98);
 }
 
 #confirmPaymentInstructions:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: not-allowed;
     transform: none;
 }
-
-/* Entrance animation */
 
 @keyframes manualMomoEntrance {
     from {
         opacity: 0;
         transform: translateY(12px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Mobile layout */
-
 @media (max-width: 600px) {
-
     .manual-momo-panel {
         padding: 16px;
         border-radius: 14px;
