@@ -500,114 +500,167 @@
 
 
 
-            <!-- ==================================
-                 2. ORDER MANAGEMENT
-            =================================== -->
+            
+<!-- ==================================
+     8. PAYMENT SETTINGS
+=================================== -->
 
-            <section
-                class="dashboard-section"
-                id="section-orders"
+<section
+    class="dashboard-section"
+    id="section-payment-settings"
+>
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Payment Settings</h2>
+            <p>
+                Control the payment methods available to your customers.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- PAYSTACK SETTINGS -->
+
+    <div class="content-card">
+
+        <h3>Paystack Payment Settings</h3>
+
+        <p>
+            Control whether customers can pay using Paystack
+            (Card and Mobile Money) during checkout.
+        </p>
+
+        <form id="paystackSettingsForm">
+
+            <label class="checkbox-row">
+
+                <input
+                    type="checkbox"
+                    id="paystackEnabled"
+                    checked
+                >
+
+                Enable Paystack Payments
+
+            </label>
+
+            <p class="table-message">
+                When disabled, Paystack will be hidden from the
+                customer's checkout payment options.
+            </p>
+
+            <p
+                id="paystackSettingsMessage"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <button
+                type="submit"
+                class="primary-button"
+                id="savePaystackSettingsButton"
+            >
+                Save Paystack Settings
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- MANUAL MOBILE MONEY SETTINGS -->
+
+    <div class="content-card">
+
+        <h3>Manual Mobile Money Settings</h3>
+
+        <p>
+            Configure the Mobile Money account customers can use
+            for manual payments.
+        </p>
+
+        <form id="momoSettingsForm">
+
+            <label class="checkbox-row">
+
+                <input
+                    type="checkbox"
+                    id="momoEnabled"
+                >
+
+                Enable Manual Mobile Money Payments
+
+            </label>
+
+
+            <label for="momoNetwork">
+                Mobile Money Network
+            </label>
+
+            <select id="momoNetwork" required>
+
+                <option value="">Select network</option>
+
+                <option value="mtn">MTN Mobile Money</option>
+
+                <option value="telecel">Telecel Cash</option>
+
+                <option value="at">AT Money</option>
+
+            </select>
+
+
+            <label for="momoAccountName">
+                Account Holder's Name
+            </label>
+
+            <input
+                type="text"
+                id="momoAccountName"
+                placeholder="Enter account holder's name"
+                maxlength="100"
+                required
             >
 
-                <div class="section-heading">
 
-                    <div>
+            <label for="momoNumber">
+                Receiving Mobile Money Number
+            </label>
 
-                        <h2>Order Management</h2>
-
-                        <p>
-                            Review customer orders and manage fulfilment.
-                        </p>
-
-                    </div>
-
-
-                    <button
-                        type="button"
-                        class="primary-button compact"
-                        id="refreshOrdersButton"
-                    >
-                        Refresh Orders
-                    </button>
-
-                </div>
+            <input
+                type="tel"
+                id="momoNumber"
+                placeholder="e.g. 0241234567"
+                maxlength="20"
+            >
 
 
-                <div class="content-card">
-
-                    <div class="toolbar">
-
-                        <input
-                            type="search"
-                            id="searchOrders"
-                            placeholder="Search by order reference..."
-                        >
-
-                        <select id="orderStatusFilter">
-
-                            <option value="">
-                                All order statuses
-                            </option>
-
-                            <option value="pending">Pending</option>
-
-                            <option value="preparing">Preparing</option>
-
-                            <option value="ready">Ready</option>
-
-                            <option value="delivered">Delivered</option>
-
-                            <option value="cancelled">Cancelled</option>
-
-                        </select>
-
-                    </div>
+            <p
+                id="momoSettingsMessage"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></p>
 
 
-                    <p
-                        id="ordersMessage"
-                        class="table-message"
-                        role="status"
-                    ></p>
+            <button
+                type="submit"
+                class="primary-button"
+                id="saveMomoSettingsButton"
+            >
+                Save Mobile Money Settings
+            </button>
 
+        </form>
 
-                    <div class="table-wrap">
+    </div>
 
-                        <table>
+</section>
 
-                            <thead>
-
-                                <tr>
-                                    <th>Order Reference</th>
-                                    <th>Date</th>
-                                    <th>Amount</th>
-                                    <th>Payment</th>
-                                    <th>Order Status</th>
-                                    <th>Action</th>
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody id="ordersTableBody">
-
-                                <tr>
-
-                                    <td colspan="6" class="empty-cell">
-                                        Orders will appear here.
-                                    </td>
-
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
-            </section>
 
 
 
