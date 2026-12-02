@@ -4974,6 +4974,97 @@ customerElements.closeProfile?.addEventListener("click", () => {
 
 
 /* =========================================================
+   PAYSTACK PAYMENT SETTINGS
+========================================================= */
+
+async function loadPaystackSettings() {
+    const form = $("paystackSettingsForm");
+    if (!form) return;
+
+    const message = $("paystackSettingsMessage");
+
+    try {
+        showMessage(message, "Loading Paystack settings...", "info");
+
+        const { data, error } = await supabase
+            .from("store_payment_settings")
+            .select("paystack_enabled")
+            .eq("id", true)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error("Payment settings record was not found.");
+        }
+
+        $("paystackEnabled").checked =
+            data.paystack_enabled !== false;
+
+        showMessage(message, "Paystack settings loaded.", "success");
+
+    } catch (error) {
+        console.error("PAYSTACK SETTINGS LOAD ERROR:", error);
+
+        showMessage(
+            message,
+            error.message || "Unable to load Paystack settings.",
+            "error"
+        );
+    }
+}
+
+
+$("paystackSettingsForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const enabled = $("paystackEnabled").checked;
+    const message = $("paystackSettingsMessage");
+    const saveButton = $("savePaystackSettingsButton");
+
+    setButtonLoading(saveButton, true, "Saving settings...");
+
+    try {
+        const { data, error } = await supabase
+            .from("store_payment_settings")
+            .update({
+                paystack_enabled: enabled,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", true)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error("Paystack settings were not saved.");
+        }
+
+        showMessage(
+            message,
+            enabled
+                ? "Paystack payments have been enabled."
+                : "Paystack payments have been disabled.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("PAYSTACK SETTINGS SAVE ERROR:", error);
+
+        showMessage(
+            message,
+            error.message || "Unable to save Paystack settings.",
+            "error"
+        );
+
+    } finally {
+        setButtonLoading(saveButton, false);
+    }
+});
+
+
+/* =========================================================
    MOBILE MONEY SETTINGS
 ========================================================= */
 
