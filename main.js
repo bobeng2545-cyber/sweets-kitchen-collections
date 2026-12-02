@@ -167,10 +167,14 @@ function loadStorefrontVisibility() {
                 .maybeSingle();
 
             if (error) {
-                throw error;
+               throw error;
             }
-
+           
             if (!data) {
+               throw new Error("Payment settings were not found.");
+            }
+           
+            paymentSettingsLoaded = true;
 
                 throw new Error(
                     "The storefront visibility setting was not found."
@@ -4548,11 +4552,15 @@ function updateCheckoutTotal() {
 }
 
 
+
 /* =========================================================
-   MANUAL MOBILE MONEY — LOAD ADMIN RECEIVING DETAILS
+   PAYMENT SETTINGS — LOAD ADMIN PAYMENT DETAILS
 ========================================================= */
 
 let manualMomoSettingsLoaded = false;
+let paystackEnabled = true;
+let paymentSettingsLoaded = false;
+let manualMomoAvailable = false;
 
 async function loadManualMomoReceivingDetails() {
 
@@ -4565,6 +4573,7 @@ async function loadManualMomoReceivingDetails() {
         const { data, error } = await supabaseClient
             .from("store_payment_settings")
             .select(`
+                paystack_enabled,
                 momo_enabled,
                 is_enabled,
                 momo_network,
@@ -4578,8 +4587,32 @@ async function loadManualMomoReceivingDetails() {
             throw error;
         }
 
+        if (!data) {
+            throw new Error("Payment settings were not found.");
+        }
+
+        // PAYSTACK AVAILABILITY
+
+        paystackEnabled = data.paystack_enabled !== false;
+
+        const paystackOption =
+            paymentMethod.querySelector('option[value="paystack"]');
+
+        if (paystackOption) {
+            paystackOption.disabled = !paystackEnabled;
+            paystackOption.hidden = !paystackEnabled;
+        }
+
+        manualMomoAvailable =
+           data.momo_enabled === true &&
+           data.is_enabled === true &&
+           Boolean(data.momo_network) &&
+           Boolean(data.momo_account_name) &&
+           Boolean(data.momo_number);
+
+        // MANUAL MOBILE MONEY AVAILABILITY
+
         if (
-            !data ||
             data.momo_enabled !== true ||
             data.is_enabled !== true ||
             !data.momo_network ||
@@ -4623,7 +4656,7 @@ async function loadManualMomoReceivingDetails() {
     } catch (error) {
 
         console.error(
-            "Unable to load Mobile Money receiving details:",
+            "Unable to load payment settings:",
             error
         );
 
@@ -4638,24 +4671,63 @@ async function loadManualMomoReceivingDetails() {
 }
 
 
+
+
 /* =========================================================
    PAYMENT METHOD SWITCHING
 ========================================================= */
 
 async function updatePaymentMethodDisplay() {
 
+    // Load payment settings before displaying available methods.
+    if (!paymentSettingsLoaded) {
+        await loadManualMomoReceivingDetails();
+    }
+
+    const manualMomoOption =
+        paymentMethod.querySelector('option[value="manual_momo"]');
+
+    // Control Manual Mobile Money availability.
+    if (manualMomoOption) {
+        manualMomoOption.disabled = !manualMomoAvailable;
+        manualMomoOption.hidden = !manualMomoAvailable;
+    }
+
+    // Control Paystack availability.
+    const paystackOption =
+        paymentMethod.querySelector('option[value="paystack"]');
+
+    if (paystackOption) {
+        paystackOption.disabled = !paystackEnabled;
+        paystackOption.hidden = !paystackEnabled;
+    }
+
+    // If the selected method is unavailable, select an available one.
+    if (
+        paymentMethod.value === "paystack" &&
+        !paystackEnabled
+    ) {
+        paymentMethod.value =
+            manualMomoAvailable ? "manual_momo" : "";
+    }
+
+    if (
+        paymentMethod.value === "manual_momo" &&
+        !manualMomoAvailable
+    ) {
+        paymentMethod.value =
+            paystackEnabled ? "paystack" : "";
+    }
+
     const selectedMethod = paymentMethod.value;
 
     const isManualMomo = selectedMethod === "manual_momo";
 
-    // Show or hide the Paystack network selector.
     paystackNetworkGroup.hidden = isManualMomo;
-
-    // Show or hide the manual Mobile Money section.
     manualMomoFields.hidden = !isManualMomo;
 
-    // Require the correct fields for the selected method.
-    paymentNetwork.required = !isManualMomo;
+    paymentNetwork.required =
+        selectedMethod === "paystack";
 
     momoSenderName.required = isManualMomo;
     momoTransactionId.required = isManualMomo;
@@ -4677,9 +4749,9 @@ async function updatePaymentMethodDisplay() {
             "Pay Securely with Paystack";
 
         confirmPaymentIcon.hidden = false;
-
     }
 }
+
 
 
 // Listen for payment method changes.
