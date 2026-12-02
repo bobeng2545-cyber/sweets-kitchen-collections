@@ -2890,3 +2890,123 @@ body.dark-mode #momoSettingsMessage {
     }
 }
 
+
+/* =========================================
+   FLOATING CIRCULAR ADMIN AI BUTTON
+   WHATSAPP-STYLE DESIGN
+========================================= */
+
+.admin-ai-widget {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 9999;
+}
+
+/* CIRCULAR AI LAUNCHER */
+
+.admin-ai-launcher {
+    width: 65px;
+    height: 65px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+
+    background: linear-gradient(135deg, #2563eb, #123b82);
+    color: #ffffff;
+
+    box-shadow:
+        0 5px 18px rgba(0, 0, 0, 0.22),
+        0 0 0 4px rgba(37, 99, 235, 0.12);
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+
+    position: relative;
+}
+
+/* AI ICON */
+
+.admin-ai-launcher .material-symbols-outlined {
+    font-size: 32px;
+    font-variation-settings:
+        'FILL' 1,
+        'wght' 600;
+}
+
+/* HIDE TEXT INSIDE CIRCLE */
+
+.admin-ai-launcher > span:not(.material-symbols-outlined) {
+    display: none;
+}
+
+/* HOVER EFFECT */
+
+.admin-ai-launcher:hover {
+    transform: scale(1.08);
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.28),
+        0 0 0 6px rgba(37, 99, 235, 0.15);
+}
+
+/* CLICK EFFECT */
+
+.admin-ai-launcher:active {
+    transform: scale(0.94);
+}
+
+/* FOCUS ACCESSIBILITY */
+
+.admin-ai-launcher:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 5px;
+}
+
+/* SMALL ONLINE INDICATOR */
+
+.admin-ai-launcher::after {
+    content: "";
+
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+
+    width: 13px;
+    height: 13px;
+
+    background: #22c55e;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .admin-ai-widget {
+        right: 16px;
+        bottom: 18px;
+    }
+
+    .admin-ai-launcher {
+        width: 60px;
+        height: 60px;
+    }
+
+    .admin-ai-launcher .material-symbols-outlined {
+        font-size: 29px;
+    }
+
+}
