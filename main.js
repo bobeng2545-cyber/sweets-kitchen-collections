@@ -4773,6 +4773,7 @@ async function loadManualMomoReceivingDetails() {
 
 
 
+
 /* =========================================================
    PAYMENT METHOD SWITCHING
 ========================================================= */
@@ -4850,19 +4851,18 @@ async function updatePaymentMethodDisplay() {
 
         confirmPaymentIcon.hidden = false;
     }
-}
 
+    // Recalculate after the final available payment method is selected.
+    updateCheckoutTotal();
+}
 
 
 // Listen for payment method changes.
 paymentMethod.addEventListener(
     "change",
-    function () {
+    async function () {
 
-        updatePaymentMethodDisplay();
-
-        // Recalculate checkout total using the selected payment method.
-        updateCheckoutTotal();
+        await updatePaymentMethodDisplay();
 
     }
 );
@@ -4872,6 +4872,7 @@ paymentMethod.addEventListener(
 paymentMethod.value = "paystack";
 
 updatePaymentMethodDisplay();
+
 
 
 /* =========================================
