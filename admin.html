@@ -28,9 +28,7 @@
 
 <body>
 
-    <!-- ==========================================
-         ADMIN LOGIN
-    =========================================== -->
+    <!-- ADMIN LOGIN -->
 
     <section class="login-screen" id="loginPanel">
 
@@ -87,16 +85,11 @@
     </section>
 
 
-    <!-- ==========================================
-         ADMIN DASHBOARD
-    =========================================== -->
+    <!-- ADMIN DASHBOARD -->
 
     <div class="admin-layout" id="dashboard" hidden>
 
-
-        <!-- ======================================
-             SIDEBAR
-        ======================================= -->
+        <!-- SIDEBAR -->
 
         <aside class="sidebar" id="sidebar">
 
@@ -116,9 +109,6 @@
 
                 <p class="nav-heading">MAIN MENU</p>
 
-
-                <!-- OVERVIEW -->
-
                 <button
                     type="button"
                     class="nav-link active"
@@ -128,9 +118,6 @@
                     Overview
                 </button>
 
-
-                <!-- ORDERS -->
-
                 <button
                     type="button"
                     class="nav-link"
@@ -138,12 +125,8 @@
                 >
                     <span class="material-symbols-outlined">shopping_bag</span>
                     Orders
-
                     <span class="nav-badge" id="navPendingCount">0</span>
                 </button>
-
-
-                <!-- PRODUCTS -->
 
                 <button
                     type="button"
@@ -154,9 +137,6 @@
                     Products
                 </button>
 
-
-                <!-- CATEGORIES -->
-
                 <button
                     type="button"
                     class="nav-link"
@@ -165,9 +145,6 @@
                     <span class="material-symbols-outlined">category</span>
                     Categories
                 </button>
-
-
-                <!-- FLASH SALES -->
 
                 <button
                     type="button"
@@ -178,9 +155,6 @@
                     Flash Sales
                 </button>
 
-
-                <!-- CUSTOMERS -->
-
                 <button
                     type="button"
                     class="nav-link"
@@ -189,9 +163,6 @@
                     <span class="material-symbols-outlined">groups</span>
                     Customers
                 </button>
-
-
-                <!-- PRINT RECEIPTS -->
 
                 <button
                     type="button"
@@ -202,32 +173,22 @@
                     Print Receipts
                 </button>
 
-
-                <!-- MOBILE MONEY SETTINGS -->
-
                 <button
                     type="button"
                     class="nav-link"
                     data-section="payment-settings"
                 >
                     <span class="material-symbols-outlined">account_balance</span>
-                    Mobile Money Settings
+                    Payment Settings
                 </button>
-
 
                 <p class="nav-heading management-heading">
                     MANAGEMENT
                 </p>
 
-
-                <!-- VIEW STORE -->
-
                 <a href="./index.html" class="nav-link store-link">
-
                     <span class="material-symbols-outlined">storefront</span>
-
                     View Store
-
                 </a>
 
             </nav>
@@ -243,29 +204,21 @@
 
                     <div class="admin-details">
 
-                        <strong id="adminName">
-                            Administrator
-                        </strong>
+                        <strong id="adminName">Administrator</strong>
 
-                        <span id="adminEmailDisplay">
-                            Store Manager
-                        </span>
+                        <span id="adminEmailDisplay">Store Manager</span>
 
                     </div>
 
                 </div>
-
 
                 <button
                     type="button"
                     id="logoutButton"
                     class="logout-button"
                 >
-
                     <span class="material-symbols-outlined">logout</span>
-
                     Sign Out
-
                 </button>
 
             </div>
@@ -276,12 +229,9 @@
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
-        <!-- ======================================
-             MAIN CONTENT
-        ======================================= -->
+        <!-- MAIN CONTENT -->
 
         <main class="main-content">
-
 
             <!-- TOPBAR -->
 
@@ -299,13 +249,8 @@
                     </button>
 
                     <div>
-
                         <p class="eyebrow">STORE MANAGEMENT</p>
-
-                        <h1 id="pageTitle">
-                            Dashboard Overview
-                        </h1>
-
+                        <h1 id="pageTitle">Dashboard Overview</h1>
                     </div>
 
                 </div>
@@ -322,11 +267,8 @@
                         id="refreshDashboardButton"
                         class="refresh-button"
                     >
-
                         <span class="material-symbols-outlined">refresh</span>
-
                         Refresh
-
                     </button>
 
                 </div>
@@ -342,10 +284,7 @@
             ></div>
 
 
-
-            <!-- ==================================
-                 1. OVERVIEW
-            =================================== -->
+            <!-- 1. OVERVIEW -->
 
             <section
                 class="dashboard-section active-section"
@@ -355,13 +294,11 @@
                 <div class="welcome-row">
 
                     <div>
-
                         <h2>Store Overview</h2>
 
                         <p>
                             Monitor your business performance and daily activities.
                         </p>
-
                     </div>
 
                     <span class="date-label" id="todayDate"></span>
@@ -373,7 +310,6 @@
 
                 <div class="stats-grid">
 
-
                     <article class="stat-card">
 
                         <div class="stat-icon purple">
@@ -381,9 +317,7 @@
                         </div>
 
                         <p>Total Sales</p>
-
                         <h2 id="totalSales">GH₵0.00</h2>
-
                         <span>Verified paid orders</span>
 
                     </article>
@@ -396,9 +330,7 @@
                         </div>
 
                         <p>Total Orders</p>
-
                         <h2 id="totalOrders">0</h2>
-
                         <span>Orders received</span>
 
                     </article>
@@ -411,9 +343,7 @@
                         </div>
 
                         <p>Pending Orders</p>
-
                         <h2 id="pendingOrders">0</h2>
-
                         <span>Awaiting processing</span>
 
                     </article>
@@ -426,15 +356,12 @@
                         </div>
 
                         <p>Active Products</p>
-
                         <h2 id="totalProducts">0</h2>
-
                         <span>Products listed in store</span>
 
                     </article>
 
                 </div>
-
 
 
                 <!-- RECENT ORDERS -->
@@ -444,11 +371,8 @@
                     <div class="card-heading">
 
                         <div>
-
                             <h2>Recent Orders</h2>
-
                             <p>Latest customer purchases</p>
-
                         </div>
 
                         <button
@@ -467,27 +391,20 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Order Reference</th>
                                     <th>Date</th>
                                     <th>Amount</th>
                                     <th>Order Status</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="recentOrdersBody">
-
                                 <tr>
-
                                     <td colspan="4" class="empty-cell">
                                         Sign in to load your orders.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -499,174 +416,251 @@
             </section>
 
 
+            <!-- 2. ORDER MANAGEMENT -->
 
-            
-<!-- ==================================
-     8. PAYMENT SETTINGS
-=================================== -->
-
-<section
-    class="dashboard-section"
-    id="section-payment-settings"
->
-
-    <div class="section-heading">
-
-        <div>
-            <h2>Payment Settings</h2>
-            <p>
-                Control the payment methods available to your customers.
-            </p>
-        </div>
-
-    </div>
-
-
-    <!-- PAYSTACK SETTINGS -->
-
-    <div class="content-card">
-
-        <h3>Paystack Payment Settings</h3>
-
-        <p>
-            Control whether customers can pay using Paystack
-            (Card and Mobile Money) during checkout.
-        </p>
-
-        <form id="paystackSettingsForm">
-
-            <label class="checkbox-row">
-
-                <input
-                    type="checkbox"
-                    id="paystackEnabled"
-                    checked
-                >
-
-                Enable Paystack Payments
-
-            </label>
-
-            <p class="table-message">
-                When disabled, Paystack will be hidden from the
-                customer's checkout payment options.
-            </p>
-
-            <p
-                id="paystackSettingsMessage"
-                class="message"
-                role="status"
-                aria-live="polite"
-            ></p>
-
-            <button
-                type="submit"
-                class="primary-button"
-                id="savePaystackSettingsButton"
-            >
-                Save Paystack Settings
-            </button>
-
-        </form>
-
-    </div>
-
-
-    <!-- MANUAL MOBILE MONEY SETTINGS -->
-
-    <div class="content-card">
-
-        <h3>Manual Mobile Money Settings</h3>
-
-        <p>
-            Configure the Mobile Money account customers can use
-            for manual payments.
-        </p>
-
-        <form id="momoSettingsForm">
-
-            <label class="checkbox-row">
-
-                <input
-                    type="checkbox"
-                    id="momoEnabled"
-                >
-
-                Enable Manual Mobile Money Payments
-
-            </label>
-
-
-            <label for="momoNetwork">
-                Mobile Money Network
-            </label>
-
-            <select id="momoNetwork" required>
-
-                <option value="">Select network</option>
-
-                <option value="mtn">MTN Mobile Money</option>
-
-                <option value="telecel">Telecel Cash</option>
-
-                <option value="at">AT Money</option>
-
-            </select>
-
-
-            <label for="momoAccountName">
-                Account Holder's Name
-            </label>
-
-            <input
-                type="text"
-                id="momoAccountName"
-                placeholder="Enter account holder's name"
-                maxlength="100"
-                required
+            <section
+                class="dashboard-section"
+                id="section-orders"
             >
 
+                <div class="section-heading">
 
-            <label for="momoNumber">
-                Receiving Mobile Money Number
-            </label>
+                    <div>
+                        <h2>Order Management</h2>
 
-            <input
-                type="tel"
-                id="momoNumber"
-                placeholder="e.g. 0241234567"
-                maxlength="20"
+                        <p>
+                            View customer orders and manage their order status.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="content-card">
+
+                    <div class="toolbar">
+
+                        <input
+                            type="search"
+                            id="searchOrders"
+                            placeholder="Search by order reference or customer..."
+                            autocomplete="off"
+                        >
+
+                        <select
+                            id="orderStatusFilter"
+                            class="filter-select"
+                        >
+                            <option value="">All Orders</option>
+                            <option value="pending">Pending</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="ready">Ready</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+
+                    </div>
+
+
+                    <p
+                        id="ordersMessage"
+                        class="table-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Order Reference</th>
+                                    <th>Date</th>
+                                    <th>Total Amount</th>
+                                    <th>Payment</th>
+                                    <th>Order Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ordersTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">
+                                        Orders will appear here.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- 3. PAYMENT SETTINGS -->
+
+            <section
+                class="dashboard-section"
+                id="section-payment-settings"
             >
 
+                <div class="section-heading">
 
-            <p
-                id="momoSettingsMessage"
-                class="message"
-                role="status"
-                aria-live="polite"
-            ></p>
+                    <div>
+                        <h2>Payment Settings</h2>
 
+                        <p>
+                            Control the payment methods available to your customers.
+                        </p>
+                    </div>
 
-            <button
-                type="submit"
-                class="primary-button"
-                id="saveMomoSettingsButton"
-            >
-                Save Mobile Money Settings
-            </button>
-
-        </form>
-
-    </div>
-
-</section>
+                </div>
 
 
+                <!-- PAYSTACK SETTINGS -->
+
+                <div class="content-card">
+
+                    <h3>Paystack Payment Settings</h3>
+
+                    <p>
+                        Control whether customers can pay using Paystack
+                        (Card and Mobile Money) during checkout.
+                    </p>
+
+                    <form id="paystackSettingsForm">
+
+                        <label class="checkbox-row">
+
+                            <input
+                                type="checkbox"
+                                id="paystackEnabled"
+                                checked
+                            >
+
+                            Enable Paystack Payments
+
+                        </label>
+
+                        <p class="table-message">
+                            When disabled, Paystack will be hidden from the
+                            customer's checkout payment options.
+                        </p>
+
+                        <p
+                            id="paystackSettingsMessage"
+                            class="message"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                            id="savePaystackSettingsButton"
+                        >
+                            Save Paystack Settings
+                        </button>
+
+                    </form>
+
+                </div>
 
 
-            <!-- ==================================
-                 3. PRODUCT MANAGEMENT
-            =================================== -->
+                <!-- MANUAL MOBILE MONEY SETTINGS -->
+
+                <div class="content-card">
+
+                    <h3>Manual Mobile Money Settings</h3>
+
+                    <p>
+                        Configure the Mobile Money account customers can use
+                        for manual payments.
+                    </p>
+
+                    <form id="momoSettingsForm">
+
+                        <label class="checkbox-row">
+
+                            <input
+                                type="checkbox"
+                                id="momoEnabled"
+                            >
+
+                            Enable Manual Mobile Money Payments
+
+                        </label>
+
+
+                        <label for="momoNetwork">
+                            Mobile Money Network
+                        </label>
+
+                        <select id="momoNetwork" required>
+
+                            <option value="">Select network</option>
+                            <option value="mtn">MTN Mobile Money</option>
+                            <option value="telecel">Telecel Cash</option>
+                            <option value="at">AT Money</option>
+
+                        </select>
+
+
+                        <label for="momoAccountName">
+                            Account Holder's Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="momoAccountName"
+                            placeholder="Enter account holder's name"
+                            maxlength="100"
+                            required
+                        >
+
+
+                        <label for="momoNumber">
+                            Receiving Mobile Money Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="momoNumber"
+                            placeholder="e.g. 0241234567"
+                            maxlength="20"
+                            required
+                        >
+
+
+                        <p
+                            id="momoSettingsMessage"
+                            class="message"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                            id="saveMomoSettingsButton"
+                        >
+                            Save Mobile Money Settings
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- 4. PRODUCT MANAGEMENT -->
 
             <section
                 class="dashboard-section"
@@ -676,15 +670,12 @@
                 <div class="section-heading">
 
                     <div>
-
                         <h2>Product Inventory</h2>
 
                         <p>
                             Add and manage products displayed in your online store.
                         </p>
-
                     </div>
-
 
                     <button
                         type="button"
@@ -697,7 +688,6 @@
                 </div>
 
 
-
                 <!-- MASTER STOREFRONT VISIBILITY -->
 
                 <div class="content-card storefront-control-card">
@@ -705,13 +695,10 @@
                     <div class="storefront-control-top">
 
                         <div class="storefront-control-icon">
-
                             <span class="material-symbols-outlined">
                                 storefront
                             </span>
-
                         </div>
-
 
                         <div class="storefront-control-heading">
 
@@ -727,7 +714,6 @@
                             </p>
 
                         </div>
-
 
                         <span
                             id="storefrontControlStatus"
@@ -748,13 +734,11 @@
                         <div class="storefront-control-information">
 
                             <div class="storefront-control-title-row">
-
                                 <span class="material-symbols-outlined">
                                     visibility_off
                                 </span>
 
                                 <h4>Product Visibility</h4>
-
                             </div>
 
                             <p id="storefrontControlDescription">
@@ -812,7 +796,6 @@
                 </div>
 
 
-
                 <!-- PRODUCT INVENTORY TABLE -->
 
                 <div class="content-card">
@@ -826,11 +809,7 @@
                         >
 
                         <select id="productCategoryFilter">
-
-                            <option value="">
-                                All categories
-                            </option>
-
+                            <option value="">All categories</option>
                         </select>
 
                     </div>
@@ -848,7 +827,6 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Product</th>
                                     <th>Category</th>
@@ -857,20 +835,14 @@
                                     <th>Visibility</th>
                                     <th>Action</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="productsTableBody">
-
                                 <tr>
-
                                     <td colspan="6" class="empty-cell">
                                         Products will appear here.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -882,10 +854,7 @@
             </section>
 
 
-
-            <!-- ==================================
-                 4. CATEGORY MANAGEMENT
-            =================================== -->
+            <!-- 5. CATEGORY MANAGEMENT -->
 
             <section
                 class="dashboard-section"
@@ -895,15 +864,12 @@
                 <div class="section-heading">
 
                     <div>
-
                         <h2>Category Management</h2>
 
                         <p>
                             Create and manage your store product categories.
                         </p>
-
                     </div>
-
 
                     <button
                         type="button"
@@ -930,27 +896,20 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Category Name</th>
                                     <th>Date Created</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="categoriesTableBody">
-
                                 <tr>
-
                                     <td colspan="4" class="empty-cell">
                                         Categories will appear here.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -962,10 +921,7 @@
             </section>
 
 
-
-            <!-- ==================================
-                 5. FLASH SALES
-            =================================== -->
+            <!-- 6. FLASH SALES -->
 
             <section
                 class="dashboard-section"
@@ -975,15 +931,12 @@
                 <div class="section-heading">
 
                     <div>
-
                         <h2>Flash Sales</h2>
 
                         <p>
                             Create special discounts to attract more customers.
                         </p>
-
                     </div>
-
 
                     <button
                         type="button"
@@ -1010,7 +963,6 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Product</th>
                                     <th>Discount</th>
@@ -1019,20 +971,14 @@
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="flashSalesTableBody">
-
                                 <tr>
-
                                     <td colspan="6" class="empty-cell">
                                         Flash sales will appear here.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -1044,10 +990,7 @@
             </section>
 
 
-
-            <!-- ==================================
-                 6. CUSTOMER MANAGEMENT
-            =================================== -->
+            <!-- 7. CUSTOMER MANAGEMENT -->
 
             <section
                 class="dashboard-section"
@@ -1057,15 +1000,12 @@
                 <div class="section-heading">
 
                     <div>
-
                         <h2>Customer Management</h2>
 
                         <p>
                             View customers, purchasing activity and order history.
                         </p>
-
                     </div>
-
 
                     <button
                         type="button"
@@ -1078,11 +1018,9 @@
                 </div>
 
 
-
                 <!-- CUSTOMER STATISTICS -->
 
                 <div class="stats-grid">
-
 
                     <article class="stat-card">
 
@@ -1091,9 +1029,7 @@
                         </div>
 
                         <p>Total Customers</p>
-
                         <h2 id="customerTotal">0</h2>
-
                         <span>All identified customers</span>
 
                     </article>
@@ -1106,9 +1042,7 @@
                         </div>
 
                         <p>Registered Customers</p>
-
                         <h2 id="registeredCustomerTotal">0</h2>
-
                         <span>Supabase accounts</span>
 
                     </article>
@@ -1121,9 +1055,7 @@
                         </div>
 
                         <p>Guest Customers</p>
-
                         <h2 id="guestCustomerTotal">0</h2>
-
                         <span>Customers without accounts</span>
 
                     </article>
@@ -1136,15 +1068,12 @@
                         </div>
 
                         <p>Total Customer Orders</p>
-
                         <h2 id="customerOrderTotal">0</h2>
-
                         <span>Orders received</span>
 
                     </article>
 
                 </div>
-
 
 
                 <!-- CUSTOMER DIRECTORY -->
@@ -1154,13 +1083,11 @@
                     <div class="card-heading">
 
                         <div>
-
                             <h2>Customer Directory</h2>
 
                             <p>
                                 Search and inspect your store customers.
                             </p>
-
                         </div>
 
                     </div>
@@ -1175,7 +1102,6 @@
                             autocomplete="off"
                             aria-label="Search customers"
                         >
-
 
                         <select id="customerTypeFilter">
 
@@ -1213,7 +1139,6 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Customer</th>
                                     <th>Email</th>
@@ -1224,20 +1149,14 @@
                                     <th>Last Order</th>
                                     <th>Action</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="customersTableBody">
-
                                 <tr>
-
                                     <td colspan="8" class="empty-cell">
                                         Sign in to load customer records.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -1245,7 +1164,6 @@
                     </div>
 
                 </div>
-
 
 
                 <!-- CUSTOMER PROFILE -->
@@ -1259,17 +1177,9 @@
                     <div class="card-heading">
 
                         <div>
-
-                            <h2 id="customerProfileName">
-                                Customer Profile
-                            </h2>
-
-                            <p id="customerProfileType">
-                                Customer information
-                            </p>
-
+                            <h2 id="customerProfileName">Customer Profile</h2>
+                            <p id="customerProfileType">Customer information</p>
                         </div>
-
 
                         <button
                             type="button"
@@ -1282,102 +1192,51 @@
                     </div>
 
 
-
                     <div class="stats-grid">
 
-
                         <article class="stat-card">
-
                             <p>Total Orders</p>
-
                             <h2 id="profileCustomerOrders">0</h2>
-
                         </article>
 
-
                         <article class="stat-card">
-
                             <p>Total Spent</p>
-
                             <h2 id="profileCustomerSpent">GH₵0.00</h2>
-
                         </article>
 
                     </div>
-
 
 
                     <!-- CUSTOMER DETAILS -->
 
                     <div class="customer-profile-details">
 
-
                         <div class="customer-profile-item">
-
-                            <span class="profile-detail-label">
-                                Email Address
-                            </span>
-
-                            <strong id="profileCustomerEmail">
-                                Not provided
-                            </strong>
-
+                            <span class="profile-detail-label">Email Address</span>
+                            <strong id="profileCustomerEmail">Not provided</strong>
                         </div>
 
-
                         <div class="customer-profile-item">
-
-                            <span class="profile-detail-label">
-                                Phone Number
-                            </span>
-
-                            <strong id="profileCustomerPhone">
-                                Not provided
-                            </strong>
-
+                            <span class="profile-detail-label">Phone Number</span>
+                            <strong id="profileCustomerPhone">Not provided</strong>
                         </div>
 
-
                         <div class="customer-profile-item">
-
-                            <span class="profile-detail-label">
-                                Account Created
-                            </span>
-
-                            <strong id="profileCustomerJoined">
-                                Not provided
-                            </strong>
-
+                            <span class="profile-detail-label">Account Created</span>
+                            <strong id="profileCustomerJoined">Not provided</strong>
                         </div>
 
-
                         <div class="customer-profile-item">
-
-                            <span class="profile-detail-label">
-                                Last Sign In
-                            </span>
-
-                            <strong id="profileCustomerLastSignIn">
-                                Not provided
-                            </strong>
-
+                            <span class="profile-detail-label">Last Sign In</span>
+                            <strong id="profileCustomerLastSignIn">Not provided</strong>
                         </div>
-
 
                         <div class="customer-profile-item customer-profile-address">
-
-                            <span class="profile-detail-label">
-                                Last Delivery Address
-                            </span>
-
-                            <strong id="profileCustomerAddress">
-                                Not provided
-                            </strong>
-
+                            <span class="profile-detail-label">Last Delivery Address</span>
+                            <strong id="profileCustomerAddress">Not provided</strong>
                         </div>
 
                     </div>
-
 
 
                     <h3>Customer Order History</h3>
@@ -1388,7 +1247,6 @@
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Order Reference</th>
                                     <th>Date</th>
@@ -1396,20 +1254,14 @@
                                     <th>Payment</th>
                                     <th>Order Status</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="customerOrderHistoryBody">
-
                                 <tr>
-
                                     <td colspan="5" class="empty-cell">
                                         Select a customer to view their orders.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -1421,10 +1273,7 @@
             </section>
 
 
-
-            <!-- ==================================
-                 7. PRINT RECEIPTS
-            =================================== -->
+            <!-- 8. PRINT RECEIPTS -->
 
             <section
                 class="dashboard-section"
@@ -1434,53 +1283,37 @@
                 <div class="section-heading">
 
                     <div>
-
                         <h2>Print Receipts</h2>
 
                         <p>
                             Find customer orders, view receipt details and print receipts.
                         </p>
-
                     </div>
-
 
                     <button
                         type="button"
                         class="primary-button compact"
                         id="refreshReceiptsButton"
                     >
-
-                        <span class="material-symbols-outlined">
-                            refresh
-                        </span>
-
+                        <span class="material-symbols-outlined">refresh</span>
                         Refresh Receipts
-
                     </button>
 
                 </div>
-
 
 
                 <!-- RECEIPT STATISTICS -->
 
                 <div class="stats-grid">
 
-
                     <article class="stat-card">
 
                         <div class="stat-icon purple">
-
-                            <span class="material-symbols-outlined">
-                                receipt_long
-                            </span>
-
+                            <span class="material-symbols-outlined">receipt_long</span>
                         </div>
 
                         <p>Total Receipts</p>
-
                         <h2 id="receiptTotalOrders">0</h2>
-
                         <span>Orders received</span>
 
                     </article>
@@ -1489,17 +1322,11 @@
                     <article class="stat-card">
 
                         <div class="stat-icon green">
-
-                            <span class="material-symbols-outlined">
-                                payments
-                            </span>
-
+                            <span class="material-symbols-outlined">payments</span>
                         </div>
 
                         <p>Paid Orders</p>
-
                         <h2 id="receiptPaidOrders">0</h2>
-
                         <span>Successfully paid</span>
 
                     </article>
@@ -1508,23 +1335,16 @@
                     <article class="stat-card">
 
                         <div class="stat-icon orange">
-
-                            <span class="material-symbols-outlined">
-                                pending_actions
-                            </span>
-
+                            <span class="material-symbols-outlined">pending_actions</span>
                         </div>
 
                         <p>Unpaid Orders</p>
-
                         <h2 id="receiptUnpaidOrders">0</h2>
-
                         <span>Payment not completed</span>
 
                     </article>
 
                 </div>
-
 
 
                 <!-- RECEIPT DIRECTORY -->
@@ -1534,20 +1354,15 @@
                     <div class="card-heading">
 
                         <div>
-
                             <h2>Order Receipt Directory</h2>
 
                             <p>
                                 Search for an order and print its receipt.
                             </p>
-
                         </div>
 
                     </div>
 
-
-
-                    <!-- RECEIPT SEARCH -->
 
                     <div class="toolbar">
 
@@ -1558,25 +1373,17 @@
                             autocomplete="off"
                         >
 
-
                         <select id="receiptPaymentFilter">
 
-                            <option value="">
-                                All payment statuses
-                            </option>
-
+                            <option value="">All payment statuses</option>
                             <option value="paid">Paid</option>
-
                             <option value="pending">Pending</option>
-
                             <option value="failed">Failed</option>
-
                             <option value="refunded">Refunded</option>
 
                         </select>
 
                     </div>
-
 
 
                     <p
@@ -1589,15 +1396,11 @@
                     </p>
 
 
-
-                    <!-- RECEIPT TABLE -->
-
                     <div class="table-wrap">
 
                         <table>
 
                             <thead>
-
                                 <tr>
                                     <th>Order Reference</th>
                                     <th>Customer</th>
@@ -1606,20 +1409,14 @@
                                     <th>Payment Status</th>
                                     <th>Action</th>
                                 </tr>
-
                             </thead>
 
-
                             <tbody id="receiptsTableBody">
-
                                 <tr>
-
                                     <td colspan="6" class="empty-cell">
                                         Order receipts will appear here.
                                     </td>
-
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -1631,139 +1428,12 @@
             </section>
 
 
-
-            <!-- ==================================
-                 8. MOBILE MONEY SETTINGS
-            =================================== -->
-
-            <section
-                class="dashboard-section"
-                id="section-payment-settings"
-            >
-
-                <div class="section-heading">
-
-                    <div>
-
-                        <h2>Mobile Money Settings</h2>
-
-                        <p>
-                            Configure the Mobile Money account customers can use
-                            for manual payments.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <div class="content-card">
-
-                    <h3>Receiving Account Details</h3>
-
-                    <p>
-                        These details will be displayed to customers who choose
-                        manual Mobile Money payment during checkout.
-                    </p>
-
-
-                    <form id="momoSettingsForm">
-
-                        <label class="checkbox-row">
-
-                            <input
-                                type="checkbox"
-                                id="momoEnabled"
-                            >
-
-                            Enable Manual Mobile Money Payments
-
-                        </label>
-
-
-                        <label for="momoNetwork">
-                            Mobile Money Network
-                        </label>
-
-                        <select id="momoNetwork" required>
-
-                            <option value="">
-                                Select network
-                            </option>
-
-                            <option value="mtn">
-                                MTN Mobile Money
-                            </option>
-
-                            <option value="telecel">
-                                Telecel Cash
-                            </option>
-
-                            <option value="at">
-                                AT Money
-                            </option>
-
-                        </select>
-
-
-                        <label for="momoAccountName">
-                            Account Holder's Name
-                        </label>
-
-                        <input
-                            type="text"
-                            id="momoAccountName"
-                            placeholder="Enter account holder's name"
-                            maxlength="100"
-                            required
-                        >
-
-
-                        <label for="momoNumber">
-                            Receiving Mobile Money Number
-                        </label>
-
-                        <input
-                            type="tel"
-                            id="momoNumber"
-                            placeholder="e.g. 0241234567"
-                            maxlength="20"
-                            required
-                        >
-
-
-                        <p
-                            id="momoSettingsMessage"
-                            class="message"
-                            role="status"
-                            aria-live="polite"
-                        ></p>
-
-
-                        <button
-                            type="submit"
-                            class="primary-button"
-                            id="saveMomoSettingsButton"
-                        >
-                            Save Mobile Money Settings
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-
         </main>
 
     </div>
 
 
-
-    <!-- ==========================================
-         PRODUCT MODAL
-    =========================================== -->
+    <!-- PRODUCT MODAL -->
 
     <div
         class="modal-backdrop"
@@ -1776,15 +1446,11 @@
             <div class="modal-heading">
 
                 <div>
-
-                    <h2 id="productModalTitle">
-                        Add New Product
-                    </h2>
+                    <h2 id="productModalTitle">Add New Product</h2>
 
                     <p>
                         Enter product information and manage its variations.
                     </p>
-
                 </div>
 
                 <button
@@ -1808,9 +1474,7 @@
 
                 <h3>Basic Product Information</h3>
 
-                <label for="productName">
-                    Product Name
-                </label>
+                <label for="productName">Product Name</label>
 
                 <input
                     type="text"
@@ -1820,9 +1484,7 @@
                 >
 
 
-                <label for="productDescription">
-                    Product Description
-                </label>
+                <label for="productDescription">Product Description</label>
 
                 <textarea
                     id="productDescription"
@@ -1831,22 +1493,14 @@
                 ></textarea>
 
 
-                <label for="productCategory">
-                    Category
-                </label>
+                <label for="productCategory">Category</label>
 
                 <select id="productCategory" required>
-
-                    <option value="">
-                        Loading categories...
-                    </option>
-
+                    <option value="">Loading categories...</option>
                 </select>
 
 
-                <label for="productPrice">
-                    Base Price (GH₵)
-                </label>
+                <label for="productPrice">Base Price (GH₵)</label>
 
                 <input
                     type="number"
@@ -1862,9 +1516,7 @@
                 </small>
 
 
-                <label for="productStock">
-                    Total Available Stock
-                </label>
+                <label for="productStock">Total Available Stock</label>
 
                 <input
                     type="number"
@@ -1888,14 +1540,12 @@
                     <div class="product-variation-heading">
 
                         <div>
-
                             <h3>Product Options & Variations</h3>
 
                             <p>
                                 Allow customers to choose sizes, colours,
                                 weights, capacities and other options.
                             </p>
-
                         </div>
 
                     </div>
@@ -1920,16 +1570,11 @@
                     </p>
 
 
-                    <div
-                        id="productVariationSettings"
-                        hidden
-                    >
+                    <div id="productVariationSettings" hidden>
 
                         <div class="variation-information">
 
-                            <span class="material-symbols-outlined">
-                                info
-                            </span>
+                            <span class="material-symbols-outlined">info</span>
 
                             <p>
                                 Create option groups and their values.
@@ -1994,14 +1639,12 @@
                             <div class="variation-section-heading">
 
                                 <div>
-
                                     <h4>Variation Inventory</h4>
 
                                     <p>
                                         Set a separate price and stock
                                         quantity for every combination.
                                     </p>
-
                                 </div>
 
                             </div>
@@ -2012,31 +1655,21 @@
                                 <table class="variation-inventory-table">
 
                                     <thead>
-
                                         <tr>
                                             <th>Variation</th>
                                             <th>Price (GH₵)</th>
                                             <th>Stock</th>
                                             <th>Available</th>
                                         </tr>
-
                                     </thead>
 
-
                                     <tbody id="productVariationsTableBody">
-
                                         <tr>
-
-                                            <td
-                                                colspan="4"
-                                                class="empty-cell"
-                                            >
+                                            <td colspan="4" class="empty-cell">
                                                 Generate variations to manage
                                                 their prices and stock.
                                             </td>
-
                                         </tr>
-
                                     </tbody>
 
                                 </table>
@@ -2054,16 +1687,13 @@
 
                 <h3>Product Image</h3>
 
-                <label for="productImageFile">
-                    Upload Product Image
-                </label>
+                <label for="productImageFile">Upload Product Image</label>
 
                 <input
                     type="file"
                     id="productImageFile"
                     accept="image/jpeg,image/png,image/webp,image/gif"
                 >
-
 
                 <img
                     id="productImagePreview"
@@ -2134,13 +1764,8 @@
 
     </div>
 
-    <!-- END PRODUCT MODAL -->
 
-
-
-    <!-- ==========================================
-         CATEGORY MODAL
-    =========================================== -->
+    <!-- CATEGORY MODAL -->
 
     <div
         class="modal-backdrop"
@@ -2153,17 +1778,12 @@
             <div class="modal-heading">
 
                 <div>
-
-                    <h2 id="categoryModalTitle">
-                        Add New Category
-                    </h2>
+                    <h2 id="categoryModalTitle">Add New Category</h2>
 
                     <p>
                         Create a category for your store products.
                     </p>
-
                 </div>
-
 
                 <button
                     type="button"
@@ -2182,9 +1802,7 @@
                 <input type="hidden" id="categoryId">
 
 
-                <label for="categoryName">
-                    Category Name
-                </label>
+                <label for="categoryName">Category Name</label>
 
                 <input
                     type="text"
@@ -2230,10 +1848,7 @@
     </div>
 
 
-
-    <!-- ==========================================
-         FLASH SALE MODAL
-    =========================================== -->
+    <!-- FLASH SALE MODAL -->
 
     <div
         class="modal-backdrop"
@@ -2246,17 +1861,12 @@
             <div class="modal-heading">
 
                 <div>
-
-                    <h2 id="flashSaleModalTitle">
-                        Create Flash Sale
-                    </h2>
+                    <h2 id="flashSaleModalTitle">Create Flash Sale</h2>
 
                     <p>
                         Set a discount for one of your products.
                     </p>
-
                 </div>
-
 
                 <button
                     type="button"
@@ -2272,23 +1882,14 @@
 
             <form id="flashSaleForm">
 
-
-                <label for="saleProduct">
-                    Product
-                </label>
+                <label for="saleProduct">Product</label>
 
                 <select id="saleProduct" required>
-
-                    <option value="">
-                        Select a product
-                    </option>
-
+                    <option value="">Select a product</option>
                 </select>
 
 
-                <label for="saleDiscount">
-                    Discount Percentage (%)
-                </label>
+                <label for="saleDiscount">Discount Percentage (%)</label>
 
                 <input
                     type="number"
@@ -2300,9 +1901,7 @@
                 >
 
 
-                <label for="saleStart">
-                    Start Date and Time
-                </label>
+                <label for="saleStart">Start Date and Time</label>
 
                 <input
                     type="datetime-local"
@@ -2311,9 +1910,7 @@
                 >
 
 
-                <label for="saleEnd">
-                    End Date and Time
-                </label>
+                <label for="saleEnd">End Date and Time</label>
 
                 <input
                     type="datetime-local"
@@ -2344,30 +1941,19 @@
     </div>
 
 
-
-    <!-- ==========================================
-         SUPABASE
-    =========================================== -->
+    <!-- SUPABASE -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
-    <!-- ==========================================
-         ADMIN JAVASCRIPT
-    =========================================== -->
+    <!-- ADMIN JAVASCRIPT -->
 
     <script src="./admin.js"></script>
 
 
+    <!-- ADMIN AI ASSISTANT -->
 
-    <!-- ==========================================
-         ADMIN AI ASSISTANT
-    =========================================== -->
-
-    <div
-        class="admin-ai-widget"
-        id="adminAIWidget"
-    >
+    <div class="admin-ai-widget" id="adminAIWidget">
 
         <button
             type="button"
@@ -2377,10 +1963,7 @@
             aria-label="Open admin AI assistant"
         >
 
-            <span class="material-symbols-outlined">
-                psychology
-            </span>
-
+            <span class="material-symbols-outlined">psychology</span>
             <span>Admin AI</span>
 
         </button>
@@ -2398,20 +1981,13 @@
             <div class="admin-ai-header">
 
                 <div class="admin-ai-avatar">
-
-                    <span class="material-symbols-outlined">
-                        psychology
-                    </span>
-
+                    <span class="material-symbols-outlined">psychology</span>
                 </div>
 
 
                 <div class="admin-ai-heading">
-
                     <h3>Sweet Admin AI</h3>
-
                     <p>Your business assistant</p>
-
                 </div>
 
 
@@ -2421,15 +1997,10 @@
                     class="admin-ai-close"
                     aria-label="Close assistant"
                 >
-
-                    <span class="material-symbols-outlined">
-                        close
-                    </span>
-
+                    <span class="material-symbols-outlined">close</span>
                 </button>
 
             </div>
-
 
 
             <!-- AI MESSAGES -->
@@ -2463,11 +2034,9 @@
             </div>
 
 
-
             <!-- AI SUGGESTIONS -->
 
             <div class="admin-ai-suggestions">
-
 
                 <button
                     type="button"
@@ -2476,7 +2045,6 @@
                     Store performance
                 </button>
 
-
                 <button
                     type="button"
                     data-admin-question="Which products should I check for low stock?"
@@ -2484,14 +2052,12 @@
                     Low stock
                 </button>
 
-
                 <button
                     type="button"
                     data-admin-question="Help me analyse my sales."
                 >
                     Sales analysis
                 </button>
-
 
                 <button
                     type="button"
@@ -2501,7 +2067,6 @@
                 </button>
 
             </div>
-
 
 
             <!-- AI INPUT -->
@@ -2520,20 +2085,14 @@
                     required
                 >
 
-
                 <button
                     type="submit"
                     aria-label="Send message"
                 >
-
-                    <span class="material-symbols-outlined">
-                        send
-                    </span>
-
+                    <span class="material-symbols-outlined">send</span>
                 </button>
 
             </form>
-
 
 
             <p class="admin-ai-footer">
@@ -2545,10 +2104,7 @@
     </div>
 
 
-
-    <!-- ==========================================
-         ADMIN AI JAVASCRIPT
-    =========================================== -->
+    <!-- ADMIN AI JAVASCRIPT -->
 
     <script src="./admin-ai.js" defer></script>
 
