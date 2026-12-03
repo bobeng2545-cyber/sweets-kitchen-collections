@@ -3101,6 +3101,15 @@ productForm?.addEventListener("submit", async event => {
            SAVE MAIN PRODUCT RECORD
         ========================================= */
 
+       /* TEMPORARY ADMIN SESSION DIAGNOSTIC */
+       
+       const { data: authCheck, error: authCheckError } =
+          await supabase.auth.getUser();
+       
+       console.log("CURRENT ADMIN ID:", currentAdmin?.id);
+       console.log("SUPABASE AUTH ID:", authCheck?.user?.id);
+       console.log("AUTH CHECK ERROR:", authCheckError?.message || null);
+
         let savedProduct;
         let productSaveError;
 
