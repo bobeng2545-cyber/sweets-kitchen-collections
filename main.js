@@ -552,6 +552,124 @@ async function connectStoreProductIds() {
 
     const products = data || [];
 
+    /* =========================================
+   LOAD PRODUCT IMAGES AND VIDEOS
+========================================= */
+
+const productMediaMap = new Map();
+
+if (products.length > 0) {
+
+    const productIds = products.map(product => product.id);
+
+    const { data: mediaData, error: mediaError } =
+        await supabaseClient
+            .from("product_media")
+            .select("product_id, media_type, media_url, sort_order, is_primary")
+            .in("product_id", productIds)
+            .order("sort_order", { ascending: true });
+
+    if (mediaError) {
+
+        console.error(
+            "Could not load product media:",
+            mediaError
+        );
+
+    } else {
+
+        (mediaData || []).forEach(media => {
+
+            if (!productMediaMap.has(media.product_id)) {
+                productMediaMap.set(media.product_id, []);
+            }
+
+            productMediaMap.get(media.product_id).push(media);
+
+        });
+    }
+}
+
+/* GET THE BEST MEDIA FOR A PRODUCT */
+
+function getProductCardMedia(product) {
+
+    const media = productMediaMap.get(product.id) || [];
+
+    const image =
+        media.find(item =>
+            item.media_type === "image" && item.media_url
+        );
+
+    const video =
+        media.find(item =>
+            item.media_type === "video" && item.media_url
+        );
+
+    if (product.image_url) {
+        return {
+            type: "image",
+            url: product.image_url
+        };
+    }
+
+    if (image) {
+        return {
+            type: "image",
+            url: image.media_url
+        };
+    }
+
+    if (video) {
+        return {
+            type: "video",
+            url: video.media_url
+        };
+    }
+
+    return null;
+}
+
+/* DISPLAY PRODUCT CARD MEDIA */
+
+function renderProductCardMedia(container, product) {
+
+    if (!container) return;
+
+    container.querySelectorAll("img, video").forEach(element => {
+        element.remove();
+    });
+
+    const media = getProductCardMedia(product);
+
+    if (!media) return;
+
+    if (media.type === "video") {
+
+        const video = document.createElement("video");
+
+        video.src = media.url;
+        video.muted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-label", product.name || "Product video");
+
+        container.prepend(video);
+
+    } else {
+
+        const image = document.createElement("img");
+
+        image.src = media.url;
+        image.alt = product.name || "Product image";
+        image.loading = "lazy";
+
+        container.prepend(image);
+    }
+}
+
     function normalize(value) {
         return String(value || "")
             .toLowerCase()
@@ -769,19 +887,11 @@ function updateProductStock(card, stock) {
             category.textContent = product.category || "Other";
         }
 
-        // Update product image.
+        // Update product image or video.
         const imageContainer = card.querySelector(".product-image");
-
-        if (imageContainer && product.image_url) {
-            let image = imageContainer.querySelector("img");
-
-            if (!image) {
-                image = document.createElement("img");
-                imageContainer.prepend(image);
-            }
-
-            image.src = product.image_url;
-            image.alt = product.name || "Product image";
+       
+        if (imageContainer) {
+           renderProductCardMedia(imageContainer, product);
         }
 
         // Update displayed price.
@@ -820,14 +930,9 @@ function updateProductStock(card, stock) {
 
         const imageContainer = document.createElement("div");
         imageContainer.className = "product-image";
-
-        if (product.image_url) {
-            const image = document.createElement("img");
-            image.src = product.image_url;
-            image.alt = product.name || "Product image";
-            image.loading = "lazy";
-            imageContainer.appendChild(image);
-        }
+        
+        // Display the correct product image or video.
+        renderProductCardMedia(imageContainer, product);
 
         const favouriteButton = document.createElement("button");
         favouriteButton.type = "button";
