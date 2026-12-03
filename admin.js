@@ -188,7 +188,10 @@ const productStock = $("productStock");
 const productImage = $("productImage");
 const productImageFile = $("productImageFile");
 const productImagePreview = $("productImagePreview");
+const productMediaPreview = $("productMediaPreview");
 
+let currentProductMediaPreviewURLs = [];
+   
 const productActive = $("productActive");
 const productNewArrival = $("productNewArrival");
 const productFormMessage = $("productFormMessage");
@@ -1182,114 +1185,346 @@ categoriesTableBody?.addEventListener("click", async event => {
 
 
 /* =========================================================
-   11. PRODUCT IMAGE UPLOAD
+   11. PRODUCT IMAGE AND VIDEO UPLOADS
 ========================================================= */
 
-async function uploadProductImage(file) {
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/gif"
-    ];
+const PRODUCT_MEDIA_BUCKET = "product-images";
 
-    if (!allowedTypes.includes(file.type)) {
-        throw new Error("Use a JPG, PNG, WEBP or GIF image.");
+const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_PRODUCT_VIDEO_SIZE = 50 * 1024 * 1024;
+
+const PRODUCT_IMAGE_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+];
+
+const PRODUCT_VIDEO_TYPES = [
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+];
+
+
+/* DETERMINE MEDIA TYPE */
+
+function getProductMediaType(file) {
+    if (PRODUCT_IMAGE_TYPES.includes(file.type)) {
+        return "image";
     }
 
-    const maxSize = 5 * 1024 * 1024;
+    if (PRODUCT_VIDEO_TYPES.includes(file.type)) {
+        return "video";
+    }
+
+    return null;
+}
+
+
+/* VALIDATE SELECTED MEDIA */
+
+function validateProductMediaFile(file) {
+    const mediaType = getProductMediaType(file);
+
+    if (!mediaType) {
+        throw new Error(
+            `${file.name}: use JPG, PNG, WEBP, GIF, MP4, WEBM or MOV files.`
+        );
+    }
+
+    const maxSize = mediaType === "image"
+        ? MAX_PRODUCT_IMAGE_SIZE
+        : MAX_PRODUCT_VIDEO_SIZE;
 
     if (file.size > maxSize) {
-        throw new Error("Image size must not exceed 5 MB.");
+        throw new Error(
+            mediaType === "image"
+                ? `${file.name}: image size must not exceed 5 MB.`
+                : `${file.name}: video size must not exceed 50 MB.`
+        );
     }
 
-    const extension = file.name.split(".").pop().toLowerCase();
+    return mediaType;
+}
 
-    const filePath =
-        `${crypto.randomUUID()}.${extension}`;
+
+/* UPLOAD MEDIA TO SUPABASE */
+
+async function uploadProductMedia(file) {
+    const mediaType = validateProductMediaFile(file);
+
+    const extension = file.name.includes(".")
+        ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+        : (mediaType === "image" ? "jpg" : "mp4");
+
+    const filePath = `${crypto.randomUUID()}.${extension}`;
 
     const { error } = await supabase.storage
-        .from("product-images")
+        .from(PRODUCT_MEDIA_BUCKET)
         .upload(filePath, file, {
             cacheControl: "3600",
             upsert: false,
             contentType: file.type
         });
 
-    if (error) throw error;
+    if (error) {
+        throw error;
+    }
 
     const { data } = supabase.storage
-        .from("product-images")
+        .from(PRODUCT_MEDIA_BUCKET)
         .getPublicUrl(filePath);
 
-    if (!data?.publicUrl) {
+    if (!data || !data.publicUrl) {
         throw new Error(
-            "Image uploaded, but its public URL could not be generated."
+            `${file.name} uploaded, but its public URL could not be generated.`
         );
     }
 
-    return data.publicUrl;
+    return {
+        media_type: mediaType,
+        media_url: data.publicUrl,
+        sort_order: 0,
+        is_primary: false
+    };
 }
 
-productImageFile?.addEventListener("change", () => {
-    const file = productImageFile.files?.[0];
+
+/* CLEAR MEDIA PREVIEWS */
+
+function clearProductMediaPreviews() {
+    currentProductMediaPreviewURLs.forEach(url => {
+        URL.revokeObjectURL(url);
+    });
+
+    currentProductMediaPreviewURLs = [];
 
     revokeProductPreviewURL();
 
-    if (!file) {
-        if (productImagePreview) {
-            productImagePreview.removeAttribute("src");
-            productImagePreview.hidden = true;
-        }
-        return;
-    }
-
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/gif"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-        showMessage(
-            productFormMessage,
-            "Please select a JPG, PNG, WEBP or GIF image.",
-            "error"
-        );
-
-        productImageFile.value = "";
-
-        if (productImagePreview) {
-            productImagePreview.hidden = true;
-        }
-
-        return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-        showMessage(
-            productFormMessage,
-            "Image size must not exceed 5 MB.",
-            "error"
-        );
-
-        productImageFile.value = "";
-
-        if (productImagePreview) {
-            productImagePreview.hidden = true;
-        }
-
-        return;
+    if (productMediaPreview) {
+        productMediaPreview.replaceChildren();
     }
 
     if (productImagePreview) {
-        currentProductPreviewURL = URL.createObjectURL(file);
-        productImagePreview.src = currentProductPreviewURL;
-        productImagePreview.hidden = false;
+        productImagePreview.removeAttribute("src");
+        productImagePreview.hidden = true;
+    }
+}
+
+
+/* DISPLAY AN IMAGE OR VIDEO PREVIEW */
+
+function appendProductMediaPreview(media) {
+    if (!productMediaPreview) return;
+
+    productMediaPreview.style.display = "grid";
+    productMediaPreview.style.gridTemplateColumns =
+        "repeat(auto-fill, minmax(120px, 1fr))";
+    productMediaPreview.style.gap = "12px";
+
+    const item = document.createElement("div");
+
+    item.className = "product-media-preview-item";
+    item.style.position = "relative";
+    item.style.minWidth = "0";
+
+    let element;
+
+    if (media.media_type === "video") {
+        element = document.createElement("video");
+
+        element.controls = true;
+        element.preload = "metadata";
+        element.playsInline = true;
+
+    } else {
+        element = document.createElement("img");
+
+        element.alt = media.name || "Product image preview";
+        element.loading = "lazy";
     }
 
-    hideMessage(productFormMessage);
+    element.src = media.url;
+    element.className = "product-media-preview-content";
+
+    element.style.display = "block";
+    element.style.width = "100%";
+    element.style.height = "120px";
+    element.style.objectFit = "cover";
+    element.style.borderRadius = "10px";
+
+    item.appendChild(element);
+
+    const label = document.createElement("span");
+
+    label.className = "product-media-preview-label";
+    label.textContent =
+        media.media_type === "video" ? "VIDEO" : "IMAGE";
+
+    label.style.display = "block";
+    label.style.fontSize = "11px";
+    label.style.fontWeight = "700";
+    label.style.marginTop = "5px";
+
+    item.appendChild(label);
+
+    if (media.is_primary) {
+        const primary = document.createElement("span");
+
+        primary.className = "product-media-primary-label";
+        primary.textContent = "MAIN IMAGE";
+
+        primary.style.display = "inline-block";
+        primary.style.fontSize = "10px";
+        primary.style.fontWeight = "700";
+
+        item.appendChild(primary);
+    }
+
+    productMediaPreview.appendChild(item);
+}
+
+
+/* PREVIEW NEWLY SELECTED FILES */
+
+function renderSelectedProductMedia(files) {
+    clearProductMediaPreviews();
+
+    const selectedFiles = Array.from(files || []);
+
+    selectedFiles.forEach((file, index) => {
+        const mediaType = validateProductMediaFile(file);
+
+        const previewURL = URL.createObjectURL(file);
+
+        currentProductMediaPreviewURLs.push(previewURL);
+
+        const firstImage = selectedFiles.findIndex(item =>
+            getProductMediaType(item) === "image"
+        );
+
+        appendProductMediaPreview({
+            url: previewURL,
+            media_type: mediaType,
+            name: file.name,
+            is_primary: mediaType === "image" && index === firstImage
+        });
+    });
+
+    const firstImageIndex = selectedFiles.findIndex(file =>
+        getProductMediaType(file) === "image"
+    );
+
+    if (firstImageIndex !== -1 && productImagePreview) {
+        productImagePreview.src =
+            currentProductMediaPreviewURLs[firstImageIndex];
+
+        productImagePreview.hidden = false;
+    }
+}
+
+
+/* LOAD EXISTING PRODUCT MEDIA */
+
+async function loadSavedProductMedia(
+    productIdValue,
+    fallbackImageUrl = ""
+) {
+    clearProductMediaPreviews();
+
+    const { data, error } = await supabase
+        .from("product_media")
+        .select(`
+            id,
+            product_id,
+            media_type,
+            media_url,
+            sort_order,
+            is_primary,
+            created_at
+        `)
+        .eq("product_id", productIdValue)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        console.error("PRODUCT MEDIA LOAD ERROR:", error);
+
+        if (fallbackImageUrl) {
+            appendProductMediaPreview({
+                url: fallbackImageUrl,
+                media_type: "image",
+                is_primary: true
+            });
+        }
+
+        return;
+    }
+
+    const mediaRows = data || [];
+
+    if (mediaRows.length > 0) {
+        mediaRows.forEach(media => {
+            appendProductMediaPreview({
+                url: media.media_url,
+                media_type: media.media_type,
+                is_primary: media.is_primary === true
+            });
+        });
+
+        if (!productMediaPreview && productImagePreview) {
+            const primaryImage = mediaRows.find(media =>
+                media.media_type === "image" &&
+                media.is_primary === true
+            ) || mediaRows.find(media =>
+                media.media_type === "image"
+            );
+
+            if (primaryImage) {
+                productImagePreview.src = primaryImage.media_url;
+                productImagePreview.hidden = false;
+            }
+        }
+
+    } else if (fallbackImageUrl) {
+        appendProductMediaPreview({
+            url: fallbackImageUrl,
+            media_type: "image",
+            is_primary: true
+        });
+
+        if (productImagePreview) {
+            productImagePreview.src = fallbackImageUrl;
+            productImagePreview.hidden = false;
+        }
+    }
+}
+
+
+/* HANDLE SELECTED IMAGES AND VIDEOS */
+
+productImageFile?.addEventListener("change", () => {
+    const files = Array.from(productImageFile.files || []);
+
+    try {
+        files.forEach(validateProductMediaFile);
+
+        renderSelectedProductMedia(files);
+
+        hideMessage(productFormMessage);
+
+    } catch (error) {
+        productImageFile.value = "";
+
+        clearProductMediaPreviews();
+
+        showMessage(
+            productFormMessage,
+            error.message,
+            "error"
+        );
+    }
 });
 
 
@@ -2443,9 +2678,12 @@ async function openEditProductModal(id) {
 }
 
 
-/* SAVE PRODUCT AND VARIATIONS */
+/* =========================================================
+   SAVE PRODUCT AND VARIATIONS
+========================================================= */
 
 productForm?.addEventListener("submit", async event => {
+
     event.preventDefault();
 
     hideMessage(productFormMessage);
@@ -2458,6 +2696,10 @@ productForm?.addEventListener("submit", async event => {
     let stock = Number(productStock?.value);
 
     let imageUrl = productImage?.value.trim() || "";
+
+    /* =========================================
+       VALIDATE PRODUCT INFORMATION
+    ========================================= */
 
     if (!name || !category) {
         showMessage(
@@ -2486,6 +2728,11 @@ productForm?.addEventListener("submit", async event => {
         return;
     }
 
+
+    /* =========================================
+       VALIDATE PRODUCT VARIATIONS
+    ========================================= */
+
     const hasVariations =
         productHasVariations?.checked === true;
 
@@ -2493,6 +2740,7 @@ productForm?.addEventListener("submit", async event => {
     let validatedVariations = null;
 
     if (hasVariations) {
+
         const groupResult = readVariationOptionGroups();
 
         if (!groupResult.success) {
@@ -2541,35 +2789,102 @@ productForm?.addEventListener("submit", async event => {
         stock = variationTotals.stock;
     }
 
-    const selectedImage =
-        productImageFile?.files?.[0] || null;
+
+    /* =========================================
+       VALIDATE SELECTED IMAGES AND VIDEOS
+    ========================================= */
+
+    const selectedMediaFiles = Array.from(
+        productImageFile?.files || []
+    );
+
+    try {
+
+        selectedMediaFiles.forEach(file => {
+            validateProductMediaFile(file);
+        });
+
+    } catch (validationError) {
+
+        showMessage(
+            productFormMessage,
+            validationError.message,
+            "error"
+        );
+
+        return;
+    }
+
+
+    /* =========================================
+       START SAVING
+    ========================================= */
 
     setButtonLoading(
         saveProductButton,
         true,
-        selectedImage ? "Uploading image..." : "Saving product..."
+        selectedMediaFiles.length
+            ? "Uploading product media..."
+            : "Saving product..."
     );
 
+
     try {
-        if (selectedImage) {
-            imageUrl = await uploadProductImage(selectedImage);
+
+        /* =========================================
+           UPLOAD SELECTED MEDIA FILES
+        ========================================= */
+
+        const uploadedMedia = [];
+
+        for (const file of selectedMediaFiles) {
+
+            const uploaded = await uploadProductMedia(file);
+
+            uploaded.sort_order = uploadedMedia.length;
+
+            uploadedMedia.push(uploaded);
         }
 
+
+        /* =========================================
+           SET MAIN PRODUCT IMAGE
+        ========================================= */
+
+        const firstUploadedImage = uploadedMedia.find(media =>
+            media.media_type === "image"
+        );
+
+        if (firstUploadedImage) {
+            imageUrl = firstUploadedImage.media_url;
+        }
+
+
+        /* =========================================
+           PREPARE PRODUCT DATA
+        ========================================= */
+
         const productData = {
-            name,
-            description,
-            category,
-            price,
-            stock,
+            name: name,
+            description: description,
+            category: category,
+            price: price,
+            stock: stock,
             image_url: imageUrl,
             is_active: productActive?.checked === true,
             is_new_arrival: productNewArrival?.checked === true
         };
 
+
+        /* =========================================
+           SAVE MAIN PRODUCT RECORD
+        ========================================= */
+
         let savedProduct;
         let productSaveError;
 
         if (editingProductId) {
+
             const result = await supabase
                 .from("store_products")
                 .update(productData)
@@ -2581,6 +2896,7 @@ productForm?.addEventListener("submit", async event => {
             productSaveError = result.error;
 
         } else {
+
             const result = await supabase
                 .from("store_products")
                 .insert(productData)
@@ -2591,7 +2907,9 @@ productForm?.addEventListener("submit", async event => {
             productSaveError = result.error;
         }
 
-        if (productSaveError) throw productSaveError;
+        if (productSaveError) {
+            throw productSaveError;
+        }
 
         if (!savedProduct?.id) {
             throw new Error(
@@ -2599,19 +2917,89 @@ productForm?.addEventListener("submit", async event => {
             );
         }
 
-        /*
-         * Save variation groups and inventory after saving
-         * the main product record.
-         */
+
+        /* =========================================
+           SAVE PRODUCT IMAGES AND VIDEOS
+        ========================================= */
+
+        if (uploadedMedia.length > 0) {
+
+            const firstImageIndex = uploadedMedia.findIndex(media =>
+                media.media_type === "image"
+            );
+
+            const mediaRows = uploadedMedia.map((media, index) => ({
+
+                product_id: savedProduct.id,
+
+                media_type: media.media_type,
+
+                media_url: media.media_url,
+
+                sort_order: index,
+
+                is_primary:
+                    firstImageIndex !== -1 &&
+                    index === firstImageIndex
+
+            }));
+
+
+            /*
+             * Only clear the previous main image when
+             * a new image has actually been uploaded.
+             *
+             * Uploading a video alone must not remove
+             * the existing main-image designation.
+             */
+
+            if (firstImageIndex !== -1) {
+
+                const { error: clearPrimaryError } = await supabase
+                    .from("product_media")
+                    .update({
+                        is_primary: false
+                    })
+                    .eq("product_id", savedProduct.id)
+                    .eq("is_primary", true);
+
+                if (clearPrimaryError) {
+                    throw clearPrimaryError;
+                }
+            }
+
+
+            /* INSERT ALL NEW MEDIA RECORDS */
+
+            const { error: mediaSaveError } = await supabase
+                .from("product_media")
+                .insert(mediaRows);
+
+            if (mediaSaveError) {
+
+                throw new Error(
+                    "The product was saved, but its images/videos could not be linked: " +
+                    mediaSaveError.message
+                );
+            }
+        }
+
+
+        /* =========================================
+           SAVE PRODUCT VARIATIONS
+        ========================================= */
 
         try {
+
             if (hasVariations) {
+
                 await saveProductVariationData(savedProduct.id);
 
             } else {
+
                 /*
-                 * If a variable product becomes a standard product,
-                 * deactivate its old variations and remove its groups.
+                 * If a variable product becomes a standard
+                 * product, deactivate its old variations.
                  */
 
                 const { error: deactivateError } = await supabase
@@ -2622,17 +3010,25 @@ productForm?.addEventListener("submit", async event => {
                     })
                     .eq("product_id", savedProduct.id);
 
-                if (deactivateError) throw deactivateError;
+                if (deactivateError) {
+                    throw deactivateError;
+                }
+
+
+                /* REMOVE OLD OPTION GROUPS */
 
                 const { error: removeGroupsError } = await supabase
                     .from("product_option_groups")
                     .delete()
                     .eq("product_id", savedProduct.id);
 
-                if (removeGroupsError) throw removeGroupsError;
+                if (removeGroupsError) {
+                    throw removeGroupsError;
+                }
             }
 
         } catch (variationError) {
+
             console.error(
                 "PRODUCT VARIATION SAVE ERROR:",
                 variationError
@@ -2645,15 +3041,25 @@ productForm?.addEventListener("submit", async event => {
             );
         }
 
+
+        /* =========================================
+           COMPLETE SUCCESSFUL SAVE
+        ========================================= */
+
         const wasEditing = Boolean(editingProductId);
 
         editingProductId = null;
 
-        revokeProductPreviewURL();
+        clearProductMediaPreviews();
 
         closeModal(productModal);
 
         resetProductVariationSettings();
+
+
+        /* =========================================
+           REFRESH DASHBOARD DATA
+        ========================================= */
 
         await Promise.all([
             loadProducts(),
@@ -2662,14 +3068,24 @@ productForm?.addEventListener("submit", async event => {
 
         updateDashboardStatistics();
 
+
+        /* =========================================
+           SUCCESS MESSAGE
+        ========================================= */
+
         showGlobalMessage(
             wasEditing
                 ? "Product updated successfully."
                 : "Product added successfully."
         );
 
+
     } catch (error) {
-        console.error("PRODUCT SAVE ERROR:", error);
+
+        console.error(
+            "PRODUCT SAVE ERROR:",
+            error
+        );
 
         showMessage(
             productFormMessage,
@@ -2677,10 +3093,21 @@ productForm?.addEventListener("submit", async event => {
             "error"
         );
 
+
     } finally {
-        setButtonLoading(saveProductButton, false);
+
+        setButtonLoading(
+            saveProductButton,
+            false
+        );
     }
+
 });
+
+
+/* =========================================================
+   PRODUCT TABLE ACTIONS
+========================================================= */
 
 
 /* PRODUCT TABLE ACTIONS */
