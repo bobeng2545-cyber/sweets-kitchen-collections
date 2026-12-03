@@ -2152,10 +2152,19 @@ productDetailsOverlay.innerHTML = `
 
         <div class="product-details-layout">
 
-            <div class="product-details-image">
+            <div class="product-details-image" id="productDetailsMedia">
+            
                 <img id="productDetailsImage"
-                     src=""
-                     alt="Product image">
+                   src=""
+                   alt="Product image">
+                   
+                <video id="productDetailsVideo"
+                   controls
+                   playsinline
+                   preload="metadata"
+                   hidden>
+                </video>
+                
             </div>
 
             <div class="product-details-information">
@@ -2229,6 +2238,9 @@ const productDetailsClose =
 
 const productDetailsImage =
     document.getElementById("productDetailsImage");
+
+const productDetailsVideo =
+    document.getElementById("productDetailsVideo");
 
 const productDetailsName =
     document.getElementById("productDetailsName");
@@ -2936,22 +2948,51 @@ async function openProductDetails(card) {
     }
 
 
-    /* PRODUCT IMAGE */
+    /* =========================================
+   PRODUCT IMAGE AND VIDEO
+========================================= */
 
-    if (image && image.src) {
+const cardVideo = card.querySelector("video");
 
-        productDetailsImage.src = image.src;
+const cardImage = card.querySelector("img");
 
-        productDetailsImage.alt = productName;
+/* RESET BOTH MEDIA ELEMENTS */
 
-        productDetailsImage.hidden = false;
+productDetailsVideo.pause();
 
-    } else {
+productDetailsVideo.removeAttribute("src");
 
-        productDetailsImage.removeAttribute("src");
+productDetailsVideo.load();
 
-        productDetailsImage.hidden = true;
-    }
+productDetailsVideo.hidden = true;
+
+productDetailsImage.removeAttribute("src");
+
+productDetailsImage.hidden = true;
+
+
+/* DISPLAY VIDEO IF AVAILABLE */
+
+if (cardVideo && cardVideo.src) {
+
+    productDetailsVideo.src = cardVideo.src;
+
+    productDetailsVideo.hidden = false;
+
+    productDetailsVideo.load();
+
+}
+
+/* OTHERWISE DISPLAY IMAGE */
+
+else if (cardImage && cardImage.src) {
+
+    productDetailsImage.src = cardImage.src;
+
+    productDetailsImage.alt = productName;
+
+    productDetailsImage.hidden = false;
+}
 
 
     /* PRODUCT NAME */
