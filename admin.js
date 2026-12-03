@@ -2521,6 +2521,41 @@ async function saveProductVariationData(productIdValue) {
    14. PRODUCT MANAGEMENT
 ========================================================= */
 
+/* PRODUCT IMAGE FALLBACK */
+
+function createNoImagePlaceholder() {
+    const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="160"
+             height="160"
+             viewBox="0 0 160 160">
+
+            <rect width="160" height="160" fill="#f1f5f9"/>
+
+            <rect x="35" y="35"
+                  width="90" height="90"
+                  rx="10"
+                  fill="#e2e8f0"/>
+
+            <circle cx="65" cy="65" r="10"
+                    fill="#94a3b8"/>
+
+            <path d="M42 112 L70 82 L88 100 L103 86 L120 112 Z"
+                  fill="#94a3b8"/>
+
+            <text x="80" y="145"
+                  font-size="10"
+                  text-anchor="middle"
+                  fill="#64748b">
+                No image
+            </text>
+        </svg>
+    `;
+
+    return "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(svg);
+}
+
 async function loadProducts() {
     hideTableMessage(productsMessage);
 
@@ -2589,11 +2624,11 @@ function renderProducts() {
         image.className = "admin-product-image";
         image.alt = product.name || "Product";
         image.loading = "lazy";
-        image.src = product.image_url || "images/no-image.png";
-
+        image.src = product.image_url || createNoImagePlaceholder();
+       
         image.onerror = () => {
-            image.src = "images/no-image.png";
-            image.onerror = null;
+           image.onerror = null;
+           image.src = createNoImagePlaceholder();
         };
 
         const details = document.createElement("div");
