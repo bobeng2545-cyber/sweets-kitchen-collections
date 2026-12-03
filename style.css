@@ -7321,3 +7321,32 @@ body.dark-mode .welcome-popup-footer {
     position: absolute;
     z-index: 2;
 }
+
+/* =========================================
+   PRODUCT DETAILS IMAGE AND VIDEO
+========================================= */
+
+.product-details-image {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.product-details-image img,
+.product-details-image video {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.product-details-image video {
+    height: 100%;
+}
+
+.product-details-image img[hidden],
+.product-details-image video[hidden] {
+    display: none !important;
+}
