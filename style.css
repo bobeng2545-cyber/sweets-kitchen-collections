@@ -7289,3 +7289,35 @@ body.dark-mode .welcome-popup-message {
 body.dark-mode .welcome-popup-footer {
     color: #94a3b8;
 }
+
+/* =========================================
+   PRODUCT CARD VIDEO DISPLAY
+========================================= */
+
+.product-image video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    background: #f1f5f9;
+}
+
+.product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Keep product controls above the video */
+.product-image {
+    position: relative;
+    overflow: hidden;
+}
+
+.product-image .favourite-button,
+.product-image .new-arrival-badge {
+    position: absolute;
+    z-index: 2;
+}
