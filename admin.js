@@ -45,6 +45,7 @@ const supabase = window.supabase.createClient(
 );
 
 
+
 /* =========================================================
    2. GLOBAL VARIABLES
 ========================================================= */
@@ -70,6 +71,8 @@ let productVariations = [];
 
 let currentProductPreviewURL = null;
 
+/* Currency formatting */
+
 const CURRENCY = new Intl.NumberFormat("en-GH", {
     style: "currency",
     currency: "GHS",
@@ -77,11 +80,17 @@ const CURRENCY = new Intl.NumberFormat("en-GH", {
 });
 
 
+
 /* =========================================================
    3. DOM ELEMENTS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
+
+
+/* =========================================================
+   ADMIN LOGIN AND DASHBOARD
+========================================================= */
 
 const loginPanel = $("loginPanel");
 const dashboard = $("dashboard");
@@ -100,11 +109,19 @@ const pageTitle = $("pageTitle");
 const refreshDashboardButton = $("refreshDashboardButton");
 const globalMessage = $("globalMessage");
 
+
+/* =========================================================
+   MOBILE NAVIGATION
+========================================================= */
+
 const mobileMenuButton = $("mobileMenuButton");
 const sidebar = $("sidebar");
 const sidebarOverlay = $("sidebarOverlay");
 
-/* Dashboard statistics */
+
+/* =========================================================
+   DASHBOARD STATISTICS
+========================================================= */
 
 const todayDate = $("todayDate");
 const totalSales = $("totalSales");
@@ -115,11 +132,9 @@ const navPendingCount = $("navPendingCount");
 const recentOrdersBody = $("recentOrdersBody");
 
 
-/* =================================================
-   ORDERS AND RECEIPTS REFERENCES
-================================================= */
-
-/* Orders */
+/* =========================================================
+   ORDERS
+========================================================= */
 
 const ordersTableBody = $("ordersTableBody");
 const ordersMessage = $("ordersMessage");
@@ -127,7 +142,10 @@ const searchOrders = $("searchOrders");
 const orderStatusFilter = $("orderStatusFilter");
 const refreshOrdersButton = $("refreshOrdersButton");
 
-/* Order receipts */
+
+/* =========================================================
+   ORDER RECEIPTS
+========================================================= */
 
 const receiptTotalOrders = $("receiptTotalOrders");
 const receiptPaidOrders = $("receiptPaidOrders");
@@ -142,7 +160,9 @@ const receiptsTableBody = $("receiptsTableBody");
 const refreshReceiptsButton = $("refreshReceiptsButton");
 
 
-/* Products */
+/* =========================================================
+   PRODUCTS
+========================================================= */
 
 const productsTableBody = $("productsTableBody");
 const productsMessage = $("productsMessage");
@@ -150,14 +170,20 @@ const searchProducts = $("searchProducts");
 const productCategoryFilter = $("productCategoryFilter");
 const addProductButton = $("addProductButton");
 
-/* Storefront visibility */
+
+/* =========================================================
+   STOREFRONT VISIBILITY
+========================================================= */
 
 const storefrontVisibilityToggle = $("storefrontVisibilityToggle");
 const storefrontControlStatus = $("storefrontControlStatus");
 const storefrontControlDescription = $("storefrontControlDescription");
 const storefrontControlMessage = $("storefrontControlMessage");
 
-/* Categories */
+
+/* =========================================================
+   CATEGORIES
+========================================================= */
 
 const categoriesTableBody = $("categoriesTableBody");
 const categoriesMessage = $("categoriesMessage");
@@ -172,7 +198,10 @@ const categoryModalTitle = $("categoryModalTitle");
 const categoryFormMessage = $("categoryFormMessage");
 const saveCategoryButton = $("saveCategoryButton");
 
-/* Product modal */
+
+/* =========================================================
+   PRODUCT MODAL
+========================================================= */
 
 const productModal = $("productModal");
 const productForm = $("productForm");
@@ -191,13 +220,16 @@ const productImagePreview = $("productImagePreview");
 const productMediaPreview = $("productMediaPreview");
 
 let currentProductMediaPreviewURLs = [];
-   
+
 const productActive = $("productActive");
 const productNewArrival = $("productNewArrival");
 const productFormMessage = $("productFormMessage");
 const saveProductButton = $("saveProductButton");
 
-/* Product variations */
+
+/* =========================================================
+   PRODUCT VARIATIONS
+========================================================= */
 
 const productHasVariations = $("productHasVariations");
 const productVariationSettings = $("productVariationSettings");
@@ -208,7 +240,10 @@ const variationGenerationMessage = $("variationGenerationMessage");
 const variationInventorySection = $("variationInventorySection");
 const productVariationsTableBody = $("productVariationsTableBody");
 
-/* Flash sales */
+
+/* =========================================================
+   FLASH SALES
+========================================================= */
 
 const addFlashSaleButton = $("addFlashSaleButton");
 const flashSaleModal = $("flashSaleModal");
@@ -228,9 +263,19 @@ const flashSalesTableBody = $("flashSalesTableBody");
    4. GENERAL HELPERS
 ========================================================= */
 
+
+/* =========================================================
+   CURRENCY FORMATTING
+========================================================= */
+
 function formatMoney(amount) {
     return CURRENCY.format(Number(amount) || 0);
 }
+
+
+/* =========================================================
+   DATE FORMATTING
+========================================================= */
 
 function formatDate(value) {
     if (!value) return "—";
@@ -246,12 +291,18 @@ function formatDate(value) {
     }).format(date);
 }
 
+
 function todayInGhana() {
     return new Intl.DateTimeFormat("en-GH", {
         timeZone: "Africa/Accra",
         dateStyle: "full"
     }).format(new Date());
 }
+
+
+/* =========================================================
+   MESSAGE HELPERS
+========================================================= */
 
 function showMessage(element, message, type = "info") {
     if (!element) return;
@@ -260,12 +311,14 @@ function showMessage(element, message, type = "info") {
     element.className = `message show ${type}`;
 }
 
+
 function hideMessage(element) {
     if (!element) return;
 
     element.textContent = "";
     element.className = "message";
 }
+
 
 function showTableMessage(element, message) {
     if (!element) return;
@@ -274,12 +327,14 @@ function showTableMessage(element, message) {
     element.classList.add("show");
 }
 
+
 function hideTableMessage(element) {
     if (!element) return;
 
     element.textContent = "";
     element.classList.remove("show");
 }
+
 
 function showGlobalMessage(message) {
     if (!globalMessage) return;
@@ -288,6 +343,7 @@ function showGlobalMessage(message) {
     globalMessage.classList.add("show");
 }
 
+
 function clearGlobalMessage() {
     if (!globalMessage) return;
 
@@ -295,34 +351,59 @@ function clearGlobalMessage() {
     globalMessage.classList.remove("show");
 }
 
-function setButtonLoading(button, loading, loadingText = "Please wait...") {
+
+/* =========================================================
+   BUTTON LOADING STATE
+========================================================= */
+
+function setButtonLoading(
+    button,
+    loading,
+    loadingText = "Please wait..."
+) {
     if (!button) return;
 
     if (loading) {
+
         if (!button.dataset.originalText) {
             button.dataset.originalText = button.textContent;
         }
 
         button.textContent = loadingText;
         button.disabled = true;
+
     } else {
+
         button.textContent =
             button.dataset.originalText || button.textContent;
 
         delete button.dataset.originalText;
+
         button.disabled = false;
     }
 }
+
+
+/* =========================================================
+   TABLE CELL CREATION
+========================================================= */
 
 function createCell(text, className = "") {
     const cell = document.createElement("td");
 
     cell.textContent = text ?? "";
 
-    if (className) cell.className = className;
+    if (className) {
+        cell.className = className;
+    }
 
     return cell;
 }
+
+
+/* =========================================================
+   STATUS BADGE CREATION
+========================================================= */
 
 function createStatusBadge(status) {
     const badge = document.createElement("span");
@@ -332,11 +413,17 @@ function createStatusBadge(status) {
         .replace(/[^a-z0-9_-]/g, "");
 
     badge.className = `status-badge ${safeStatus}`;
+
     badge.textContent = String(status || "unknown")
         .replaceAll("_", " ");
 
     return badge;
 }
+
+
+/* =========================================================
+   EMPTY TABLE ROW
+========================================================= */
 
 function showEmptyRow(tbody, message, columns) {
     if (!tbody) return;
@@ -353,6 +440,11 @@ function showEmptyRow(tbody, message, columns) {
     row.appendChild(cell);
     tbody.appendChild(row);
 }
+
+
+/* =========================================================
+   ACTION BUTTON CREATION
+========================================================= */
 
 function createActionButton(
     text,
@@ -372,9 +464,17 @@ function createActionButton(
     return button;
 }
 
+
+/* =========================================================
+   PRODUCT IMAGE PREVIEW CLEANUP
+========================================================= */
+
 function revokeProductPreviewURL() {
+
     if (currentProductPreviewURL) {
+
         URL.revokeObjectURL(currentProductPreviewURL);
+
         currentProductPreviewURL = null;
     }
 }
@@ -384,41 +484,83 @@ function revokeProductPreviewURL() {
    5. MODAL FUNCTIONS
 ========================================================= */
 
+
+/* =========================================================
+   OPEN MODAL
+========================================================= */
+
 function openModal(modal) {
     if (!modal) return;
 
     modal.hidden = false;
+
     document.body.style.overflow = "hidden";
 }
+
+
+/* =========================================================
+   CLOSE MODAL
+========================================================= */
 
 function closeModal(modal) {
     if (!modal) return;
 
     modal.hidden = true;
+
     document.body.style.overflow = "";
 }
 
+
+/* =========================================================
+   CLOSE BUTTONS
+========================================================= */
+
 document.querySelectorAll("[data-close-modal]").forEach(button => {
+
     button.addEventListener("click", () => {
-        closeModal($(button.dataset.closeModal));
+
+        closeModal(
+            $(button.dataset.closeModal)
+        );
+
     });
+
 });
+
+
+/* =========================================================
+   CLOSE MODAL WHEN BACKDROP IS CLICKED
+========================================================= */
 
 document.querySelectorAll(".modal-backdrop").forEach(modal => {
+
     modal.addEventListener("click", event => {
+
         if (event.target === modal) {
+
             closeModal(modal);
+
         }
+
     });
+
 });
 
+
+/* =========================================================
+   CLOSE MODALS WITH ESCAPE KEY
+========================================================= */
+
 document.addEventListener("keydown", event => {
+
     if (event.key !== "Escape") return;
 
     document.querySelectorAll(".modal-backdrop").forEach(closeModal);
 
     closeAdminOrderModal();
+
 });
+
 
 
 /* =========================================================
@@ -580,6 +722,8 @@ logoutButton?.addEventListener("click", async () => {
 });
 
 
+
+
 /* =========================================================
    7. STOREFRONT VISIBILITY CONTROL
 ========================================================= */
@@ -729,6 +873,8 @@ storefrontVisibilityToggle?.addEventListener(
 );
 
 
+
+
 /* =========================================================
    8. NAVIGATION AND MOBILE SIDEBAR
 ========================================================= */
@@ -801,6 +947,8 @@ mobileMenuButton?.addEventListener("click", () => {
 });
 
 sidebarOverlay?.addEventListener("click", closeSidebar);
+
+
 
 
 /* =========================================================
@@ -877,6 +1025,8 @@ function updateDashboardStatistics() {
 
     renderRecentOrders();
 }
+
+
 
 
 /* =========================================================
@@ -1184,14 +1334,25 @@ categoriesTableBody?.addEventListener("click", async event => {
 });
 
 
+
+
 /* =========================================================
    11. PRODUCT IMAGE AND VIDEO UPLOADS
+   CLOUDINARY STORAGE
 ========================================================= */
 
-const PRODUCT_MEDIA_BUCKET = "product-images";
+/* CLOUDINARY CONFIGURATION */
+
+const CLOUDINARY_CLOUD_NAME = "q3gpx421";
+const CLOUDINARY_UPLOAD_PRESET = "sweets_kitchen_media";
+const CLOUDINARY_PRODUCT_FOLDER = "sweets-kitchen/products";
+
+/* FILE SIZE LIMITS */
 
 const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_PRODUCT_VIDEO_SIZE = 50 * 1024 * 1024;
+
+/* ALLOWED FILE TYPES */
 
 const PRODUCT_IMAGE_TYPES = [
     "image/jpeg",
@@ -1249,42 +1410,66 @@ function validateProductMediaFile(file) {
 }
 
 
-/* UPLOAD MEDIA TO SUPABASE */
+/* UPLOAD MEDIA TO CLOUDINARY */
 
 async function uploadProductMedia(file) {
     const mediaType = validateProductMediaFile(file);
 
-    const extension = file.name.includes(".")
-        ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
-        : (mediaType === "image" ? "jpg" : "mp4");
-
-    const filePath = `${crypto.randomUUID()}.${extension}`;
-
-    const { error } = await supabase.storage
-        .from(PRODUCT_MEDIA_BUCKET)
-        .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: file.type
-        });
-
-    if (error) {
-        throw error;
+    if (
+        !CLOUDINARY_CLOUD_NAME ||
+        !CLOUDINARY_UPLOAD_PRESET
+    ) {
+        throw new Error(
+            "Cloudinary configuration is incomplete."
+        );
     }
 
-    const { data } = supabase.storage
-        .from(PRODUCT_MEDIA_BUCKET)
-        .getPublicUrl(filePath);
+    const resourceType = mediaType === "video"
+        ? "video"
+        : "image";
 
-    if (!data || !data.publicUrl) {
+    const uploadURL =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    formData.append("folder", CLOUDINARY_PRODUCT_FOLDER);
+
+    const response = await fetch(uploadURL, {
+        method: "POST",
+        body: formData
+    });
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch {
         throw new Error(
-            `${file.name} uploaded, but its public URL could not be generated.`
+            `${file.name}: Cloudinary returned an invalid response.`
+        );
+    }
+
+    if (!response.ok) {
+        console.error("CLOUDINARY UPLOAD ERROR:", result);
+
+        throw new Error(
+            result.error?.message ||
+            `${file.name}: upload to Cloudinary failed.`
+        );
+    }
+
+    if (!result.secure_url) {
+        throw new Error(
+            `${file.name} uploaded, but Cloudinary did not return a secure URL.`
         );
     }
 
     return {
         media_type: mediaType,
-        media_url: data.publicUrl,
+        media_url: result.secure_url,
         sort_order: 0,
         is_primary: false
     };
@@ -1526,6 +1711,7 @@ productImageFile?.addEventListener("change", () => {
         );
     }
 });
+
 
 
 /* =========================================================
@@ -5730,13 +5916,13 @@ $("momoSettingsForm")?.addEventListener("submit", async event => {
         const { data, error } = await supabase
             .from("store_payment_settings")
             .update({
-                momo_enabled: enabled,
-                is_enabled: enabled,
-                momo_network: enabled ? network : null,
-                momo_account_name: enabled ? accountName : null,
-                momo_number: enabled ? momoNumber : null,
-                updated_at: new Date().toISOString(),
-                updated_by: user.id
+               momo_enabled: enabled,
+               is_enabled: enabled,
+               momo_network: network || null,
+               momo_account_name: accountName || null,
+               momo_number: momoNumber || null,
+               updated_at: new Date().toISOString(),
+               updated_by: user.id
             })
             .eq("id", true)
             .select()
