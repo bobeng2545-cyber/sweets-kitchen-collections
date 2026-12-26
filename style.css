@@ -7353,253 +7353,190 @@ body.dark-mode .welcome-popup-footer {
 
 /* =====================================================
    CLARITA'S COLLECTION
-   COMPLETE RESPONSIVE HEADER REDESIGN
-   Desktop | Tablet | Mobile
+   FINAL HEADER LAYOUT
+   Horizontal Logo + Profile Picture Only
 ===================================================== */
 
 
-/* -----------------------------------------------------
-   1. MAIN HEADER LAYOUT
------------------------------------------------------ */
+/* MAIN HEADER */
 
 .header {
     position: sticky !important;
     top: 0;
     z-index: 1000;
 
-    display: flex !important;
+    display: grid !important;
+
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+
     align-items: center;
-    justify-content: space-between;
 
     width: 100%;
     min-height: 68px;
-    padding: 10px 20px;
+
+    padding: 8px 16px;
+
+    gap: 8px;
+
+    box-sizing: border-box;
 
     background: #e5e7eb;
     border-bottom: 1px solid #d1d5db;
-
-    box-sizing: border-box;
 }
 
 
-/* -----------------------------------------------------
-   2. LEFT MENU BUTTON
------------------------------------------------------ */
+/* LEFT MENU */
 
 .header > .menu-button {
-    position: relative;
-    z-index: 1003;
+    grid-column: 1;
+    grid-row: 1;
 
     display: inline-flex !important;
+
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 40px;
 
     padding: 0;
 
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
 
     background: transparent;
     color: inherit;
 
     cursor: pointer;
-
-    transition:
-        background-color 0.2s ease,
-        transform 0.2s ease;
 }
 
 .header > .menu-button:hover {
     background: rgba(128, 128, 128, 0.15);
 }
 
-.header > .menu-button:active {
-    transform: scale(0.94);
-}
-
 .header > .menu-button .material-symbols-outlined {
-    font-size: 29px;
+    font-size: 28px;
 }
 
 
-/* -----------------------------------------------------
-   3. CENTRED STORE LOGO
------------------------------------------------------ */
+/* CENTRED HORIZONTAL LOGO */
 
 .header > .logo {
-    position: absolute !important;
+    grid-column: 2;
+    grid-row: 1;
 
-    left: 50%;
-    top: 50%;
-
-    transform: translate(-50%, -50%);
+    position: relative !important;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
-    width: max-content;
-    max-width: 40%;
-
+    width: 100%;
     min-width: 0;
+    max-width: none;
+
     margin: 0 !important;
 
-    text-align: center;
-    white-space: nowrap;
+    transform: none !important;
 
-    z-index: 1001;
+    text-align: center;
 }
 
 .header .brand-logo {
     display: flex;
-    flex-direction: column;
+
+    flex-direction: row;
     align-items: center;
     justify-content: center;
 
-    gap: 1px;
+    gap: 7px;
 
+    width: max-content;
+    max-width: 100%;
+
+    white-space: nowrap;
     text-decoration: none;
-    line-height: 1.1;
+
+    overflow: hidden;
 }
 
 .header .brand-name {
-    display: block;
+    display: inline-block;
 
     color: #a90048 !important;
 
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: 0.3px;
+
+    line-height: 1;
+    letter-spacing: 0.2px;
 }
 
 .header .brand-subtitle {
-    display: block;
+    display: inline-block;
 
-    color: #333 !important;
+    color: #333333 !important;
 
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+    line-height: 1;
 }
 
 
-/* -----------------------------------------------------
-   4. RIGHT-SIDE HEADER ACTIONS
------------------------------------------------------ */
+/* RIGHT ACTIONS */
 
 .header > .header-actions {
-    position: relative;
-    z-index: 1002;
+    grid-column: 3;
+    grid-row: 1;
 
     display: flex !important;
+
     align-items: center;
     justify-content: flex-end;
 
-    gap: 9px;
-
-    flex: 0 0 auto;
-    min-width: 0;
-    margin-left: auto;
-}
-
-
-/* -----------------------------------------------------
-   5. MENU NAVIGATION DROPDOWN
------------------------------------------------------ */
-
-.header > .nav {
-    position: absolute !important;
-
-    top: calc(100% + 1px);
-    left: 12px;
-
-    z-index: 1004;
-
-    display: none !important;
-    flex-direction: column;
-    align-items: stretch;
-
-    width: min(260px, calc(100vw - 24px));
+    gap: 7px;
 
     min-width: 0;
-    padding: 10px;
+    margin: 0 !important;
 
-    gap: 4px;
-
-    background: #ffffff;
-    color: #222222;
-
-    border: 1px solid #e0e0e0;
-    border-radius: 0 0 12px 12px;
-
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-
-    text-align: left;
-}
-
-.header > .nav.show {
-    display: flex !important;
-}
-
-.header > .nav a {
-    display: flex;
-    align-items: center;
-
-    width: 100%;
-    min-height: 42px;
-
-    padding: 10px 13px;
-
-    border-radius: 8px;
-
-    color: #222222;
-    font-size: 14px;
-    font-weight: 600;
-
-    text-decoration: none;
-
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-
-    box-sizing: border-box;
-}
-
-.header > .nav a:hover {
-    background: #fce8f0;
-    color: #a90048;
+    flex-shrink: 0;
 }
 
 
-/* -----------------------------------------------------
-   6. PROFILE BUTTON
------------------------------------------------------ */
+/* PROFILE AREA */
 
 .header .profile-area {
     position: relative;
 
     display: flex;
     align-items: center;
+    justify-content: center;
 
     flex-shrink: 0;
 }
 
+
+/* PROFILE BUTTON: NO CUSTOMER NAME */
+
 .header .profile-button {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
-    gap: 7px;
+    width: 40px;
+    height: 40px;
 
+    min-width: 40px;
     min-height: 40px;
-    padding: 4px 9px;
+
+    padding: 3px;
 
     border: 1px solid #d1d5db;
-    border-radius: 22px;
+    border-radius: 50%;
 
     background: transparent;
     color: inherit;
@@ -7608,29 +7545,44 @@ body.dark-mode .welcome-popup-footer {
 }
 
 .header .profile-button:hover {
-    background: rgba(128, 128, 128, 0.10);
+    background: rgba(128, 128, 128, 0.12);
 }
 
-.header .profile-name {
-    display: inline-block;
 
-    max-width: 105px;
+/* Always hide the name beside the profile picture */
 
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    font-size: 13px;
-    font-weight: 600;
+.header .profile-button .profile-name {
+    display: none !important;
 }
+
+
+/* CUSTOMER PROFILE IMAGE */
+
+.header .profile-picture {
+    display: block;
+
+    width: 32px;
+    height: 32px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* FALLBACK WHEN THERE IS NO UPLOADED PROFILE PICTURE */
 
 .header .profile-icon {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
-    width: 29px;
-    height: 29px;
+    width: 32px;
+    height: 32px;
 
     flex-shrink: 0;
 
@@ -7639,23 +7591,11 @@ body.dark-mode .welcome-popup-footer {
     background: #a90048;
     color: #ffffff;
 
-    font-size: 16px;
-}
-
-.header .profile-picture {
-    width: 30px;
-    height: 30px;
-
-    flex-shrink: 0;
-
-    object-fit: cover;
-    border-radius: 50%;
+    font-size: 19px;
 }
 
 
-/* -----------------------------------------------------
-   7. PROFILE DROPDOWN
------------------------------------------------------ */
+/* PROFILE DROPDOWN */
 
 .header .profile-menu {
     position: absolute;
@@ -7665,8 +7605,8 @@ body.dark-mode .welcome-popup-footer {
 
     z-index: 1010;
 
-    width: 250px;
-    max-width: calc(100vw - 24px);
+    width: 260px;
+    max-width: calc(100vw - 20px);
 
     padding: 15px;
 
@@ -7681,21 +7621,8 @@ body.dark-mode .welcome-popup-footer {
     box-sizing: border-box;
 }
 
-.header .profile-menu a,
-.header .profile-menu button {
-    box-sizing: border-box;
-}
 
-.header .profile-menu[hidden],
-.header .notification-menu[hidden],
-.header [hidden] {
-    display: none !important;
-}
-
-
-/* -----------------------------------------------------
-   8. NOTIFICATION BUTTON
------------------------------------------------------ */
+/* NOTIFICATIONS */
 
 .header .notification-area {
     position: relative;
@@ -7711,11 +7638,12 @@ body.dark-mode .welcome-popup-footer {
     position: relative;
 
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
 
     padding: 0;
 
@@ -7726,8 +7654,6 @@ body.dark-mode .welcome-popup-footer {
     color: inherit;
 
     cursor: pointer;
-
-    transition: background-color 0.2s ease;
 }
 
 .header .notification-button:hover {
@@ -7745,6 +7671,7 @@ body.dark-mode .welcome-popup-footer {
     right: -4px;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -7766,20 +7693,18 @@ body.dark-mode .welcome-popup-footer {
 }
 
 
-/* -----------------------------------------------------
-   9. NOTIFICATION DROPDOWN
------------------------------------------------------ */
+/* NOTIFICATION DROPDOWN */
 
 .header .notification-menu {
     position: absolute;
 
     top: calc(100% + 12px);
-    right: -45px;
+    right: -40px;
 
     z-index: 1010;
 
     width: 310px;
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - 20px);
 
     max-height: 420px;
     overflow-y: auto;
@@ -7798,19 +7723,18 @@ body.dark-mode .welcome-popup-footer {
 }
 
 
-/* -----------------------------------------------------
-   10. THEME TOGGLE
------------------------------------------------------ */
+/* THEME BUTTON */
 
 .header .theme-toggle {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 40px;
+    width: 38px;
+    height: 38px;
 
-    width: 40px;
-    height: 40px;
+    flex: 0 0 38px;
 
     padding: 0;
 
@@ -7821,15 +7745,10 @@ body.dark-mode .welcome-popup-footer {
     color: inherit;
 
     cursor: pointer;
-
-    transition:
-        background-color 0.2s ease,
-        transform 0.2s ease;
 }
 
 .header .theme-toggle:hover {
     background: rgba(128, 128, 128, 0.12);
-    transform: rotate(12deg);
 }
 
 .header .theme-toggle .material-symbols-outlined {
@@ -7837,21 +7756,20 @@ body.dark-mode .welcome-popup-footer {
 }
 
 
-/* -----------------------------------------------------
-   11. SHOPPING CART
------------------------------------------------------ */
+/* CART BUTTON */
 
 .header .cart-button {
     position: relative;
 
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 42px;
+    width: 40px;
+    height: 40px;
 
-    width: 42px;
-    height: 42px;
+    flex: 0 0 40px;
 
     padding: 0;
 
@@ -7862,8 +7780,6 @@ body.dark-mode .welcome-popup-footer {
     color: inherit;
 
     cursor: pointer;
-
-    transition: background-color 0.2s ease;
 }
 
 .header .cart-button:hover {
@@ -7871,7 +7787,7 @@ body.dark-mode .welcome-popup-footer {
 }
 
 .header .cart-button .cart-icon {
-    font-size: 24px;
+    font-size: 23px;
 }
 
 .header .cart-count {
@@ -7881,6 +7797,7 @@ body.dark-mode .welcome-popup-footer {
     right: -5px;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -7901,9 +7818,74 @@ body.dark-mode .welcome-popup-footer {
 }
 
 
-/* -----------------------------------------------------
-   12. DARK MODE HEADER
------------------------------------------------------ */
+/* NAVIGATION DROPDOWN */
+
+.header > .nav {
+    position: absolute !important;
+
+    top: 100%;
+    left: 12px;
+
+    z-index: 1010;
+
+    display: none !important;
+
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 250px;
+    max-width: calc(100vw - 24px);
+
+    padding: 10px;
+
+    gap: 4px;
+
+    background: #ffffff;
+    color: #222222;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 0 0 12px 12px;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.header > .nav.show {
+    display: flex !important;
+}
+
+.header > .nav a {
+    display: flex;
+
+    align-items: center;
+
+    min-height: 42px;
+
+    padding: 10px 13px;
+
+    border-radius: 8px;
+
+    color: #222222;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+}
+
+.header > .nav a:hover {
+    background: #fce8f0;
+    color: #a90048;
+}
+
+
+/* HIDDEN ELEMENTS */
+
+.header [hidden] {
+    display: none !important;
+}
+
+
+/* DARK MODE */
 
 body.dark-mode .header,
 body.dark-theme .header {
@@ -7928,6 +7910,10 @@ body.dark-theme .header .cart-button {
     border-color: #444444;
 }
 
+body.dark-mode .header .profile-menu,
+body.dark-theme .header .profile-menu,
+body.dark-mode .header .notification-menu,
+body.dark-theme .header .notification-menu,
 body.dark-mode .header > .nav,
 body.dark-theme .header > .nav {
     background: #222222;
@@ -7946,169 +7932,74 @@ body.dark-theme .header > .nav a:hover {
     color: #ff8fba;
 }
 
-body.dark-mode .header .profile-menu,
-body.dark-theme .header .profile-menu,
-body.dark-mode .header .notification-menu,
-body.dark-theme .header .notification-menu {
-    background: #222222;
-    color: #f5f5f5;
-    border-color: #444444;
-}
 
-body.dark-mode .header .notification-count,
-body.dark-theme .header .notification-count {
-    border-color: #171717;
-}
-
-
-/* -----------------------------------------------------
-   13. TABLETS
------------------------------------------------------ */
+/* TABLETS */
 
 @media (max-width: 900px) {
 
     .header {
-        min-height: 64px;
-        padding: 9px 14px;
-    }
-
-    .header > .logo {
-        max-width: 36%;
+        min-height: 62px;
+        padding: 8px 10px;
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        gap: 5px;
     }
 
     .header .brand-name {
-        font-size: 21px;
+        font-size: 19px;
+    }
+
+    .header .brand-subtitle {
+        font-size: 9px;
+        letter-spacing: 1.5px;
     }
 
     .header > .header-actions {
-        gap: 6px;
+        gap: 5px;
     }
 
 }
 
 
-/* -----------------------------------------------------
-   14. MOBILE PHONES
------------------------------------------------------ */
+/* MOBILE */
 
 @media (max-width: 600px) {
 
     .header {
-        min-height: 60px;
-        padding: 8px 9px;
+        min-height: 58px;
+        padding: 7px 6px;
+
+        grid-template-columns: 34px minmax(0, 1fr) auto;
+
         gap: 3px;
     }
 
     .header > .menu-button {
-        flex-basis: 36px;
-        width: 36px;
-        height: 40px;
+        width: 34px;
+        height: 36px;
     }
 
     .header > .menu-button .material-symbols-outlined {
-        font-size: 27px;
-    }
-
-    .header > .logo {
-        max-width: 35%;
-    }
-
-    .header .brand-name {
-        font-size: 18px;
-    }
-
-    .header .brand-subtitle {
-        font-size: 8px;
-        letter-spacing: 2.5px;
+        font-size: 25px;
     }
 
     .header > .header-actions {
-        gap: 4px;
+        gap: 3px;
     }
 
     .header .profile-button {
-        min-height: 36px;
-        gap: 4px;
-        padding: 3px 5px;
+        width: 32px;
+        height: 32px;
+
+        min-width: 32px;
+        min-height: 32px;
+
+        padding: 2px;
     }
 
-    .header .profile-icon,
-    .header .profile-picture {
+    .header .profile-picture,
+    .header .profile-icon {
         width: 27px;
         height: 27px;
-    }
-
-    .header .profile-name {
-        max-width: 65px;
-        font-size: 11px;
-    }
-
-    .header .notification-button,
-    .header .theme-toggle {
-        width: 35px;
-        height: 35px;
-        flex-basis: 35px;
-    }
-
-    .header .notification-button .material-symbols-outlined,
-    .header .theme-toggle .material-symbols-outlined {
-        font-size: 21px;
-    }
-
-    .header .cart-button {
-        width: 37px;
-        height: 37px;
-        flex-basis: 37px;
-    }
-
-    .header .cart-button .cart-icon {
-        font-size: 22px;
-    }
-
-    .header .notification-menu {
-        right: -42px;
-        width: 290px;
-    }
-
-}
-
-
-/* -----------------------------------------------------
-   15. SMALL MOBILE PHONES
------------------------------------------------------ */
-
-@media (max-width: 400px) {
-
-    .header {
-        padding-right: 6px;
-        padding-left: 6px;
-    }
-
-    .header > .logo {
-        max-width: 31%;
-    }
-
-    .header .brand-name {
-        font-size: 16px;
-    }
-
-    .header .brand-subtitle {
-        font-size: 7px;
-        letter-spacing: 2px;
-    }
-
-    .header > .header-actions {
-        gap: 2px;
-    }
-
-    .header .profile-name {
-        max-width: 45px;
-        font-size: 10px;
-    }
-
-    .header .profile-button {
-        padding-right: 3px;
-        padding-left: 3px;
     }
 
     .header .notification-button,
@@ -8118,33 +8009,104 @@ body.dark-theme .header .notification-count {
         flex-basis: 32px;
     }
 
+    .header .notification-button .material-symbols-outlined,
+    .header .theme-toggle .material-symbols-outlined {
+        font-size: 20px;
+    }
+
     .header .cart-button {
         width: 34px;
         height: 34px;
         flex-basis: 34px;
     }
 
+    .header .cart-button .cart-icon {
+        font-size: 21px;
+    }
+
+    .header .brand-logo {
+        gap: 4px;
+    }
+
+    .header .brand-name {
+        font-size: 17px;
+    }
+
+    .header .brand-subtitle {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
 }
 
 
-/* -----------------------------------------------------
-   16. ACCESSIBILITY AND INTERACTION
------------------------------------------------------ */
+/* VERY SMALL PHONES */
+
+@media (max-width: 360px) {
+
+    .header {
+        padding-left: 4px;
+        padding-right: 4px;
+
+        grid-template-columns: 31px minmax(0, 1fr) auto;
+
+        gap: 2px;
+    }
+
+    .header > .menu-button {
+        width: 31px;
+    }
+
+    .header > .header-actions {
+        gap: 2px;
+    }
+
+    .header .profile-button {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+        min-height: 29px;
+    }
+
+    .header .profile-picture,
+    .header .profile-icon {
+        width: 25px;
+        height: 25px;
+    }
+
+    .header .notification-button,
+    .header .theme-toggle {
+        width: 29px;
+        height: 29px;
+        flex-basis: 29px;
+    }
+
+    .header .cart-button {
+        width: 31px;
+        height: 31px;
+        flex-basis: 31px;
+    }
+
+    .header .brand-logo {
+        gap: 3px;
+    }
+
+    .header .brand-name {
+        font-size: 14px;
+    }
+
+    .header .brand-subtitle {
+        font-size: 7px;
+        letter-spacing: 0.5px;
+    }
+
+}
+
+
+/* ACCESSIBILITY */
 
 .header button:focus-visible,
 .header a:focus-visible {
     outline: 2px solid #a90048;
     outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .header *,
-    .header *::before,
-    .header *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
-
 }
